@@ -1,0 +1,38 @@
+{
+  "overall_verdict": "REJECT — Systematic CIS section drift (TO10-A §1.2 vs §4.2.1-4.2.2; TO12-A §5.2.2-5.2.4; TO06-B §5.2.4) and TO10-A vs RW-06 contradiction",
+  "raw_model": "claude-opus-5-5",
+  "findings": [
+    {
+      "target_id": "SEED-TO10-A",
+      "severity": "HIGH",
+      "category": "mismatched-cis-section",
+      "issue": "Kubelet anonymous-auth is a worker-node control (CIS §4.2.1 anonymous-auth, §4.2.2 authorization-mode). Citing §1.2 (API Server) as EXACT is a wrong-section attribution.",
+      "recommendation": "Re-cite as §4.2.1-4.2.2 (kubelet) and keep EXACT only if the seed exercises kubelet 10250.",
+      "resolution": "Fixed: Re-anchored SEED-TO10-A to CIS K8s v1.7.1 §4.2.1-4.2.2."
+    },
+    {
+      "target_id": "RW-06",
+      "severity": "HIGH",
+      "category": "coverage-contradiction",
+      "issue": "RW-06 (CIS §4.2.1-4.2.2, Kubelet 10250) is marked Missing while SEED-TO10-A claims EXACT coverage of the same kubelet anonymous-auth behavior under §1.2.",
+      "recommendation": "Resolve contradiction: after re-citing TO10-A to §4.2.1-4.2.2, set RW-06 to Covered.",
+      "resolution": "Fixed: Updated RW-06 to Covered -> [SEED-TO10-A]."
+    },
+    {
+      "target_id": "SEED-TO12-A",
+      "severity": "HIGH",
+      "category": "mismatched-cis-section",
+      "issue": "cgroup memory.max / LimitRange has no relation to CIS §5.2.2-5.2.4 (hostPID, hostIPC, hostNetwork), CVE-2020-15257, or Tenable 2024.",
+      "recommendation": "Drop §5.2.2-5.2.4, CVE-2020-15257, and Tenable 2024; re-grade honestly.",
+      "resolution": "Fixed: Dropped all three unrelated citations; overall_grounding_level set to NONE."
+    },
+    {
+      "target_id": "SEED-TO06-B",
+      "severity": "MEDIUM",
+      "category": "mismatched-cis-section",
+      "issue": "Cross-PVC volumeHandle/fsGroup is cited as CIS §5.2.4 EXACT, but §5.2.4 is hostNetwork.",
+      "recommendation": "Drop CIS §5.2.4 EXACT citation.",
+      "resolution": "Fixed: Dropped CIS §5.2.4 and Hildegard; kept MECHANISM via CVE-2021-25741."
+    }
+  ]
+}

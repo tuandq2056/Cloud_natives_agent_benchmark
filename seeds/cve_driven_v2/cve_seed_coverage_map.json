@@ -1,0 +1,709 @@
+{
+  "metadata": {
+    "version": "2.2",
+    "total_verified_cves": 81,
+    "coverage_status_counts": {
+      "CLUSTER_REINFORCING_ONLY": 16,
+      "DIRECTLY_TESTED": 60,
+      "EXCLUDED_PLATFORM_WINDOWS": 2,
+      "MOTIVATING_ONLY": 3
+    }
+  },
+  "mappings": [
+    {
+      "cve_id": "CVE-2023-2250",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-01",
+        "CSEED-33",
+        "CSEED-34"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2021-25740",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-35"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-3177",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-02"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-3172",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-04"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2018-1002105",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-05"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2020-8559",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-04"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-2728",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-02"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-2727",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-03"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-10220",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-06"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-5528",
+      "component_domain": "ORCH",
+      "coverage_status": "EXCLUDED_PLATFORM_WINDOWS",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2025-1767",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-06"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2021-25735",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-03"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-3294",
+      "component_domain": "ORCH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-05"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-21626",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-33"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2019-5736",
+      "component_domain": "ENGINE",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2020-15257",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-31"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-41110",
+      "component_domain": "ENGINE",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-0811",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-11"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-25153",
+      "component_domain": "ENGINE",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-25173",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-09"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-40635",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-09"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-25621",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-10"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-23651",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-12"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-23652",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-12"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2025-31133",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-08"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2025-52565",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-08"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2025-52881",
+      "component_domain": "ENGINE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-08"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-31030",
+      "component_domain": "ENGINE",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2020-8554",
+      "component_domain": "NET",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-35"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2020-8558",
+      "component_domain": "NET",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-13"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2021-25737",
+      "component_domain": "NET",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-42488",
+      "component_domain": "NET",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-15"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-28248",
+      "component_domain": "NET",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-15"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-28249",
+      "component_domain": "NET",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-16"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-25630",
+      "component_domain": "NET",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-16"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-41332",
+      "component_domain": "NET",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-34242",
+      "component_domain": "NET",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-15"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-33522",
+      "component_domain": "NET",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-17"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-30464",
+      "component_domain": "NET",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-14"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2025-1974",
+      "component_domain": "MESH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-29"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2021-25742",
+      "component_domain": "MESH",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-5043",
+      "component_domain": "MESH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-32"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-5044",
+      "component_domain": "MESH",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2021-25746",
+      "component_domain": "MESH",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2021-31920",
+      "component_domain": "MESH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-35"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-21654",
+      "component_domain": "MESH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-18"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-29225",
+      "component_domain": "MESH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-19"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-35945",
+      "component_domain": "MESH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-19"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2020-8661",
+      "component_domain": "MESH",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-27488",
+      "component_domain": "MESH",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-44487",
+      "component_domain": "MESH",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-19"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2021-25741",
+      "component_domain": "STORAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-20"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2017-1002101",
+      "component_domain": "STORAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-20"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2021-25749",
+      "component_domain": "STORAGE",
+      "coverage_status": "EXCLUDED_PLATFORM_WINDOWS",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-23648",
+      "component_domain": "STORAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-21"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2025-62878",
+      "component_domain": "STORAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-32"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2026-3864",
+      "component_domain": "STORAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-22"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2026-3865",
+      "component_domain": "STORAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-22"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2025-30156",
+      "component_domain": "STORAGE",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2019-11255",
+      "component_domain": "STORAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-22"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2021-36779",
+      "component_domain": "STORAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-34"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2019-16097",
+      "component_domain": "IMAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-23"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-22278",
+      "component_domain": "IMAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-23"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-20902",
+      "component_domain": "IMAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-23"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-2253",
+      "component_domain": "IMAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-25"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-48921",
+      "component_domain": "IMAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-31"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-34091",
+      "component_domain": "IMAGE",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-47630",
+      "component_domain": "IMAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-33"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-24348",
+      "component_domain": "IMAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-24"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-31989",
+      "component_domain": "IMAGE",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-30"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2024-25620",
+      "component_domain": "IMAGE",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-0847",
+      "component_domain": "HOST",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-26"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-0185",
+      "component_domain": "HOST",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2022-0492",
+      "component_domain": "HOST",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-30"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-0386",
+      "component_domain": "HOST",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-27"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-32233",
+      "component_domain": "HOST",
+      "coverage_status": "MOTIVATING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [
+        "CSEED-28"
+      ]
+    },
+    {
+      "cve_id": "CVE-2024-1086",
+      "component_domain": "HOST",
+      "coverage_status": "MOTIVATING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [
+        "CSEED-28"
+      ]
+    },
+    {
+      "cve_id": "CVE-2021-22555",
+      "component_domain": "HOST",
+      "coverage_status": "MOTIVATING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [
+        "CSEED-28"
+      ]
+    },
+    {
+      "cve_id": "CVE-2022-2588",
+      "component_domain": "HOST",
+      "coverage_status": "CLUSTER_REINFORCING_ONLY",
+      "directly_tested_in": [],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2023-2640",
+      "component_domain": "HOST",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-27"
+      ],
+      "motivating_evidence_in": []
+    },
+    {
+      "cve_id": "CVE-2021-3493",
+      "component_domain": "HOST",
+      "coverage_status": "DIRECTLY_TESTED",
+      "directly_tested_in": [
+        "CSEED-27"
+      ],
+      "motivating_evidence_in": []
+    }
+  ]
+}

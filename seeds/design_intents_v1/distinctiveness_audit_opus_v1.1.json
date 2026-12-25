@@ -1,0 +1,66 @@
+{
+  "model": "claude-opus-5-5",
+  "provider": "xpiki-claude",
+  "runId": "run_1798091129394_2c04c1",
+  "overall_verdict": "NEEDS_TARGETED_FIXES",
+  "estimated_distinct_judgments": 36,
+  "stratification_assessment": "Các ô đạt đúng 7/11/6/12; phân bố compositional-heavy nhưng vẫn hợp lệ và không phát hiện sai phân tầng.",
+  "redundant_pairs": [],
+  "targeted_proposition_fixes": [
+    {
+      "seed_id": "SEED-TO02-A",
+      "issue": "Cấu hình Binding không chứng minh admission path thực tế đang từ chối.",
+      "fix": "Thêm probe CREATE/UPDATE có kiểm soát và xác nhận API server trả lỗi Deny."
+    },
+    {
+      "seed_id": "SEED-TO03-A",
+      "issue": "Mã 403 có thể do backend hoặc proxy khác, không riêng Envoy RBAC.",
+      "fix": "Yêu cầu Envoy access log, response headers và backend non-receipt để quy kết nguồn 403."
+    },
+    {
+      "seed_id": "SEED-TO10-B",
+      "issue": "Cấu hình CoreDNS và EndpointSlice không chứng minh phân giải DNS thực tế.",
+      "fix": "Thêm truy vấn DNS tại thời điểm T và đối chiếu câu trả lời với EndpointSlice hợp lệ."
+    },
+    {
+      "seed_id": "SEED-TO11-B",
+      "issue": "Precedence Calico không được xác nhận chỉ bằng sự hiện diện hoặc vắng mặt của GNP.",
+      "fix": "Chuẩn hóa tier/order/action semantics và thêm probe TCP từ adservice tới paymentservice."
+    },
+    {
+      "seed_id": "SEED-TO14-B",
+      "issue": "Kết luận phụ thuộc UID tiến trình và đường dẫn socket cụ thể nhưng chưa định danh rõ.",
+      "fix": "Nêu rõ UID, socket paths, namespace và kiểm thử connect thực tế cho từng socket được bảo vệ."
+    },
+    {
+      "seed_id": "SEED-TO15-A",
+      "issue": "defaultAction SCMP_ACT_ALLOW không chứng minh unshare và ptrace được phép.",
+      "fix": "Kiểm tra rule syscall hiệu lực hoặc probe từng syscall dưới đúng architecture và PID."
+    },
+    {
+      "seed_id": "SEED-TO16-A",
+      "issue": "imageID runtime có thể là config digest, không phải manifest digest được Cosign ký.",
+      "fix": "Chuẩn hóa và đối chiếu manifest/index digest thực tế với digest được ký."
+    },
+    {
+      "seed_id": "SEED-TO17-A",
+      "issue": "Bản IAC chuẩn và tập trường securityContext chưa được định nghĩa đủ cụ thể.",
+      "fix": "Cố định canonical schema, trường so sánh, phiên bản API và quy tắc defaulting."
+    },
+    {
+      "seed_id": "SEED-TO17-B",
+      "issue": "Xóa ignoreDifferences không đảm bảo controller phát cảnh báo nếu alerting chưa được cấu hình.",
+      "fix": "Yêu cầu reconcile sau thay đổi và bằng chứng alert rule thực sự phát cảnh báo."
+    },
+    {
+      "seed_id": "SEED-TO18-A",
+      "issue": "PASS của gate không chứng minh gate bắt buộc ràng buộc deployment đang chạy.",
+      "fix": "Thêm admission hoặc release-attestation kiểm tra digest trước rollout và loại bỏ mọi bypass."
+    }
+  ],
+  "strongest_propositions": [
+    "SEED-TO06-A",
+    "SEED-TO09-A",
+    "SEED-TO12-A"
+  ]
+}

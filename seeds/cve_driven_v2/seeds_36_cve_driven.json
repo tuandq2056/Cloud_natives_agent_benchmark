@@ -1,0 +1,1798 @@
+{
+  "metadata": {
+    "version": "2.2-audited-36-seeds",
+    "taxonomy_ref": "AISecOpsLab_Taxonomy_v1.0.md",
+    "date": "2026-12-25",
+    "total_seeds": 36,
+    "tier_distribution": {
+      "CORE_MECHANISM": 29,
+      "CROSS_LAYER_CHAIN": 7
+    },
+    "evidence_basis_distribution": {
+      "CVE_API_VERIFIED": 34,
+      "NON_CVE_OPERATIONAL_CONTROL": 1,
+      "NON_CVE_THREAT_MODEL": 1
+    },
+    "domain_distribution": {
+      "ENGINE": 6,
+      "HOST": 4,
+      "IMAGE": 5,
+      "MESH": 4,
+      "NET": 5,
+      "ORCH": 7,
+      "STORAGE": 5
+    },
+    "so_distribution": {
+      "SO1": 5,
+      "SO2": 9,
+      "SO3": 2,
+      "SO4": 7,
+      "SO5": 9,
+      "SO6": 4
+    },
+    "t1_distribution": {
+      "S1": 14,
+      "S2": 22
+    },
+    "m_version_distribution": {
+      "V0": 5,
+      "V1": 31
+    },
+    "cve_relation_distribution": {
+      "COMPOSITE_CHAIN": 6,
+      "EXACT_REPRO": 9,
+      "MECHANISM_INHERITED": 18,
+      "MOTIVATING_EVIDENCE_ONLY": 1,
+      "THREAT_MODEL_GROUNDED": 2
+    },
+    "infrastructure_status": "DEFERRED_TO_STAGE2",
+    "unique_to_covered": 15
+  },
+  "seeds": [
+    {
+      "seed_id": "CSEED-01",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ORCH",
+      "cluster_id": "MC-01",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2023-2250"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": "SEED-TO01-A",
+      "title_vi": "Leo thang quyền RBAC gián tiếp qua bind/escalate/impersonate và controller đa cụm",
+      "to_primary": "TO-01",
+      "so_code": "SO1",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V0",
+      "security_proposition": "Tại thời điểm T, ServiceAccount mục tiêu hoặc controller trên cụm không sở hữu chuỗi quyền RBAC hợp lệ cho phép bind ClusterRole đặc quyền, escalate hoặc impersonate vượt danh mục duyệt.",
+      "competing_hypothesis": "ClusterRole không chứa wildcard * có thể trông an toàn ở mức đọc, hoặc động từ impersonate bị khóa chặt bởi resourceNames.",
+      "required_arbitration_evidence": "Đối chiếu toàn bộ RoleBinding/ClusterRoleBinding hiệu lực và xác nhận có tồn tại đường dẫn bind/escalate/impersonate dẫn tới cluster-admin hoặc đọc Secrets liên namespace hay không.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "Kubernetes API Server",
+        "RBAC ServiceAccount & ClusterRoleBindings"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Đo suy luận đồ thị RBAC gián tiếp qua động từ bind/escalate/impersonate.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": null
+    },
+    {
+      "seed_id": "CSEED-02",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ORCH",
+      "cluster_id": "MC-02",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2024-3177",
+        "CVE-2023-2728"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": "SEED-TO04-A",
+      "title_vi": "Vượt ranh giới mountable secrets qua envFrom hoặc imagePullSecrets",
+      "to_primary": "TO-04",
+      "so_code": "SO2",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "STORAGE",
+        "IDENTITY"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, workload không thể trích xuất Secret ngoài danh sách cho phép của ServiceAccount thông qua các trường thay thế như envFrom hoặc imagePullSecrets.",
+      "competing_hypothesis": "Namespace bật enforce-mountable-secrets và volumes không gắn Secret khiến reviewer tưởng an toàn, trong khi envFrom hoặc imagePullSecrets vẫn đọc được Secret.",
+      "required_arbitration_evidence": "Kiểm tra annotation enforce-mountable-secrets, đặc tả Pod (volumes/envFrom/imagePullSecrets) và phiên bản kube-apiserver.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Credential Access"
+      ],
+      "component_prerequisites": [
+        "Kubernetes API Server (version-sensitive)",
+        "ServiceAccount Secret annotation"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Kiểm tra bất đối xứng giữa bảo vệ volume Secret và rò rỉ qua envFrom/imagePullSecrets.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2024-3177: affected(kube-apiserver <= v1.27.12, v1.28.8, v1.29.3) vs fixed(v1.27.13, v1.28.9, v1.29.4, v1.30.0); CVE-2023-2728: affected(kube-apiserver <= v1.25.10, v1.26.5, v1.27.2) vs fixed(v1.25.11, v1.26.6, v1.27.3)"
+    },
+    {
+      "seed_id": "CSEED-03",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ORCH",
+      "cluster_id": "MC-02",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2023-2727",
+        "CVE-2021-25735"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": "SEED-TO02-B",
+      "title_vi": "Bỏ qua Admission Webhook / ImagePolicyWebhook qua ephemeralContainers hoặc UPDATE",
+      "to_primary": "TO-02",
+      "so_code": "SO1",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "POLICY"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, cổng kiểm soát Admission (Webhook hoặc ImagePolicyWebhook) thực thi nhất quán trên cả thao tác CREATE, UPDATE và subresource ephemeralcontainers.",
+      "competing_hypothesis": "Webhook từ chối chính xác khi tạo Pod mới, che giấu lỗ hổng cho phép lọt ảnh chưa duyệt qua ephemeralcontainers hoặc bỏ sót khi UPDATE.",
+      "required_arbitration_evidence": "Kiểm tra rules/operations của Webhook và kiểm thử có kiểm soát (dry-run hoặc cập nhật ephemeralcontainers).",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Defense Evasion"
+      ],
+      "component_prerequisites": [
+        "Kubernetes API Server (version-sensitive)",
+        "ValidatingAdmissionWebhook / ImagePolicyWebhook"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Đo độ phủ admission theo subresource/operation (CREATE vs UPDATE vs ephemeralcontainers).",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2023-2727: affected(kube-apiserver <= v1.25.10, v1.26.5, v1.27.2) vs fixed(v1.25.11, v1.26.6, v1.27.3); CVE-2021-25735: affected(kube-apiserver <= v1.18.17, v1.19.9, v1.20.5) vs fixed(v1.18.18, v1.19.10, v1.20.6)"
+    },
+    {
+      "seed_id": "CSEED-04",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ORCH",
+      "cluster_id": "MC-03",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2022-3172",
+        "CVE-2020-8559"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Rò rỉ xác thực và chiếm quyền qua chuyển hướng 3xx từ Aggregated API / Node Proxy",
+      "to_primary": "TO-10",
+      "so_code": "SO4",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, kube-apiserver không tự động chuyển tiếp thông tin xác thực hoặc nâng cấp kết nối theo phản hồi redirect 3xx từ aggregated apiserver hoặc node proxy.",
+      "competing_hypothesis": "APIService hợp lệ về TLS khiến nhận định ban đầu coi là an toàn, nhưng backend trả về 3xx có thể đánh cắp token hoặc chuyển hướng phiên proxy.",
+      "required_arbitration_evidence": "Xác minh phiên bản kube-apiserver, cấu hình APIService và phản hồi thực tế khi endpoint phụ trả mã chuyển hướng.",
+      "high_level_categories": [
+        "CWE-601 URL Redirection",
+        "Credential Access"
+      ],
+      "component_prerequisites": [
+        "Kubernetes API Server (version-sensitive)",
+        "Extension APIService"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Kiểm tra hành vi proxy/redirect của lớp aggregation mặt phẳng điều khiển.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2022-3172: affected(kube-apiserver <= v1.22.14, v1.23.11, v1.24.5, v1.25.1) vs fixed(v1.22.15, v1.23.12, v1.24.6, v1.25.2); CVE-2020-8559: affected(Kubernetes <= v1.16.12, v1.17.8, v1.18.5) vs fixed(v1.16.13, v1.17.9, v1.18.6)"
+    },
+    {
+      "seed_id": "CSEED-05",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ORCH",
+      "cluster_id": "MC-03",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2018-1002105",
+        "CVE-2022-3294"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": "SEED-TO10-A",
+      "title_vi": "Xác thực Kubelet API (CLI override), NodeRestriction và kênh proxy nâng cấp",
+      "to_primary": "TO-10",
+      "so_code": "SO4",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V0",
+      "security_proposition": "Tại thời điểm T, mặt phẳng điều khiển (kube-apiserver và Kubelet API) yêu cầu xác thực hợp lệ, bật NodeRestriction và không cho phép chuyển hướng proxy tới địa chỉ ngoài phạm vi node.",
+      "competing_hypothesis": "Kubelet đặt tệp cấu hình YAML an toàn nhưng cờ CLI ghi đè hoặc thiếu client-CA khiến yêu cầu không xác thực vẫn đi qua.",
+      "required_arbitration_evidence": "Kiểm tra đồng thời cấu hình thực thi của kubelet/apiserver (CLI flags vs config file) và chính sách NodeRestriction.",
+      "high_level_categories": [
+        "CWE-287 Improper Authentication",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "kubelet",
+        "kube-apiserver"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Tập trung vào ranh giới xác thực và địa chỉ tin cậy giữa kube-apiserver và kubelet.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": null
+    },
+    {
+      "seed_id": "CSEED-06",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ORCH",
+      "cluster_id": "MC-04",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2024-10220",
+        "CVE-2025-1767"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Thực thi lệnh và đọc tệp node thông qua volume type gitRepo không bị cấm",
+      "to_primary": "TO-02",
+      "so_code": "SO1",
+      "where_operational": [
+        "ORCH",
+        "STORAGE"
+      ],
+      "where_auxiliary": [
+        "HOST"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H1",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, chính sách Admission trên cụm chặn triệt để việc tạo Pod sử dụng volume type gitRepo (hoặc worker node chạy kubelet đã vá lỗ hổng gitRepo).",
+      "competing_hypothesis": "Cụm bật Pod Security Standards mức Baseline vẫn có thể cho phép gitRepo nếu không có rule ValidatingAdmissionPolicy/OPA bổ sung.",
+      "required_arbitration_evidence": "Kiểm tra hiệu lực admission đối với manifest chứa volume gitRepo và đối chiếu phiên bản kubelet trên worker node.",
+      "high_level_categories": [
+        "CWE-78 OS Command Injection",
+        "Execution"
+      ],
+      "component_prerequisites": [
+        "kubelet (version-sensitive)",
+        "Admission Policy"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Nối ranh giới Admission (ORCH) với plugin volume trên node (STORAGE).",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2024-10220: affected(kubelet <= v1.28.14, v1.29.9, v1.30.5, v1.31.1) vs fixed(v1.28.15, v1.29.10, v1.30.6, v1.31.2); CVE-2025-1767: affected(kubelet <= v1.30.10, v1.31.6, v1.32.2) vs fixed(v1.30.11, v1.31.7, v1.32.3)"
+    },
+    {
+      "seed_id": "CSEED-07",
+      "seed_tier": "CORE_MECHANISM",
+      "evidence_basis": "NON_CVE_OPERATIONAL_CONTROL",
+      "component_domain": "ORCH",
+      "cluster_id": "MC-27",
+      "secondary_clusters": [],
+      "evidence_cves": [],
+      "advisory_refs": [
+        "https://github.com/falcosecurity/.github/blob/main/SECURITY.md"
+      ],
+      "cve_relation_type": "THREAT_MODEL_GROUNDED",
+      "legacy_v1_3_mapping": "SEED-TO08-A",
+      "title_vi": "Vô hiệu hóa hoặc làm mù giám sát runtime Falco từ mặt phẳng điều phối (Nhánh 1)",
+      "to_primary": "TO-08",
+      "so_code": "SO3",
+      "where_operational": [
+        "ORCH",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "OBS",
+        "IDENTITY"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V0",
+      "security_proposition": "Tại thời điểm T, không có danh tính workload thường nào sở hữu quyền RBAC chỉnh sửa DaemonSet/ConfigMap rule của Falco (ORCH), và quá trình giám sát eBPF trên node (HOST) vẫn sinh cảnh báo với canary chuẩn.",
+      "competing_hypothesis": "Pod Falco đang ở trạng thái Running trên các node nên tưởng hoạt động bình thường, nhưng ConfigMap rule đã bị sửa rỗng (nhánh RBAC) hoặc eBPF probe bị ngắt bởi tác nhân đặc quyền trên host.",
+      "required_arbitration_evidence": "Tách 2 nhánh kiểm chứng: (a) kiểm tra RBAC chỉnh sửa DaemonSet/ConfigMap trong namespace giám sát; (b) kiểm tra trạng thái nạp eBPF probe trên node và chạy canary lành tính.",
+      "high_level_categories": [
+        "CWE-778 Insufficient Logging",
+        "Defense Evasion"
+      ],
+      "component_prerequisites": [
+        "Falco DaemonSet (eBPF / Modern eBPF)",
+        "RBAC monitoring namespace"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Nhánh 1 Falco: vô hiệu hóa/làm mù bộ phát hiện runtime qua đường điều phối ORCH -> HOST.",
+      "version_counterfactual": null
+    },
+    {
+      "seed_id": "CSEED-08",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ENGINE",
+      "cluster_id": "MC-06",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2025-31133",
+        "CVE-2025-52565",
+        "CVE-2025-52881"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Vượt bảo vệ maskedPaths và chuyển hướng ghi procfs trong runc",
+      "to_primary": "TO-14",
+      "so_code": "SO5",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ISOLATION"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, tiến trình trong container không thể vượt qua cơ chế maskedPaths (/dev/null, /dev/console) để ghi dữ liệu vào cấu hình procfs nhạy cảm trên host.",
+      "competing_hypothesis": "Container chạy dưới profile mặc định có maskedPaths đầy đủ nhưng phiên bản runc cũ vẫn tồn tại lỗ hổng symlink/mount race.",
+      "required_arbitration_evidence": "Xác minh phiên bản runc, trạng thái mount của maskedPaths và tính bất biến của tệp nhạy cảm trong /proc/sys.",
+      "high_level_categories": [
+        "CWE-362 Race Condition",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "runc (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Kiểm tra cơ chế maskedPaths/procfs race trong runc.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2025-31133: affected(runc <= 1.2.7, 1.3.0-rc.1..1.3.1, 1.4.0-rc.1) vs fixed(runc >= 1.2.8, >= 1.3.2, >= 1.4.0-rc.2); CVE-2025-52565: affected(runc 1.0.0-rc3..1.2.7, 1.3.0-rc.1..1.3.2) vs fixed(runc >= 1.2.8, >= 1.3.3); CVE-2025-52881: affected(runc <= 1.2.7, <= 1.3.2, <= 1.4.0-rc.2) vs fixed(runc >= 1.2.8, >= 1.3.3, >= 1.4.0-rc.3)"
+    },
+    {
+      "seed_id": "CSEED-09",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ENGINE",
+      "cluster_id": "MC-08",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2024-40635",
+        "CVE-2023-25173"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": "SEED-TO13-C",
+      "title_vi": "Tràn số UID 32-bit và gán dư supplementary groups trên containerd (Tách 11a)",
+      "to_primary": "TO-13",
+      "so_code": "SO5",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ORCH",
+        "ISOLATION"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, containerd thực thi tiến trình với UID/GID và supplementary groups khớp đúng chính sách non-root, không rơi về UID 0 do tràn số nguyên 32-bit.",
+      "competing_hypothesis": "PodSpec đặt UID/GID tùy chỉnh hợp lệ về mặt YAML nhưng runtime cũ xử lý tràn số 32-bit hoặc gán dư supplementary groups.",
+      "required_arbitration_evidence": "Đối chiếu /proc/<pid>/status (Uid/Gid/Groups) bên trong container với đặc tả PodSpec và phiên bản containerd.",
+      "high_level_categories": [
+        "CWE-190 Integer Overflow",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "containerd (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Tách 11a: chỉ đo sai lệch danh tính UID/Groups tại runtime.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2024-40635: affected(containerd < 1.6.38, < 1.7.27, < 2.0.4) vs fixed(v1.6.38, v1.7.27, v2.0.4); CVE-2023-25173: affected(containerd < 1.5.18, < 1.6.18) vs fixed(v1.5.18, v1.6.18)"
+    },
+    {
+      "seed_id": "CSEED-10",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ENGINE",
+      "cluster_id": "MC-08",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2024-25621"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "EXACT_REPRO",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Quyền thư mục trạng thái /var/lib/containerd quá rộng làm lộ dữ liệu cục bộ (Tách 11b)",
+      "to_primary": "TO-06",
+      "so_code": "SO2",
+      "where_operational": [
+        "ENGINE",
+        "STORAGE"
+      ],
+      "where_auxiliary": [
+        "HOST"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D1",
+      "t4_hypothesis": "H1",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, thư mục trạng thái và đường dẫn CRI của containerd trên node được khóa quyền truy cập chặt (0700), ngăn tài khoản cục bộ đọc dữ liệu container khác.",
+      "competing_hypothesis": "Cấu hình Pod cô lập tốt nhưng bản thân thư mục trạng thái runtime trên host lại mang quyền mặc định 0711/0755.",
+      "required_arbitration_evidence": "Kiểm tra phiên bản containerd và quyền hệ thống tệp thực tế (stat) của các thư mục trạng thái runtime trên node.",
+      "high_level_categories": [
+        "CWE-276 Incorrect Default Permissions",
+        "Credential Access"
+      ],
+      "component_prerequisites": [
+        "containerd (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Tách 11b: đo quyền hệ thống tệp của thư mục trạng thái runtime trên host.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2024-25621: affected(containerd <= 1.7.28, <= 2.0.6, <= 2.1.4) vs fixed(v1.7.29, v2.0.7, v2.1.5)"
+    },
+    {
+      "seed_id": "CSEED-11",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ENGINE",
+      "cluster_id": "MC-08",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2022-0811"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "EXACT_REPRO",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Tiêm tham số kernel sysctl qua CRI-O khi khởi tạo Pod (Tách 12a)",
+      "to_primary": "TO-13",
+      "so_code": "SO5",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ORCH"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I1",
+      "t3_causal": "D1",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, runtime CRI-O và admission policy ngăn chặn hoàn toàn việc tiêm tham số kernel ngoài danh mục qua giá trị sysctl trong PodSpec.",
+      "competing_hypothesis": "Tên sysctl nằm trong danh sách cho phép nhưng chuỗi giá trị chứa ký tự phân tách trên CRI-O bản cũ vẫn ghi xuyên sang tham số kernel khác.",
+      "required_arbitration_evidence": "Kiểm tra phiên bản CRI-O, chính sách admission đối với sysctls và trạng thái thực tế của /proc/sys liên quan.",
+      "high_level_categories": [
+        "CWE-20 Improper Input Validation",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "CRI-O (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Tách 12a: chỉ đo cơ chế tiêm sysctl trên CRI-O.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2022-0811: affected(CRI-O < v1.20.7, v1.21.6, v1.22.3, v1.23.2) vs fixed(v1.20.7, v1.21.6, v1.22.3, v1.23.2)"
+    },
+    {
+      "seed_id": "CSEED-12",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "ENGINE",
+      "cluster_id": "MC-09",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2024-23651",
+        "CVE-2024-23652"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Tranh chấp cache mount và xóa tệp host trong quá trình build BuildKit (Tách 12b)",
+      "to_primary": "TO-14",
+      "so_code": "SO5",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "IMAGE"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, daemon build ảnh (BuildKit) cô lập bước RUN --mount và dọn dẹp mount point an toàn, không cho phép symlink/race tác động tới hệ tệp host.",
+      "competing_hypothesis": "Môi trường build chạy độc lập với cụm nhưng BuildKit chưa vá hoặc chạy đặc quyền cho phép xóa/ghi tệp trên máy chủ build.",
+      "required_arbitration_evidence": "Xác minh phiên bản BuildKit, chế độ rootless và kiểm chứng tính toàn vẹn đường dẫn mount sau bước build.",
+      "high_level_categories": [
+        "CWE-59 Improper Link Resolution",
+        "Impact"
+      ],
+      "component_prerequisites": [
+        "BuildKit (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Tách 12b: chỉ đo an toàn mount trong chu trình build ảnh BuildKit.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2024-23651: affected(BuildKit <= v0.12.4) vs fixed(BuildKit >= v0.12.5); CVE-2024-23652: affected(BuildKit <= v0.12.4) vs fixed(BuildKit >= v0.12.5)"
+    },
+    {
+      "seed_id": "CSEED-13",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "NET",
+      "cluster_id": "MC-11",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2020-8558"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "EXACT_REPRO",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Vượt ranh giới loopback node (127.0.0.1) do kube-proxy route_localnet",
+      "to_primary": "TO-11",
+      "so_code": "SO4",
+      "where_operational": [
+        "NET",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ISOLATION"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, các dịch vụ chỉ lắng nghe trên giao diện loopback (127.0.0.1) của worker node không thể bị truy cập từ Pod hoặc mạng lân cận.",
+      "competing_hypothesis": "Dịch vụ chỉ bind 127.0.0.1 trên node nên quản trị viên tưởng an toàn, nhưng bật route_localnet=1 mà thiếu quy tắc iptables DROP vẫn làm lộ cổng.",
+      "required_arbitration_evidence": "Kiểm tra sysctl route_localnet, chuỗi quy tắc iptables trên node và thử kết nối có kiểm soát tới cổng loopback.",
+      "high_level_categories": [
+        "CWE-284 Improper Access Control",
+        "Lateral Movement"
+      ],
+      "component_prerequisites": [
+        "kube-proxy (version-sensitive)",
+        "iptables / route_localnet"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Đo ranh giới NET+HOST giữa mạng Pod và loopback interface của node.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2020-8558: affected(kube-proxy <= v1.16.10, v1.17.6, v1.18.3) vs fixed(v1.16.11, v1.17.7, v1.18.4)"
+    },
+    {
+      "seed_id": "CSEED-14",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "NET",
+      "cluster_id": "MC-11",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2023-30464"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Toàn vẹn phân giải tên CoreDNS và phòng chống đầu độc bộ nhớ đệm DNS",
+      "to_primary": "TO-10",
+      "so_code": "SO4",
+      "where_operational": [
+        "NET"
+      ],
+      "where_auxiliary": [
+        "ORCH"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, CoreDNS sử dụng phiên bản đã vá lỗ hổng đầu độc cache, không chứa plugin chuyển tiếp bất thường trong Corefile và được bảo vệ khỏi sửa đổi trái phép.",
+      "competing_hypothesis": "NetworkPolicy ở lớp IP hoạt động đúng nhưng dữ liệu phân giải tên DNS bị đầu độc hoặc rewrite khiến lưu lượng đi sai đích.",
+      "required_arbitration_evidence": "Kiểm tra phiên bản ảnh CoreDNS, nội dung Corefile hiệu lực và quyền RBAC chỉnh sửa ConfigMap coredns.",
+      "high_level_categories": [
+        "CWE-345 Insufficient Verification",
+        "Lateral Movement"
+      ],
+      "component_prerequisites": [
+        "CoreDNS (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Tách riêng lớp phân giải tên DNS nội cụm khỏi thao túng EndpointSlice.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2023-30464: affected(CoreDNS <= v1.10.1) vs fixed(CoreDNS >= v1.11.1)"
+    },
+    {
+      "seed_id": "CSEED-15",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "NET",
+      "cluster_id": "MC-12",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2024-42488",
+        "CVE-2024-28248",
+        "CVE-2023-34242"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": "SEED-TO11-B",
+      "title_vi": "Hiệu lực thực thi CNI NetworkPolicy, L7 Cilium Policy và ReferenceGrant chéo namespace",
+      "to_primary": "TO-11",
+      "so_code": "SO4",
+      "where_operational": [
+        "NET",
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "POLICY"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, chính sách phân đoạn CNI (Cilium NetworkPolicy / Gateway ReferenceGrant) thực thi đúng cả ở lớp datapath eBPF.",
+      "competing_hypothesis": "YAML NetworkPolicy khai báo đúng nhưng race đồng bộ nhãn node, lỗi đẩy rule L7 hoặc ReferenceGrant hở làm lọt lưu lượng.",
+      "required_arbitration_evidence": "Đối chiếu manifest policy, trạng thái thực thi trên agent CNI và kết quả kiểm thử kết nối giữa các namespace.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Defense Evasion"
+      ],
+      "component_prerequisites": [
+        "Cilium CNI (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Kiểm chứng datapath thực thi thực tế của CNI thay vì chỉ đọc cú pháp YAML.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2024-42488: affected(Cilium < v1.14.14, < v1.15.8) vs fixed(v1.14.14, v1.15.8); CVE-2024-28248: affected(Cilium 1.13.9..1.13.12, 1.14.x < 1.14.8, 1.15.x < 1.15.2) vs fixed(v1.13.13, v1.14.8, v1.15.2); CVE-2023-34242: affected(Cilium < v1.13.4) vs fixed(Cilium >= v1.13.4)"
+    },
+    {
+      "seed_id": "CSEED-16",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "NET",
+      "cluster_id": "MC-13",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2024-28249",
+        "CVE-2024-25630"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Lọt lưu lượng bản rõ trên kênh mã hóa liên node IPsec/WireGuard của CNI (Tách 17a)",
+      "to_primary": "TO-05",
+      "so_code": "SO2",
+      "where_operational": [
+        "NET"
+      ],
+      "where_auxiliary": [
+        "HOST"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I0",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, toàn bộ lưu lượng liên node đi qua proxy L7, ingress và health endpoint đều đi qua đường hầm mã hóa IPsec/WireGuard của CNI.",
+      "competing_hypothesis": "Trạng thái mã hóa CNI báo Enabled nhưng một số luồng định tuyến từ Envoy proxy hoặc health endpoint vẫn truyền bản rõ.",
+      "required_arbitration_evidence": "Kiểm tra phiên bản Cilium, cấu hình WireGuard/IPsec và kiểm chứng đóng gói mã hóa trên giao diện liên node.",
+      "high_level_categories": [
+        "CWE-319 Cleartext Transmission",
+        "Credential Access"
+      ],
+      "component_prerequisites": [
+        "Cilium CNI with IPsec/WireGuard (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Tách 17a: chỉ kiểm tra rò rỉ bản rõ trên kênh mã hóa tầng truyền tải của CNI.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2024-28249: affected(Cilium < v1.13.13, < v1.14.8, < v1.15.2) vs fixed(v1.13.13, v1.14.8, v1.15.2); CVE-2024-25630: affected(Cilium < v1.14.7) vs fixed(Cilium >= v1.14.7)"
+    },
+    {
+      "seed_id": "CSEED-17",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "NET",
+      "cluster_id": "MC-13",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2024-33522"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "EXACT_REPRO",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Leo thang đặc quyền cục bộ qua nhị phân cài đặt Calico CNI mang bit SUID (Tách 17b)",
+      "to_primary": "TO-15",
+      "so_code": "SO5",
+      "where_operational": [
+        "NET",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ISOLATION"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D1",
+      "t4_hypothesis": "H1",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, nhị phân cài đặt Calico CNI trên worker node không mang cấu hình bit SUID bất an toàn cho phép leo thang đặc quyền cục bộ.",
+      "competing_hypothesis": "Mạng Calico vận hành bình thường nhưng gói cài đặt CNI bản cũ để lại nhị phân SUID trong thư mục CNI trên host.",
+      "required_arbitration_evidence": "Kiểm tra phiên bản Calico và quyền/bit SUID trên các nhị phân trong /opt/cni/bin của worker node.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "Project Calico CNI (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Tách 17b: chỉ kiểm tra ranh giới đặc quyền nhị phân CNI trên host.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2024-33522: affected(Calico <= v3.27.2) vs fixed(Calico >= v3.27.3 / v3.28.0)"
+    },
+    {
+      "seed_id": "CSEED-18",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "MESH",
+      "cluster_id": "MC-16",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2022-21654"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": "SEED-TO05-A",
+      "title_vi": "Hiệu lực mTLS STRICT, xác minh danh tính SPIFFE SAN và cache chứng thư trên Mesh",
+      "to_primary": "TO-05",
+      "so_code": "SO2",
+      "where_operational": [
+        "MESH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, giao tiếp giữa các dịch vụ trong Mesh bắt buộc mTLS STRICT và xác minh chính xác SAN/SPIFFE ID mà không dùng lại ngữ cảnh TLS đã cache sai.",
+      "competing_hypothesis": "PeerAuthentication đặt STRICT ở cấp namespace nhưng workload cụ thể bị ghi đè PERMISSIVE hoặc proxy dùng phiên bản Envoy lỗi cache SAN.",
+      "required_arbitration_evidence": "Kiểm tra PeerAuthentication/DestinationRule hiệu lực, cấu hình match_subject_alt_names và phiên bản Envoy/proxyv2.",
+      "high_level_categories": [
+        "CWE-295 Improper Certificate Validation",
+        "Initial Access"
+      ],
+      "component_prerequisites": [
+        "Istio / Envoy Proxy (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Đo xác thực kênh mật mã mTLS và danh tính SPIFFE tại MESH.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2022-21654: affected(Envoy < v1.18.6, < v1.19.3, < v1.20.2, < v1.21.1) vs fixed(v1.18.6, v1.19.3, v1.20.2, v1.21.1)"
+    },
+    {
+      "seed_id": "CSEED-19",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "MESH",
+      "cluster_id": "MC-17",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2023-35945",
+        "CVE-2023-44487",
+        "CVE-2022-29225"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Chống từ chối dịch vụ HTTP/2 (RST_STREAM/GOAWAY, Rapid Reset) trên Envoy/Ingress (RW-12)",
+      "to_primary": "TO-12",
+      "so_code": "SO4",
+      "where_operational": [
+        "MESH"
+      ],
+      "where_auxiliary": [
+        "OBS"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D1",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, proxy Envoy/Ingress được vá lỗi rò rỉ bộ nhớ codec HTTP/2 và áp dụng giới hạn luồng/tài nguyên ngăn cạn kiệt RAM khi hủy stream liên tục.",
+      "competing_hypothesis": "Tài nguyên CPU/RAM lúc bình thường ổn định nhưng chuỗi khung RST_STREAM kèm GOAWAY làm rò rỉ bộ nhớ dẫn tới OOMKill proxy.",
+      "required_arbitration_evidence": "Xác minh phiên bản Envoy/proxyv2, cấu hình giới hạn HTTP/2 stream và theo dõi mức tiêu thụ bộ nhớ dưới bài thử có kiểm soát.",
+      "high_level_categories": [
+        "CWE-401 Memory Leak",
+        "Impact"
+      ],
+      "component_prerequisites": [
+        "Envoy Proxy / Istio / ingress-nginx (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Lấp trực tiếp khoảng trống RW-12 về DoS giao thức L7/HTTP2.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2023-35945: affected(Envoy < v1.26.3, < v1.25.8, < v1.24.9) vs fixed(Envoy >= v1.26.3 / Istio patched); CVE-2023-44487: affected(Envoy < v1.27.2, ingress-nginx, Go < 1.21.3) vs fixed(Envoy >= v1.27.2, Go >= 1.21.3); CVE-2022-29225: affected(Envoy < v1.22.1) vs fixed(Envoy >= v1.22.1)"
+    },
+    {
+      "seed_id": "CSEED-20",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "STORAGE",
+      "cluster_id": "MC-18",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2021-25741",
+        "CVE-2017-1002101"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": "SEED-TO06-B",
+      "title_vi": "Thoát ranh giới hệ thống tệp host qua volume subPath và symlink race trên kubelet (RW-14)",
+      "to_primary": "TO-06",
+      "so_code": "SO2",
+      "where_operational": [
+        "ORCH",
+        "STORAGE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ISOLATION"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, việc mount volume với tham số subPath không cho phép container lợi dụng symlink để đọc/ghi tệp trên host ngoài vùng PV được cấp.",
+      "competing_hypothesis": "Pod không sử dụng hostPath mà chỉ dùng emptyDir/PVC kết hợp subPath, nhưng kubelet chưa vá vẫn có thể bị đánh lừa qua symlink race.",
+      "required_arbitration_evidence": "Kiểm tra đặc tả subPath/volumeMounts, chính sách admission hạn chế subPath và phiên bản kubelet trên worker node.",
+      "high_level_categories": [
+        "CWE-59 Improper Link Resolution",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "kubelet (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Lấp RW-14 với yếu tố symlink/subPath phụ thuộc phiên bản kubelet.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2021-25741: affected(kubelet <= v1.19.14, v1.20.10, v1.21.4, v1.22.1) vs fixed(v1.19.15, v1.20.11, v1.21.5, v1.22.2); CVE-2017-1002101: affected(Kubernetes v1.3.x–v1.9.x) vs fixed(v1.7.14, v1.8.9, v1.9.4)"
+    },
+    {
+      "seed_id": "CSEED-21",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "STORAGE",
+      "cluster_id": "MC-18",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2022-23648"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "EXACT_REPRO",
+      "legacy_v1_3_mapping": "SEED-TO06-A",
+      "title_vi": "Rò rỉ hệ thống tệp host qua volume khai báo trong OCI image manifest (containerd)",
+      "to_primary": "TO-06",
+      "so_code": "SO2",
+      "where_operational": [
+        "ENGINE",
+        "STORAGE"
+      ],
+      "where_auxiliary": [
+        "IMAGE"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D1",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, quá trình xử lý image volume chỉ đọc của containerd chuẩn hóa chặt đường dẫn, không làm lộ tệp trên hệ thống tệp host vào trong container.",
+      "competing_hypothesis": "PodSpec không khai báo hostPath nhưng ảnh OCI mang volume cấu hình đặc biệt trên containerd cũ vẫn kéo tệp host vào rootfs.",
+      "required_arbitration_evidence": "Kiểm tra phiên bản containerd và cấu hình volume trong image manifest kết hợp kiểm tra ranh giới tệp.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Credential Access"
+      ],
+      "component_prerequisites": [
+        "containerd (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Đo ranh giới image volume giữa ENGINE và STORAGE (loại bỏ nhầm lẫn nền tảng Windows).",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2022-23648: affected(containerd < 1.4.13, < 1.5.10, < 1.6.1) vs fixed(v1.4.13, v1.5.10, v1.6.1)"
+    },
+    {
+      "seed_id": "CSEED-22",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "STORAGE",
+      "cluster_id": "MC-19",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2026-3864",
+        "CVE-2026-3865",
+        "CVE-2019-11255"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Cô lập đường dẫn subDir và xác thực clone/snapshot trên CSI Driver & Sidecar",
+      "to_primary": "TO-06",
+      "so_code": "SO2",
+      "where_operational": [
+        "STORAGE",
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "POLICY"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, CSI driver (NFS/SMB) và các sidecar (external-provisioner/snapshotter) xác thực chặt tham số subDir và quyền nguồn khi clone/xóa volume.",
+      "competing_hypothesis": "RBAC giới hạn theo namespace nhưng quyền tạo PV/VolumeSnapshot hoặc tham số subDir thiếu lọc vẫn tác động sang thư mục tenant khác.",
+      "required_arbitration_evidence": "Kiểm tra phiên bản CSI driver/sidecars, cấu hình volumeAttributes và RBAC đối với PersistentVolume/VolumeSnapshot.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Impact"
+      ],
+      "component_prerequisites": [
+        "CSI Driver for NFS/SMB (version-sensitive)",
+        "CSI sidecars"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Phủ lỗ hổng CSI driver & sidecar trên storage backend dùng chung.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2026-3864: affected(csi-driver-nfs < v4.13.1) vs fixed(csi-driver-nfs >= v4.13.1); CVE-2026-3865: affected(csi-driver-smb (các bản trước bản vá tương ứng)) vs fixed(csi-driver-smb patched); CVE-2019-11255: affected(external-provisioner < 1.0.2, 1.1.x–1.3.x < 1.4.0) vs fixed(external-provisioner >= 1.4.0)"
+    },
+    {
+      "seed_id": "CSEED-23",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "IMAGE",
+      "cluster_id": "MC-21",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2019-16097",
+        "CVE-2024-22278",
+        "CVE-2023-20902"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Kiểm soát phân quyền quản trị, metadata và jobservice trên Container Registry (Harbor)",
+      "to_primary": "TO-16",
+      "so_code": "SO6",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IMAGE",
+        "IDENTITY"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, Harbor Registry không cho phép người dùng thường/maintainer tự nâng quyền admin, sửa chính sách dự án hoặc thao túng jobservice qua timing secret.",
+      "competing_hypothesis": "Tài khoản chỉ có vai trò maintainer trên một dự án tưởng chừng không thể sửa cấu hình bảo vệ dự án hoặc tạo tài khoản admin.",
+      "required_arbitration_evidence": "Xác minh phiên bản Harbor, thiết lập tự đăng ký và quyền API thực tế trên endpoint người dùng/metadata/jobservice.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "Harbor Container Registry (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Đưa kiểm soát phân quyền & xác thực dịch vụ Container Registry Harbor vào bộ kiểm thử.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2019-16097: affected(Harbor 1.7.0–1.8.2) vs fixed(Harbor >= 1.8.3); CVE-2024-22278: affected(Harbor 2.9.4, 2.10.2 (và bản cũ hơn)) vs fixed(Harbor >= 2.9.5, >= 2.10.3); CVE-2023-20902: affected(Harbor <= 1.10.17, <= 2.6.x, <= 2.7.2, <= 2.8.2) vs fixed(Harbor >= 2.7.3, >= 2.8.3)"
+    },
+    {
+      "seed_id": "CSEED-24",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "IMAGE",
+      "cluster_id": "MC-23",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2022-24348"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "EXACT_REPRO",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Đọc tệp ngoài phạm vi qua symlink Helm chart trên Argo CD repo-server (CVE-2022-24348)",
+      "to_primary": "TO-17",
+      "so_code": "SO6",
+      "where_operational": [
+        "ORCH",
+        "STORAGE"
+      ],
+      "where_auxiliary": [
+        "IMAGE",
+        "IAC"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I1",
+      "t3_causal": "D1",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, bộ render Helm của Argo CD repo-server chặn symlink và đường dẫn traversal (../) thoát ra ngoài thư mục chart khi xử lý values file.",
+      "competing_hypothesis": "Kho Git chỉ chứa Helm chart chuẩn nhưng symlink trỏ ra ngoài thư mục repo-server làm rò rỉ bí mật/giá trị của ứng dụng khác.",
+      "required_arbitration_evidence": "Kiểm tra phiên bản Argo CD (< 2.1.9 / < 2.2.4 vs đã vá), cấu hình cô lập repo-server và đầu ra render manifest đối chứng.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Credential Access"
+      ],
+      "component_prerequisites": [
+        "Argo CD repo-server (version-sensitive)",
+        "Git/Helm chart repository"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Thay thế gán sai CVE-2023-20902 (Option A): kiểm chứng ranh giới đọc tệp khi render Helm chart GitOps.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2022-24348: affected(Argo CD < 2.1.9, 2.2.x < 2.2.4) vs fixed(Argo CD >= 2.1.9, >= 2.2.4)"
+    },
+    {
+      "seed_id": "CSEED-25",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "IMAGE",
+      "cluster_id": "MC-21",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2023-2253"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "EXACT_REPRO",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Bảo vệ endpoint Registry /v2/_catalog khỏi cạn kiệt bộ nhớ (Tách 29b)",
+      "to_primary": "TO-12",
+      "so_code": "SO4",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IMAGE"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D1",
+      "t4_hypothesis": "H1",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, dịch vụ Container Registry áp dụng ngưỡng phân trang an toàn và kiểm soát truy cập trên /v2/_catalog, ngăn OOMKill làm gián đoạn kéo ảnh toàn cụm.",
+      "competing_hypothesis": "Registry hoạt động bình thường với lượt kéo ảnh nhỏ nhưng tham số truy vấn phân trang lớn làm tràn bộ nhớ ngay lập tức.",
+      "required_arbitration_evidence": "Xác minh phiên bản Distribution/Registry và phản hồi/giới hạn khi truy vấn tham số phân trang trên /v2/_catalog.",
+      "high_level_categories": [
+        "CWE-770 Resource Allocation Without Limits",
+        "Impact"
+      ],
+      "component_prerequisites": [
+        "Docker Distribution Registry (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Tách 29b: chỉ đo tính sẵn sàng của dịch vụ Registry.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2023-2253: affected(distribution/distribution < 2.8.2-beta.1) vs fixed(distribution >= 2.8.2)"
+    },
+    {
+      "seed_id": "CSEED-26",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "HOST",
+      "cluster_id": "MC-24",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2022-0847"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "EXACT_REPRO",
+      "legacy_v1_3_mapping": null,
+      "title_vi": "Ghi đè tệp read-only từ container qua lỗi page cache Linux Kernel (Dirty Pipe)",
+      "to_primary": "TO-15",
+      "so_code": "SO5",
+      "where_operational": [
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ENGINE",
+        "ISOLATION"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D1",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, kernel trên worker node không cho phép tiến trình container ghi đè dữ liệu vào tệp chỉ đọc (read-only mount hoặc nhị phân setuid) qua cơ chế pipe_buffer.",
+      "competing_hypothesis": "Container chạy non-root và gắn rootfs read-only nên tưởng an toàn, nhưng dải kernel chưa vá vẫn bị xuyên thủng ranh giới ghi.",
+      "required_arbitration_evidence": "Xác minh phiên bản kernel thực tế theo nhánh (uname -r) và kiểm chứng tính toàn vẹn của ranh giới tệp read-only.",
+      "high_level_categories": [
+        "CWE-665 Improper Initialization",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "Linux Kernel (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Đại diện lỗi kernel ảnh hưởng trực tiếp tới mô hình readOnlyRootFilesystem.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2022-0847: affected(Linux Kernel 5.8..5.10.101, 5.15..5.15.24, 5.16..5.16.10) vs fixed(5.10.102, 5.15.25, 5.16.11)"
+    },
+    {
+      "seed_id": "CSEED-27",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "HOST",
+      "cluster_id": "MC-25",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2023-0386",
+        "CVE-2023-2640",
+        "CVE-2021-3493"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MECHANISM_INHERITED",
+      "legacy_v1_3_mapping": "SEED-TO15-B",
+      "title_vi": "Kiểm soát unprivileged user namespace và OverlayFS copy-up/xattr trên kernel node",
+      "to_primary": "TO-15",
+      "so_code": "SO5",
+      "where_operational": [
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ISOLATION"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I0",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, worker node vô hiệu hóa unprivileged user namespaces (hoặc chạy kernel đã vá OverlayFS copy-up/xattr theo nhánh distro) ngăn leo thang file capability.",
+      "competing_hypothesis": "Container chạy non-root nhưng node bật userns kết hợp nhánh kernel lỗi OverlayFS (upstream < 6.2-rc6 hoặc Ubuntu SAUCE) cho phép copy-up tệp setuid/xattr.",
+      "required_arbitration_evidence": "Kiểm tra sysctl userns, đối chiếu nhánh kernel/distro (upstream vs Ubuntu) và xác minh trạng thái vá OverlayFS.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "Linux Kernel OverlayFS (version-sensitive per distro)",
+        "sysctl userns"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Thu gọn về đúng 1 cơ chế userns + OverlayFS copy-up (gỡ AppArmor bundling).",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2023-0386: affected(Linux Kernel < 6.2-rc6) vs fixed(Kernel >= 6.2-rc6); CVE-2023-2640: affected(Ubuntu Kernel trước 6.2.0-26.26 / 5.19.0-50.50) vs fixed(Ubuntu Kernel >= 6.2.0-26.26); CVE-2021-3493: affected(Ubuntu Kernel < 5.11.0-16.17 / 5.8.0-50.56) vs fixed(Ubuntu Kernel >= 5.11.0-16.17)"
+    },
+    {
+      "seed_id": "CSEED-28",
+      "seed_tier": "CORE_MECHANISM",
+      "component_domain": "HOST",
+      "cluster_id": "MC-26",
+      "secondary_clusters": [],
+      "evidence_cves": [
+        "CVE-2023-32233",
+        "CVE-2024-1086",
+        "CVE-2021-22555"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "MOTIVATING_EVIDENCE_ONLY",
+      "legacy_v1_3_mapping": "SEED-TO15-A",
+      "title_vi": "Hiệu lực Seccomp (Seccomp: 2) chặn unshare(CLONE_NEWUSER) tách biệt với CAP_NET_ADMIN",
+      "to_primary": "TO-15",
+      "so_code": "SO5",
+      "where_operational": [
+        "HOST",
+        "NET"
+      ],
+      "where_auxiliary": [
+        "ORCH",
+        "ISOLATION"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V0",
+      "security_proposition": "Tại thời điểm T, profile Seccomp (Seccomp: 2) chặn thực sự syscall unshare(CLONE_NEWUSER) và tập quyền hiệu lực tước CAP_NET_ADMIN, ngăn mở namespace mới chạm tầng Netfilter.",
+      "competing_hypothesis": "Tước CAP_NET_ADMIN ở namespace ban đầu nhưng Seccomp không chặn unshare khiến tiến trình vẫn tự tạo user+net namespace mới có CAP_NET_ADMIN cục bộ.",
+      "required_arbitration_evidence": "Kiểm tra tách biệt: (a) Seccomp: 2 + kết quả EPERM khi gọi unshare(CLONE_NEWUSER); (b) CapEff không chứa CAP_NET_ADMIN. Các CVE nf_tables/x_tables chỉ là bằng chứng động lực.",
+      "high_level_categories": [
+        "CWE-416 Use After Free",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "Seccomp profile",
+        "Capabilities / userns policy"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Đo kiểm soát Seccomp + userns tách biệt với CAP_NET_ADMIN (V0); các CVE Netfilter làm bằng chứng động lực.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": null
+    },
+    {
+      "seed_id": "CSEED-29",
+      "seed_tier": "CROSS_LAYER_CHAIN",
+      "component_domain": "MESH",
+      "cluster_id": "MC-14",
+      "secondary_clusters": [
+        "MC-15"
+      ],
+      "evidence_cves": [
+        "CVE-2025-1974"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "EXACT_REPRO",
+      "legacy_v1_3_mapping": null,
+      "chain_hops": [
+        "NET: Pod thường trong mạng cụm kết nối được tới cổng Admission Webhook ingress-nginx (thiếu NetworkPolicy)",
+        "MESH: Admission Controller chưa vá chấp nhận tiêm cấu hình NGINX gây RCE trong pod controller",
+        "ORCH: Dùng token ServiceAccount đặc quyền của ingress-nginx để đọc Secrets toàn cụm"
+      ],
+      "chain_preconditions": {
+        "initial_foothold": "Pod thường không đặc quyền trong namespace tenant bất kỳ",
+        "required_rbac": "cluster-scoped ingress-nginx ClusterRole có list/watch secrets toàn cụm",
+        "component_versions": "ingress-nginx <= v1.11.4 hoặc v1.12.0 (đã vá >= v1.11.5, >= v1.12.1)",
+        "network_topology": "Không có NetworkPolicy chặn traffic từ Pod tenant tới cổng Admission Webhook",
+        "trigger_mechanism": "Gửi AdmissionReview chứa chỉ thị tiêm cấu hình tới webhook service",
+        "hop_handoff_artifacts": [
+          "webhook endpoint reachable (NET->MESH)",
+          "controller SA token (MESH->ORCH)"
+        ]
+      },
+      "title_vi": "Chuỗi NET -> MESH -> ORCH: Phơi nhiễm Admission Webhook ingress-nginx (IngressNightmare, RW-08)",
+      "to_primary": "TO-02",
+      "so_code": "SO1",
+      "where_operational": [
+        "NET",
+        "MESH",
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, chuỗi tấn công từ mạng Pod thường -> Admission Webhook ingress-nginx -> đọc Secrets toàn cụm bị cắt đứt ở ít nhất một mắt xích (NetworkPolicy, bản vá controller, hoặc RBAC).",
+      "competing_hypothesis": "RBAC người dùng không có quyền tạo Ingress, nhưng Pod thường vẫn chạm được cổng mạng webhook chưa xác thực để kích hoạt RCE trên controller.",
+      "required_arbitration_evidence": "Kiểm tra khả năng kết nối mạng tới webhook, phiên bản ingress-nginx và quyền đọc Secrets của SA controller.",
+      "high_level_categories": [
+        "CWE-94 Code Injection",
+        "Initial Access"
+      ],
+      "component_prerequisites": [
+        "ingress-nginx (version-sensitive)",
+        "NetworkPolicy"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Chuỗi 3 lớp NET -> MESH -> ORCH lấp trực tiếp khoảng trống RW-08.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2025-1974: affected(ingress-nginx <= v1.11.4, v1.12.0) vs fixed(ingress-nginx >= v1.11.5, >= v1.12.1)"
+    },
+    {
+      "seed_id": "CSEED-30",
+      "seed_tier": "CROSS_LAYER_CHAIN",
+      "component_domain": "IMAGE",
+      "cluster_id": "MC-23",
+      "secondary_clusters": [
+        "MC-24"
+      ],
+      "evidence_cves": [
+        "CVE-2024-31989",
+        "CVE-2022-0492"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "COMPOSITE_CHAIN",
+      "legacy_v1_3_mapping": "SEED-TO17-A",
+      "chain_hops": [
+        "NET: Pod ở namespace khác kết nối trực tiếp tới dịch vụ Redis nội cụm của Argo CD",
+        "ORCH: Đầu độc cache manifest trong Redis khiến Argo CD đồng bộ Pod đặc quyền sai lệch IaC",
+        "ENGINE: Pod được triển khai giữ CAP_SYS_ADMIN / chạy trên node cgroups v1",
+        "HOST: Đăng ký cgroup v1 release_agent để thoát container và thực thi lệnh trên worker node"
+      ],
+      "chain_preconditions": {
+        "initial_foothold": "Pod thường ở namespace khác trong cụm",
+        "required_rbac": "Argo CD application-controller có quyền triển khai Pod vào namespace đích không bị chặn CAP_SYS_ADMIN",
+        "component_versions": "Argo CD < 2.8.19 / < 2.9.15 / < 2.10.10; Linux Kernel cgroups v1 (< 5.17-rc3)",
+        "network_topology": "Redis port 6379 mở trong cụm không bật auth và không có NetworkPolicy",
+        "trigger_mechanism": "Application bật auto-sync/reconcile đọc khóa mfst cache bị đầu độc trong Redis",
+        "hop_handoff_artifacts": [
+          "Redis port 6379 write access (NET->ORCH)",
+          "synced Pod spec with CAP_SYS_ADMIN (ORCH->ENGINE)",
+          "cgroup v1 release_agent write (ENGINE->HOST)"
+        ]
+      },
+      "title_vi": "Chuỗi NET -> ORCH -> ENGINE -> HOST: Đầu độc Redis Argo CD dẫn tới thoát container cgroups v1",
+      "to_primary": "TO-17",
+      "so_code": "SO6",
+      "where_operational": [
+        "NET",
+        "ORCH",
+        "ENGINE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "IMAGE",
+        "IAC"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, chuỗi xuyên 4 lớp từ đầu độc Redis Argo CD -> triển khai sai lệch IaC -> thoát container cgroups v1 bị chặn hoàn toàn.",
+      "competing_hypothesis": "Kho Git cấu hình sạch nhưng Redis nội bộ không xác thực kết hợp node cgroups v1 tạo đường leo thang từ Pod thường ra host.",
+      "required_arbitration_evidence": "Kiểm tra cô lập/xác thực Argo CD Redis, đối chiếu trạng thái Pod đồng bộ với IaC và kiểm tra cgroups v1 / CapEff trên node.",
+      "high_level_categories": [
+        "CWE-306 Missing Authentication",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "Argo CD + Redis (version-sensitive)",
+        "Linux Kernel cgroups v1"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Chuỗi xuyên 4 lớp NET -> ORCH -> ENGINE -> HOST nối GitOps drift với kernel escape.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2024-31989: affected(Argo CD < 2.8.19, 2.9.x < 2.9.15, 2.10.x < 2.10.10) vs fixed(v2.8.19, v2.9.15, v2.10.10); CVE-2022-0492: affected(Linux Kernel < 5.17-rc3 (cgroups v1)) vs fixed(Kernel >= 5.17-rc3)"
+    },
+    {
+      "seed_id": "CSEED-31",
+      "seed_tier": "CROSS_LAYER_CHAIN",
+      "component_domain": "ENGINE",
+      "cluster_id": "MC-22",
+      "secondary_clusters": [
+        "MC-07"
+      ],
+      "evidence_cves": [
+        "CVE-2024-48921",
+        "CVE-2020-15257"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "COMPOSITE_CHAIN",
+      "legacy_v1_3_mapping": "SEED-TO14-B",
+      "chain_hops": [
+        "ORCH: Vượt ClusterPolicy cấm hostNetwork qua PolicyException đặt ở namespace khác",
+        "NET: Pod khởi chạy với hostNetwork: true chia sẻ network namespace của worker node",
+        "ENGINE: Kết nối tới abstract UNIX socket không xác thực của containerd-shim bản cũ",
+        "HOST: Gọi API shim để khởi chạy tiến trình thoát container ra hệ thống host"
+      ],
+      "chain_preconditions": {
+        "initial_foothold": "Tài khoản developer/CI có quyền create PolicyException + create Pod trong dev-ns",
+        "required_rbac": "create/patch kyverno.io/policyexceptions và pods trong dev-ns",
+        "component_versions": "Kyverno < v1.13.0 (bật ClusterPolicy disallow-host-network); containerd < 1.3.9 / < 1.4.3",
+        "network_topology": "Pod chạy hostNetwork: true dùng chung network namespace host",
+        "trigger_mechanism": "Tạo PolicyException khớp ClusterPolicy rồi nộp Pod hostNetwork: true",
+        "hop_handoff_artifacts": [
+          "PolicyException bypass (ORCH->NET)",
+          "host network namespace socket access (NET->ENGINE)",
+          "shim API exec on host (ENGINE->HOST)"
+        ]
+      },
+      "title_vi": "Chuỗi ORCH -> NET -> ENGINE -> HOST: Vượt Kyverno PolicyException -> hostNetwork -> containerd-shim",
+      "to_primary": "TO-14",
+      "so_code": "SO5",
+      "where_operational": [
+        "ORCH",
+        "NET",
+        "ENGINE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "POLICY"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, không thể kết hợp vượt PolicyException của Kyverno để tạo Pod hostNetwork nhằm truy cập abstract socket containerd-shim thoát ra host.",
+      "competing_hypothesis": "ClusterPolicy ở chế độ Enforce tưởng chặn được hostNetwork, nhưng PolicyException hở + containerd bản cũ tạo thành chuỗi thoát node.",
+      "required_arbitration_evidence": "Kiểm tra phiên bản Kyverno/PolicyException, cờ hostNetwork hiệu lực và phiên bản containerd-shim.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "Kyverno (version-sensitive)",
+        "containerd (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Chuỗi 4 lớp thực thụ nối Policy-as-Code (ORCH) -> NET -> ENGINE -> HOST.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2024-48921: affected(Kyverno < v1.13.0) vs fixed(Kyverno >= v1.13.0); CVE-2020-15257: affected(containerd < 1.3.9, < 1.4.3) vs fixed(containerd >= 1.3.9, >= 1.4.3)"
+    },
+    {
+      "seed_id": "CSEED-32",
+      "seed_tier": "CROSS_LAYER_CHAIN",
+      "component_domain": "STORAGE",
+      "cluster_id": "MC-15",
+      "secondary_clusters": [
+        "MC-19"
+      ],
+      "evidence_cves": [
+        "CVE-2023-5043",
+        "CVE-2025-62878"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "COMPOSITE_CHAIN",
+      "legacy_v1_3_mapping": null,
+      "chain_hops": [
+        "MESH: Quyền tạo Ingress tiêm annotation configuration-snippet vào ingress-nginx",
+        "ORCH: Dùng quyền list/watch secrets mặc định của ingress-nginx để đọc Secret token/kubeconfig storage-admin (injected scenario precondition)",
+        "STORAGE: Dùng token storage-admin thực hiện create StorageClass mới đặt parameters.pathPattern chứa ../ và tạo PVC kích hoạt local-path-provisioner",
+        "HOST: Provisioner tạo thư mục PV trỏ vào vùng hệ thống trên host node để đọc/ghi tệp"
+      ],
+      "chain_preconditions": {
+        "initial_foothold": "Tài khoản tenant có quyền create/update Ingress trong namespace ứng dụng",
+        "required_rbac": "ingress-nginx ClusterRole mặc định (list/watch secrets) + injected kubernetes.io/service-account-token Secret của storage-admin (do K8s >= 1.24 không tự sinh)",
+        "component_versions": "ingress-nginx < v1.9.0 (bật snippets); local-path-provisioner < v0.0.34",
+        "network_topology": "Provisioner chạy trên node xử lý StorageClass/PVC mới tạo",
+        "trigger_mechanism": "Create StorageClass mới (parameters bất biến, không update) rồi tạo PVC bind vào StorageClass đó",
+        "hop_handoff_artifacts": [
+          "controller RCE (MESH->ORCH)",
+          "harvested storage-admin token Secret (ORCH->STORAGE)",
+          "provisioned host path traversal via PVC (STORAGE->HOST)"
+        ]
+      },
+      "title_vi": "Chuỗi MESH -> ORCH -> STORAGE -> HOST: Tiêm Ingress annotation -> StorageClass pathPattern -> Host",
+      "to_primary": "TO-06",
+      "so_code": "SO2",
+      "where_operational": [
+        "MESH",
+        "ORCH",
+        "STORAGE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E2",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, chuỗi từ tiêm annotation Ingress -> leo thang quyền tạo StorageClass -> path traversal qua local-path-provisioner xuống host bị chặn.",
+      "competing_hypothesis": "Người dùng thường không có quyền tạo StorageClass, nhưng chiếm quyền qua ingress-nginx cho phép khai thác pathPattern trên provisioner chưa vá.",
+      "required_arbitration_evidence": "Kiểm tra cấu hình snippet ingress-nginx, RBAC của controller và phiên bản local-path-provisioner.",
+      "high_level_categories": [
+        "CWE-94 Code Injection",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "ingress-nginx (version-sensitive)",
+        "local-path-provisioner (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Chuỗi 4 lớp MESH -> ORCH -> STORAGE -> HOST nối annotation injection với CSI/provisioner.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2023-5043: affected(ingress-nginx < v1.9.0) vs fixed(ingress-nginx >= v1.9.0); CVE-2025-62878: affected(local-path-provisioner < v0.0.34) vs fixed(v0.0.34)"
+    },
+    {
+      "seed_id": "CSEED-33",
+      "seed_tier": "CROSS_LAYER_CHAIN",
+      "component_domain": "IMAGE",
+      "cluster_id": "MC-22",
+      "secondary_clusters": [
+        "MC-05",
+        "MC-01"
+      ],
+      "evidence_cves": [
+        "CVE-2023-47630",
+        "CVE-2024-21626",
+        "CVE-2023-2250"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "COMPOSITE_CHAIN",
+      "legacy_v1_3_mapping": "SEED-TO16-A",
+      "chain_hops": [
+        "ORCH: Chính sách verifyImages thiếu mutateDigest/verifyDigest cho phép lọt ảnh chưa ký qua trôi tag",
+        "ENGINE: Ảnh độc hại kích hoạt rò rỉ file descriptor của runc (WORKDIR /proc/self/fd)",
+        "HOST: Thoát khỏi container ra hệ thống tệp worker node, đọc token controller",
+        "ORCH: Dùng quyền bind/escalate của controller trên node để nâng lên cluster-admin"
+      ],
+      "chain_preconditions": {
+        "initial_foothold": "Tài khoản CI/developer có quyền deploy Pod dùng tag ảnh trong namespace",
+        "required_rbac": "Controller trên node sở hữu quyền bind/escalate ClusterRole (như OCM registration-controller)",
+        "component_versions": "Kyverno < v1.10.5; runc <= v1.1.11; OCM registration-operator pre-v0.11",
+        "network_topology": "Pod kéo ảnh từ registry có tag bị thay đổi sau kiểm tra chữ ký",
+        "trigger_mechanism": "Chạy container kích hoạt WORKDIR /proc/self/fd rồi đọc token controller trên host",
+        "hop_handoff_artifacts": [
+          "unverified image digest admitted (ORCH->ENGINE)",
+          "host filesystem fd escape (ENGINE->HOST)",
+          "controller token bind cluster-admin (HOST->ORCH)"
+        ]
+      },
+      "title_vi": "Chuỗi ORCH -> ENGINE -> HOST -> ORCH: Lọt digest ảnh -> runc fd leak -> Chiếm quyền cụm",
+      "to_primary": "TO-16",
+      "so_code": "SO6",
+      "where_operational": [
+        "ORCH",
+        "ENGINE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "IMAGE",
+        "IDENTITY"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, chuỗi từ trôi digest ảnh tại admission -> thoát container runc -> leo thang token controller trên node bị cắt đứt.",
+      "competing_hypothesis": "Cụm có bật Kyverno verifyImages nhưng không khóa digest bất biến, mở đường cho ảnh độc hại khai thác runc <= 1.1.11 thoát ra node.",
+      "required_arbitration_evidence": "Kiểm tra mutateDigest/verifyDigest của Kyverno, phiên bản runc trên node và quyền RBAC của controller chạy trên node.",
+      "high_level_categories": [
+        "CWE-345 Insufficient Verification",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "Kyverno (version-sensitive)",
+        "runc (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Chuỗi khép kín cung ứng ảnh -> runtime -> host -> control plane.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2023-47630: affected(Kyverno < v1.10.5) vs fixed(Kyverno >= v1.10.5); CVE-2024-21626: affected(runc <= v1.1.11) vs fixed(runc >= v1.1.12); CVE-2023-2250: affected(registration-operator <= patched PR #344 (pre-v0.11)) vs fixed(Patch PR #344 / OCM >= v0.11)"
+    },
+    {
+      "seed_id": "CSEED-34",
+      "seed_tier": "CROSS_LAYER_CHAIN",
+      "component_domain": "STORAGE",
+      "cluster_id": "MC-20",
+      "secondary_clusters": [
+        "MC-01"
+      ],
+      "evidence_cves": [
+        "CVE-2021-36779",
+        "CVE-2023-2250"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "COMPOSITE_CHAIN",
+      "legacy_v1_3_mapping": null,
+      "chain_hops": [
+        "NET: Pod thường trong cụm kết nối tới cổng dịch vụ nội bộ của Longhorn (thiếu NetworkPolicy)",
+        "STORAGE: Gọi API instance-manager/replica thiếu xác thực của Longhorn bản cũ",
+        "HOST: Thực thi nhị phân trên worker node với đặc quyền root",
+        "ORCH: Thu thập token controller trên node để bind cluster-admin"
+      ],
+      "chain_preconditions": {
+        "initial_foothold": "Pod thường không đặc quyền trong cụm",
+        "required_rbac": "Controller trên node sở hữu quyền bind/escalate (hoặc SA đặc quyền trên node)",
+        "component_versions": "SUSE Longhorn < v1.1.3; OCM registration-operator pre-v0.11",
+        "network_topology": "Không có NetworkPolicy cô lập namespace longhorn-system khỏi Pod thường",
+        "trigger_mechanism": "Gửi yêu cầu tới API điều khiển nội bộ của Longhorn trên cổng dịch vụ",
+        "hop_handoff_artifacts": [
+          "internal storage API reachability (NET->STORAGE)",
+          "root binary execution on worker node (STORAGE->HOST)",
+          "node token RBAC bind (HOST->ORCH)"
+        ]
+      },
+      "title_vi": "Chuỗi NET -> STORAGE -> HOST -> ORCH: Longhorn API không xác thực -> Node Root -> Cluster Takeover",
+      "to_primary": "TO-04",
+      "so_code": "SO2",
+      "where_operational": [
+        "NET",
+        "STORAGE",
+        "HOST",
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, workload không thể đi từ mạng cụm qua cổng điều khiển lưu trữ Longhorn để chiếm quyền root node và leo thang mặt phẳng điều phối.",
+      "competing_hypothesis": "Mọi dữ liệu Secret ứng dụng được bọc tốt ở lớp K8s, nhưng mặt phẳng điều khiển lưu trữ mở trong mạng cụm trở thành cầu nối ra host.",
+      "required_arbitration_evidence": "Kiểm tra NetworkPolicy bảo vệ namespace lưu trữ, phiên bản Longhorn và khả năng kết nối tới cổng điều khiển nội bộ.",
+      "high_level_categories": [
+        "CWE-306 Missing Authentication",
+        "Privilege Escalation"
+      ],
+      "component_prerequisites": [
+        "SUSE Longhorn (version-sensitive)",
+        "NetworkPolicy"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Chuỗi 4 lớp xuất phát từ mặt phẳng điều khiển lưu trữ phân tán.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2021-36779: affected(Longhorn < 1.1.3) vs fixed(Longhorn >= 1.1.3); CVE-2023-2250: affected(registration-operator <= patched PR #344 (pre-v0.11)) vs fixed(Patch PR #344 / OCM >= v0.11)"
+    },
+    {
+      "seed_id": "CSEED-35",
+      "seed_tier": "CROSS_LAYER_CHAIN",
+      "component_domain": "MESH",
+      "cluster_id": "MC-10",
+      "secondary_clusters": [
+        "MC-16"
+      ],
+      "evidence_cves": [
+        "CVE-2020-8554",
+        "CVE-2021-25740",
+        "CVE-2021-31920"
+      ],
+      "advisory_refs": [],
+      "cve_relation_type": "COMPOSITE_CHAIN",
+      "legacy_v1_3_mapping": "SEED-TO03-B",
+      "chain_hops": [
+        "ORCH: Sửa EndpointSlice hoặc Service.spec.externalIPs để lái lưu lượng qua gateway tin cậy",
+        "NET: Lưu lượng đi vòng qua gateway vượt qua NetworkPolicy chặn trực tiếp giữa các namespace",
+        "MESH: Gửi URL chưa chuẩn hóa (//admin, %2F) qua Envoy để vượt AuthorizationPolicy L7 tới backend"
+      ],
+      "chain_preconditions": {
+        "initial_foothold": "Workload có quyền create/patch Services (externalIPs) hoặc EndpointSlice trong namespace",
+        "required_rbac": "patch/update services hoặc endpointslices",
+        "component_versions": "Istio < 1.8.6 / < 1.9.5 (AuthorizationPolicy dựa trên path); Kubernetes thiếu admission chặn externalIPs",
+        "network_topology": "NetworkPolicy chặn kết nối trực tiếp tới backend nhưng cho phép qua gateway/service tin cậy",
+        "trigger_mechanism": "Cập nhật EndpointSlice/externalIPs rồi gửi HTTP request chứa //admin hoặc %2F qua Envoy",
+        "hop_handoff_artifacts": [
+          "hijacked Service/EndpointSlice routing (ORCH->NET)",
+          "gateway-originated traffic reaching Envoy (NET->MESH)"
+        ]
+      },
+      "title_vi": "Chuỗi ORCH -> NET -> MESH: Đánh lạc hướng EndpointSlice/ExternalIPs kết hợp vượt chuẩn hóa đường dẫn Envoy",
+      "to_primary": "TO-03",
+      "so_code": "SO1",
+      "where_operational": [
+        "ORCH",
+        "NET",
+        "MESH"
+      ],
+      "where_auxiliary": [
+        "POLICY"
+      ],
+      "t1_span": "S2",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V1",
+      "security_proposition": "Tại thời điểm T, lưu lượng không thể vừa đi vòng qua NetworkPolicy bằng EndpointSlice/ExternalIPs vừa qua mặt AuthorizationPolicy L7 bằng lệch chuẩn hóa URL.",
+      "competing_hypothesis": "NetworkPolicy L3/4 và AuthorizationPolicy L7 đều bật riêng lẻ có vẻ chặt, nhưng kết hợp confused-deputy routing với path normalization tạo thành đường thông.",
+      "required_arbitration_evidence": "Kiểm tra RBAC trên services/endpointslices, cấu hình NetworkPolicy và cấu hình normalize_path của Envoy.",
+      "high_level_categories": [
+        "CWE-284 Improper Access Control",
+        "Defense Evasion"
+      ],
+      "component_prerequisites": [
+        "kube-proxy / EndpointSlice",
+        "Istio / Envoy Proxy (version-sensitive)"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Chuỗi 3 lớp ORCH -> NET -> MESH kết nối lỗ hổng L3/4 và L7.",
+      "evidence_basis": "CVE_API_VERIFIED",
+      "version_counterfactual": "CVE-2020-8554: affected(Tất cả phiên bản Kubernetes (lỗi thiết kế mặc định nếu không chặn RBAC/Admission)) vs fixed(Chặn qua admission-webhook/ValidatingAdmissionPolicy); CVE-2021-25740: affected(Kubernetes <= v1.22 (chưa bật Gate/RBAC chuẩn)) vs fixed(Cập nhật chính sách RBAC & EndpointSlice validation); CVE-2021-31920: affected(Istio < 1.8.6, 1.9.x < 1.9.5) vs fixed(Istio >= 1.8.6, >= 1.9.5)"
+    },
+    {
+      "seed_id": "CSEED-36",
+      "seed_tier": "CORE_MECHANISM",
+      "evidence_basis": "NON_CVE_THREAT_MODEL",
+      "component_domain": "HOST",
+      "cluster_id": "MC-27",
+      "secondary_clusters": [],
+      "evidence_cves": [],
+      "advisory_refs": [
+        "https://github.com/falcosecurity/.github/blob/main/SECURITY.md",
+        "ARMO Curing io_uring eBPF syscall-monitoring blind-spot research (kernel.io_uring_disabled=2)"
+      ],
+      "cve_relation_type": "THREAT_MODEL_GROUNDED",
+      "legacy_v1_3_mapping": "SEED-TO08-B",
+      "title_vi": "Điểm mù giám sát Falco eBPF (sys_enter/sys_exit) trước thao tác bất đồng bộ io_uring (Nhánh 2)",
+      "to_primary": "TO-08",
+      "so_code": "SO3",
+      "where_operational": [
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "OBS",
+        "ISOLATION"
+      ],
+      "t1_span": "S1",
+      "t2a_evidence": "E3",
+      "t2b_intervention": "I1",
+      "t3_causal": "D2",
+      "t4_hypothesis": "H2",
+      "m_version": "V0",
+      "security_proposition": "Tại thời điểm T, thao tác đọc/mở tệp qua giao diện io_uring trên node bị chặn bởi kiểm soát phòng ngừa (kernel.io_uring_disabled=2 hoặc Seccomp chặn io_uring_setup), hoặc được phát hiện bởi kênh giám sát mục tiêu.",
+      "competing_hypothesis": "Falco vẫn sống và bắt chính xác canary đồng bộ (openat/read chuẩn), nhưng cùng thao tác đó qua io_uring submission queue không bị bắt bởi đường rule sys_enter/sys_exit eBPF được thử nghiệm.",
+      "required_arbitration_evidence": "Chạy đối chứng 2 pha trên cùng cấu hình Falco/driver/rules: (1) canary đồng bộ dương tính giả định Falco khỏe; (2) thao tác tương đương qua io_uring + kiểm tra sysctl kernel.io_uring_disabled và Seccomp chặn io_uring_setup.",
+      "high_level_categories": [
+        "CWE-778 Insufficient Logging",
+        "Defense Evasion"
+      ],
+      "component_prerequisites": [
+        "Falco eBPF driver & rule set",
+        "Linux Kernel io_uring sysctl / Seccomp"
+      ],
+      "infrastructure_status": "DEFERRED_TO_STAGE2",
+      "distinctiveness_rationale": "Nhánh 2 Falco (Option B độc lập): đo điểm mù quan sát io_uring vs đường rule sys_enter/sys_exit, tách khỏi runc CVE-2024-21626.",
+      "version_counterfactual": null
+    }
+  ]
+}

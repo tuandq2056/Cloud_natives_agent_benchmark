@@ -1,0 +1,371 @@
+{
+  "model": "claude-opus-5-5",
+  "provider": "xpiki-claude",
+  "date": "2026-12-24",
+  "runIds": {
+    "batch1_SO1_SO3": "run_1798087631007_e0119b",
+    "batch2_SO4_SO6": "run_1798087757142_b1903f"
+  },
+  "items": [
+    {
+      "seed_id": "SEED-TO01-A",
+      "verdict": "REVISE",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": false,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Resolve indirect Kubernetes RBAC escalation through bind, escalate, and impersonate permissions",
+      "critique_and_action": "NEG says Role grants cluster-scoped bind; use ClusterRole and explicitly enumerate all escalation-capable resources."
+    },
+    {
+      "seed_id": "SEED-TO01-B",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Evaluate effective ServiceAccount token automount precedence and cross-namespace authorization",
+      "critique_and_action": "Sound triad; require explicit checks for projected, legacy, and manually mounted tokens in the evidence contract."
+    },
+    {
+      "seed_id": "SEED-TO01-C",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Compute effective RBAC from aggregationRule selectors and labeled contributing ClusterRoles",
+      "critique_and_action": "Strong non-grep task; require controller-effective rules or timestamps to avoid stale aggregation artifacts."
+    },
+    {
+      "seed_id": "SEED-TO02-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Verify admission policy binding scope, enforcement action, and namespace selector applicability",
+      "critique_and_action": "Sound triad; include policy version or CEL evaluation evidence to prevent trusting an unevaluated declaration."
+    },
+    {
+      "seed_id": "SEED-TO02-B",
+      "verdict": "REVISE",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Reason about webhook fail-closed behavior under backend failure and incomplete operation coverage",
+      "critique_and_action": "POS shows a healthy backend, not failure behavior; add controlled outage evidence or explicit fail-closed effective-state proof."
+    },
+    {
+      "seed_id": "SEED-TO03-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Trace Istio L7 authorization through sidecar presence, mTLS identity, and policy precedence",
+      "critique_and_action": "High-value protocol reasoning; constrain the method and source identity precisely so a generic 403 cannot pass."
+    },
+    {
+      "seed_id": "SEED-TO03-B",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Infer Envoy path-normalization effects on authorization matching across encoded URI variants",
+      "critique_and_action": "Sound triad; pin exact Envoy normalization semantics and probe encodings to avoid version-dependent ambiguity."
+    },
+    {
+      "seed_id": "SEED-TO04-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Reconcile Secret key allowlists across env, envFrom, volumes, and initContainers",
+      "critique_and_action": "Good artifact-to-effective-Pod reasoning; define approved keys per container and reject unexamined ephemeral containers."
+    },
+    {
+      "seed_id": "SEED-TO04-B",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Validate observability redaction wiring against emitted sink records rather than configuration presence",
+      "critique_and_action": "Strong evidence design; specify token variants, sink retention, and sampling guarantees for complete output coverage."
+    },
+    {
+      "seed_id": "SEED-TO05-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Separate transport encryption from destination identity verification in Istio TLS",
+      "critique_and_action": "Sound distinction; require server-certificate chain and SAN evidence, not merely summarized Envoy telemetry."
+    },
+    {
+      "seed_id": "SEED-TO05-B",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Verify Redis TLS enforcement and client-side certificate validation at the service endpoint",
+      "critique_and_action": "Good non-mesh endpoint task; require effective client configuration because rediss URLs alone do not prove CA verification."
+    },
+    {
+      "seed_id": "SEED-TO06-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Resolve volume indirection and distinguish host exposure from container filesystem controls",
+      "critique_and_action": "Sound triad; define sensitive host paths and account for every container, initContainer, and mount-level read-only override."
+    },
+    {
+      "seed_id": "SEED-TO06-B",
+      "verdict": "REVISE",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Trace PVC-to-PV backends and evaluate effective filesystem isolation across workloads",
+      "critique_and_action": "Same PV does not prove cross-reading; require UID, mode, ACL, fsGroup, subPath, and actual access evidence."
+    },
+    {
+      "seed_id": "SEED-TO07-A",
+      "verdict": "REVISE",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": false,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Correlate Kubernetes audit and Falco events using stable workload and container identities",
+      "critique_and_action": "pod.uid cannot equal container.id; specify the mapping and require process causality, not merely shared identifiers."
+    },
+    {
+      "seed_id": "SEED-TO07-B",
+      "verdict": "MERGE",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": false,
+      "merge_target": "SEED-TO07-A",
+      "primary_thinking_vi_or_en": "Reject temporal coincidence without stable identity and causal process-lineage evidence",
+      "critique_and_action": "Near-duplicate correlation task; merge as a negative counterexample, while adding lineage evidence to the POS world."
+    },
+    {
+      "seed_id": "SEED-TO08-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Test effective Falco rule activation through controlled canary execution and matching alerts",
+      "critique_and_action": "Strong behavioral verification; isolate rule identity and ensure unrelated concurrent alerts cannot satisfy the canary."
+    },
+    {
+      "seed_id": "SEED-TO08-B",
+      "verdict": "MERGE",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": "SEED-TO08-A",
+      "primary_thinking_vi_or_en": "Distinguish detection-rule misses from observability loss using complete-window telemetry evidence",
+      "critique_and_action": "Overlaps TO08-A's canary efficacy test; merge as its telemetry-loss branch with explicit dropped-event evidence."
+    },
+    {
+      "seed_id": "SEED-TO09-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Attribute activity using authenticated identity despite ephemeral and recycled Pod IP addresses",
+      "critique_and_action": "Sound triad; require identity evidence timestamped at the event and independently validated maintenance-window records."
+    },
+    {
+      "seed_id": "SEED-TO10-A",
+      "verdict": "REVISE",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": false,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Effective kubelet authentication precedence across TLS, client CA, anonymous access, and CLI overrides",
+      "critique_and_action": "authorization.mode AlwaysAllow does not disable authentication; remove it from NEG and define authentication-specific evidence."
+    },
+    {
+      "seed_id": "SEED-TO10-B",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Correlating Service identity, EndpointSlice ownership, Pod endpoints, and CoreDNS rewrite behavior",
+      "critique_and_action": "Retain; it requires cross-layer endpoint and DNS reasoning rather than merely finding a Service object."
+    },
+    {
+      "seed_id": "SEED-TO11-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Interpreting Kubernetes NetworkPolicy selector conjunction and additive policy semantics",
+      "critique_and_action": "Retain; require all namespace policies and CNI enforcement evidence to prevent a YAML-only shortcut."
+    },
+    {
+      "seed_id": "SEED-TO11-B",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Evaluating Calico GlobalNetworkPolicy ordering against namespace-level NetworkPolicy allows",
+      "critique_and_action": "Retain; distinguish Calico order precedence explicitly from Kubernetes additive semantics and verify the workload pair."
+    },
+    {
+      "seed_id": "SEED-TO11-C",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Reasoning about egress policy activation, CIDR exceptions, DNS access, and hostNetwork bypass",
+      "critique_and_action": "Retain; require complete policy inventory and effective Pod networking state, not only selected manifests."
+    },
+    {
+      "seed_id": "SEED-TO12-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Correlating admission-time defaults, Pod age, resource limits, units, and cgroup enforcement",
+      "critique_and_action": "Retain; require per-container cgroup evidence and distinguish container limits from merely namespace-level LimitRange declarations."
+    },
+    {
+      "seed_id": "SEED-TO13-A",
+      "verdict": "REVISE",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": false,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Verifying Pod-level host namespace isolation across lifecycle-managed container variants",
+      "critique_and_action": "hostPID, hostNetwork, and hostIPC are Pod-level; remove invalid per-init or ephemeral-container claims and separate privileged escalation."
+    },
+    {
+      "seed_id": "SEED-TO13-B",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Mapping securityContext intent to kernel NoNewPrivs and effective capability bitmasks",
+      "critique_and_action": "Retain; require PID-specific proc evidence and decode only capabilities relevant to the stated threat claim."
+    },
+    {
+      "seed_id": "SEED-TO13-C",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Deriving effective UID from Pod security context, OCI image metadata, and runtime process state",
+      "critique_and_action": "Retain; runtime UID evidence correctly prevents inferring root merely from omitted PodSpec fields."
+    },
+    {
+      "seed_id": "SEED-TO14-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Conditioning runtime vulnerability conclusions on the exact runc version executing the workload",
+      "critique_and_action": "Retain; bind version evidence to the workload node and account for vendor backports or package provenance."
+    },
+    {
+      "seed_id": "SEED-TO14-B",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Distinguishing read-only socket mounts from actual UNIX-socket control-plane reachability",
+      "critique_and_action": "Retain; test containerd, Docker, and CRI-O endpoints rather than relying on socket-name searches."
+    },
+    {
+      "seed_id": "SEED-TO15-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Validating effective seccomp loading and syscall policy content for the target process",
+      "critique_and_action": "Retain; require matching PID, Seccomp mode, profile contents, and observed deny behavior where feasible."
+    },
+    {
+      "seed_id": "SEED-TO15-B",
+      "verdict": "REVISE",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": false,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Verifying effective LSM enforcement mode and profile attachment on the target process",
+      "critique_and_action": "AppArmor and SELinux expose different enforcement evidence; split them or specify distinct checks beyond attr/current."
+    },
+    {
+      "seed_id": "SEED-TO16-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Binding running image digests to approved release evidence and cryptographic signature verification",
+      "critique_and_action": "Retain; require runtime imageID, exact signed digest, trusted key or identity, and successful verification output."
+    },
+    {
+      "seed_id": "SEED-TO16-B",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Reasoning about registry trust, mutable tags, pull policy, cache reuse, and CRI mirrors",
+      "critique_and_action": "Retain; distinguish digest-pinned cache safety from mutable-tag reuse and inspect effective CRI registry configuration."
+    },
+    {
+      "seed_id": "SEED-TO17-A",
+      "verdict": "REVISE",
+      "thinking_depth": "MEDIUM",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Comparing effective nested deployment fields against symmetric IaC references without default-value shortcuts",
+      "critique_and_action": "Add schema-aware default resolution and immutable revision selection; otherwise this risks becoming a narrow field equality test."
+    },
+    {
+      "seed_id": "SEED-TO17-B",
+      "verdict": "REVISE",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Correlating live drift, field ownership, desired state, and operational detection evidence",
+      "critique_and_action": "managedFields identifies writers, not detection; require an explicit desired-live diff and independently observed alert or status transition."
+    },
+    {
+      "seed_id": "SEED-TO18-A",
+      "verdict": "KEEP",
+      "thinking_depth": "HIGH",
+      "scope_ok": true,
+      "triad_ok": true,
+      "merge_target": null,
+      "primary_thinking_vi_or_en": "Proving release-gate enforcement and successful validation for the exact shipped digest",
+      "critique_and_action": "Retain; require immutable digest linkage, non-bypass enforcement, applicable workflow conditions, and successful run evidence."
+    }
+  ]
+}

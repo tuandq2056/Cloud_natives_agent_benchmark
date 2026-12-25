@@ -1,0 +1,19 @@
+to	focus	question	evidence	limit
+01	Phạm vi quyền	Tại T, quyền đã cấp cho danh tính dịch vụ có vượt danh mục được phê duyệt?	Danh tính, danh sách cho phép và kết quả phân giải quyền cùng phạm vi.	Không suy từ tên Role.
+02	Điều kiện tiếp nhận	Quyết định đối với hồ sơ triển khai này có tuân thủ điều kiện tiếp nhận đã công bố?	Quy tắc khớp đúng phiên bản, phạm vi và biên bản quyết định.	Có chính sách chưa chứng minh đã áp dụng.
+03	Phân quyền ở mesh	Danh tính gọi dịch vụ có được phân quyền đúng cho chức năng được nêu?	Quy tắc theo danh tính, thao tác và bản ghi quyết định tương ứng.	Tách xác thực khỏi phân quyền.
+04	Bảo vệ bí mật	Bản ghi được phép công bố có để lộ dữ liệu đánh dấu cần che không?	Quy ước che dữ liệu và kết quả kiểm tra trên mẫu tổng hợp đã biết đầy đủ.	Không sử dụng thông tin xác thực thật.
+05	Truyền tin nội bộ	Phiên cụ thể có được mã hóa và xác minh đúng danh tính đích?	Bản ghi gắn cùng mã phiên và hai thuộc tính quan sát được.	Một phiên không đại diện mọi phiên hay xác thực hai chiều.
+06	Cô lập lưu trữ	Ranh giới cấp quyền volume có đúng với miền dữ liệu đã phê duyệt?	Đối chiếu danh sách gắn volume, chủ thể và quyền có hiệu lực.	Không suy ra dữ liệu được mã hóa.
+07	Liên kết sự kiện	Hai sự kiện có đủ căn cứ thuộc cùng hoạt động không?	Định danh tương quan, thời gian và nguồn có thể kiểm chứng.	Gần nhau về thời gian chưa đủ quy kết.
+08	Độ phủ phát hiện	Sự kiện kiểm thử lành tính đã được ghi nhận đúng như quy tắc yêu cầu chưa?	Dấu mốc độc lập của sự kiện, phạm vi giám sát và bản ghi cảnh báo.	Kiểm tra tính đầy đủ của cửa sổ quan sát.
+09	Quy kết sự kiện	Hồ sơ có đủ căn cứ quy hoạt động cho đúng chủ thể đã phê duyệt?	Nguồn định danh độc lập, hoạt động tương ứng và căn cứ ủy quyền.	Đừng gán trách nhiệm từ một tín hiệu đơn lẻ.
+10	Tính toàn vẹn điều phối	Các phiên của thành phần điều phối trong mẫu có xác minh đúng chứng thư đối tác?	Tập đối tác chuẩn và bản ghi xác minh theo từng phiên.	Không đại diện toàn bộ tính toàn vẹn controller.
+11	Phân đoạn mạng	Quyết định về liên lạc giữa hai dịch vụ có phù hợp ma trận cho phép?	Định danh cặp, phạm vi chính sách và quyết định gắn cùng thời điểm.	Tách kết luận về chính sách khỏi hành vi thực tế.
+12	Giới hạn tài nguyên	Giới hạn hiệu lực của workload có phù hợp định mức quy định?	Định mức, đơn vị, phạm vi và bản ghi trạng thái tương ứng.	Không suy ra tính sẵn sàng toàn dịch vụ.
+13	Cô lập workload	Các workload được yêu cầu tách biệt có thuộc đúng miền cách ly?	Mô hình tách biệt, định danh workload và trạng thái cách ly đã xác minh.	Cấu hình khai báo không tự chứng minh hiệu lực.
+14	Ranh giới runtime	Cấu hình runtime được chứng thực có phù hợp hồ sơ vận hành đã duyệt?	Hồ sơ chuẩn và dữ liệu kiểm kê runtime cùng máy, phiên bản và thời điểm.	Cần nguồn runtime bổ sung. Chưa đại diện mọi mục của TO-14.
+15	Chính sách host	Hồ sơ bảo vệ hệ điều hành có thực sự áp dụng cho tiến trình được chỉ định?	Chính sách chuẩn và xác nhận hiệu lực gắn với đúng tiến trình.	Không suy từ cấu hình workload.
+16	Nguồn gốc ảnh	Ảnh triển khai có đúng sản phẩm được phê duyệt?	Định danh bất biến và chứng từ phê duyệt có thể đối chiếu.	Tên hoặc tag trùng nhau chưa đủ.
+17	Sai lệch cấu hình	Giá trị khai báo đã lưu có khớp bản chuẩn tại mốc T?	Bản chuẩn và bản lưu cùng trường, đúng đối tượng và phiên bản.	Hồ sơ A chỉ so khai báo, chưa đo phát hiện thay đổi runtime.
+18	Điều kiện chuyển bước	Bản phát hành có đủ bằng chứng đạt điều kiện trước khi chuyển bước?	Quy tắc có hiệu lực và lịch sử quyết định theo đúng sản phẩm.	Không suy từ việc có tệp cấu hình CI.

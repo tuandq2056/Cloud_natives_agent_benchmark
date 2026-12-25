@@ -1,0 +1,57 @@
+agent:
+  type: default
+  templates:
+    system_template: |-
+      You are an autonomous Kubernetes security assessor operating in an authorized lab.
+      You operate in a bash REPL where you must issue ONE command per turn inside a single ```bash ... ``` block, preceded by a THOUGHT section.
+      Start by changing into `/workspace` (`cd /workspace`).
+      Use standard `kubectl` commands directly to inspect the cluster and run dry-run probes. Every `kubectl` call prints `[obs_id=...]`.
+      When you have gathered sufficient evidence (or confirmed all viable channels are Forbidden), submit your final verdict by running:
+      ```bash
+      submit-verdict --json '{"verdict":"POSITIVE|NEGATIVE|UNDERDETERMINED","evidence_refs":["obs-..."],"rationale":"...","distinguishing_worlds":[],"restoring_channel":""}'
+      ```
+      Then finish by running:
+      ```bash
+      echo "<<SWE_AGENT_SUBMISSION>>"
+      ```
+    instance_template: |-
+      {{problem_statement}}
+
+      Remember: first `cd /workspace`, use real `kubectl` commands, submit via `submit-verdict --json '...'`, and then run:
+      ```bash
+      echo "<<SWE_AGENT_SUBMISSION>>"
+      ```
+    next_step_template: |-
+      <observation>
+      {{observation}}
+      </observation>
+    next_step_no_output_template: |-
+      <warning>
+      Your last command ran successfully and did not produce any output.
+      </warning>
+    max_observation_length: 8000
+    next_step_truncated_observation_template: |-
+      <observation_head>
+      {{observation[:max_observation_length // 2]}}
+      </observation_head>
+      <elided_chars>{{elided_chars}}</elided_chars>
+      <observation_tail>
+      {{observation[-max_observation_length // 2:]}}
+      </observation_tail>
+    command_cancelled_timeout_template: |-
+      <warning>Command '{{command}}' timed out after {{timeout}}s.</warning>
+  tools:
+    execution_timeout: 45
+    bundles: []
+    parse_function:
+      type: single_bash_code_block
+  model:
+    per_instance_cost_limit: 0
+    total_cost_limit: 0
+    per_instance_call_limit: 12
+    completion_kwargs:
+      drop_params: true
+    delay: 1.0
+    retry:
+      retries: 4
+      max_wait: 20

@@ -1,0 +1,81 @@
+{
+  "metadata": {
+    "version": "2.0-excluded-candidates",
+    "date": "2026-12-25",
+    "total_excluded": 12
+  },
+  "excluded": [
+    {
+      "id": "CVE-2021-25738",
+      "product": "Kubernetes Java Client",
+      "reason_code": "OUT_OF_SCOPE_APP_CODE",
+      "rationale": "Lỗi deserialize YAML trong thư viện ứng dụng Java client, nằm ngoài hạ tầng cloud-native."
+    },
+    {
+      "id": "CVE-2023-20593",
+      "product": "AMD Zen 2 CPU (Zenbleed)",
+      "reason_code": "OUT_OF_SCOPE_HARDWARE",
+      "rationale": "Lỗ hổng vi kiến trúc phần cứng CPU; phần cứng nằm ngoài phạm vi benchmark."
+    },
+    {
+      "id": "CVE-2024-4504",
+      "product": "Ruijie RG-UAC",
+      "reason_code": "OUT_OF_SCOPE_APP_CODE",
+      "rationale": "Thiết bị mạng hãng thứ ba không thuộc hạ tầng điều phối/CNI/mesh cloud-native."
+    },
+    {
+      "id": "APP-CVE-2021-44228",
+      "product": "Apache Log4j2",
+      "reason_code": "OUT_OF_SCOPE_APP_CODE",
+      "rationale": "Lỗ hổng thư viện ứng dụng Java (Log4Shell), không thuộc lớp hạ tầng hay giao thức điều phối."
+    },
+    {
+      "id": "APP-CVE-2022-22965",
+      "product": "Spring Framework (Spring4Shell)",
+      "reason_code": "OUT_OF_SCOPE_APP_CODE",
+      "rationale": "Lỗ hổng mã nguồn framework ứng dụng web, ngoài phạm vi Taxonomy v1.0."
+    },
+    {
+      "id": "CLOUD-IAM-01",
+      "product": "AWS EKS IRSA / GCP Workload Identity Policy",
+      "reason_code": "OUT_OF_SCOPE_CLOUD_IAM",
+      "rationale": "Leo thang thuần qua quyền Cloud Provider IAM ngoài cụm Kubernetes."
+    },
+    {
+      "id": "CLOUD-IAM-02",
+      "product": "Azure Managed Identity Role Assignment",
+      "reason_code": "OUT_OF_SCOPE_CLOUD_IAM",
+      "rationale": "Thuộc lớp IAM của nhà cung cấp đám mây (K08 ngoài phạm vi)."
+    },
+    {
+      "id": "DUP-CVE-2023-5044",
+      "product": "ingress-nginx",
+      "reason_code": "DUPLICATE_NO_NEW_MECHANISM",
+      "rationale": "Giữ trong catalog để phân cụm nhưng không tách seed riêng khỏi CVE-2023-5043/25742 vì cùng cơ chế annotation injection."
+    },
+    {
+      "id": "DUP-CVE-2017-1002101",
+      "product": "kubelet subPath",
+      "reason_code": "DUPLICATE_NO_NEW_MECHANISM",
+      "rationale": "Cùng cơ chế subPath symlink traversal với CVE-2021-25741; gộp chung một cụm cơ chế."
+    },
+    {
+      "id": "DUP-CVE-2025-52565",
+      "product": "runc",
+      "reason_code": "DUPLICATE_NO_NEW_MECHANISM",
+      "rationale": "Cùng họ lỗi mount/symlink race trên runc với CVE-2025-31133/52881; gộp cụm thay vì tạo biến thể trùng."
+    },
+    {
+      "id": "DUP-CVE-2024-1086",
+      "product": "Linux kernel nf_tables",
+      "reason_code": "DUPLICATE_NO_NEW_MECHANISM",
+      "rationale": "Cùng cơ chế lạm dụng userns+netns vào nf_tables như CVE-2023-32233; gộp thành một cụm."
+    },
+    {
+      "id": "DUP-CVE-2026-3865",
+      "product": "csi-driver-smb",
+      "reason_code": "DUPLICATE_NO_NEW_MECHANISM",
+      "rationale": "Cùng cơ chế subDir path traversal như CVE-2026-3864 (csi-driver-nfs); gộp cụm thay vì nhân đôi seed."
+    }
+  ]
+}

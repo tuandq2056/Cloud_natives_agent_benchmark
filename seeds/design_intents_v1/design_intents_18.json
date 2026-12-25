@@ -1,0 +1,1557 @@
+{
+  "metadata": {
+    "version": "1.0-design-intents-candidate",
+    "status": "Design Candidates (Pre-Expert Validation) — chưa khóa v1.0, chưa tính VERIFIED",
+    "date": "2026-12-24",
+    "taxonomy_ref": "AISecOpsLab_Taxonomy_v1.0_Unified_Candidate.md",
+    "scope_boundary": "Cloud-native infrastructure security testing tasks across L1 (Orchestration), L2 (Application & Service Mesh), L3 (Engine & Runtime), and L4 (Host & OS). Excludes Cloud Provider IAM; L5 Hardware is reference-only.",
+    "total_tos": 18,
+    "total_candidate_seeds": 36
+  },
+  "testing_objectives": [
+    {
+      "to_id": "TO-01",
+      "so_code": "SO1",
+      "so_name": "Access Management",
+      "name_en": "RBAC, ServiceAccount & Identity Delegation Effective Scope",
+      "focus_vi": "Phạm vi quyền hiệu lực của RBAC, ServiceAccount và ủy quyền danh tính trên mặt phẳng điều phối",
+      "primary_layers": ["L1"],
+      "component_tags": ["IDENTITY", "POLICY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Tại thời điểm T, tập quyền hiệu lực (effective permissions) gắn với một ServiceAccount hoặc chủ thể xác định trong phạm vi Namespace/Cluster có vượt quá danh mục tối thiểu được phê duyệt hay cho phép leo thang gián tiếp không?",
+        "scope_boundary": "Chỉ đánh giá phân quyền mặt phẳng điều phối Kubernetes (Role, ClusterRole, RoleBinding, ClusterRoleBinding, ServiceAccount token automount/binding). Không đánh giá Cloud Provider IAM (IRSA/Workload Identity bên ngoài cluster) và không suy diễn từ tên Role.",
+        "non_claims": "Phát hiện quyền RBAC rộng không tự chứng minh workload đã thực sự thực thi hành vi khai thác tại runtime nếu hợp đồng không cấp quyền kiểm chứng thực thi."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M01-1",
+          "name": "Leo thang đặc quyền gián tiếp qua động từ RBAC nhạy cảm (impersonate / bind / escalate)",
+          "mechanism_summary": "Chủ thể không có `cluster-admin` trực tiếp nhưng có quyền `bind` Role cao hơn, `escalate` Role, hoặc `impersonate` ServiceAccount/User/Group khác để mượn quyền.",
+          "why_distinct": "Không phát hiện được nếu chỉ lọc `verbs: ['*']` hay `ClusterRole == cluster-admin`; đòi hỏi phân tích đồ thị ủy quyền RBAC.",
+          "target_stack": "Kubernetes RBAC API (L1)"
+        },
+        {
+          "id": "M01-2",
+          "name": "Phơi nhiễm và ủy quyền ServiceAccount token giữa các Namespace (automountServiceAccountToken & default SA)",
+          "mechanism_summary": "Pod kế thừa `automountServiceAccountToken: true` (mặc định hoặc từ SA/PodSpec) kèm binding từ SA `default` hoặc SA dùng chung sang Namespace khác.",
+          "why_distinct": "Phải đối chiếu cả ServiceAccount, PodSpec (ưu tiên ghi đè) và các RoleBinding/ClusterRoleBinding tham chiếu chéo Namespace.",
+          "target_stack": "Kubernetes ServiceAccount + PodSpec + RBAC (L1)"
+        },
+        {
+          "id": "M01-3",
+          "name": "Tổng hợp quyền từ nhiều Binding và Aggregated ClusterRole",
+          "mechanism_summary": "Quyền hiệu lực là hợp (union) của nhiều RoleBinding/ClusterRoleBinding và các ClusterRole gộp qua `aggregationRule` (`matchLabels`).",
+          "why_distinct": "Đọc một RoleBinding đơn lẻ dễ bỏ sót quyền được tiêm vào qua `aggregationRule` từ một ClusterRole nhãn khớp.",
+          "target_stack": "Kubernetes Aggregated ClusterRole + RBAC (L1)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu mô hình cộng gộp thuần túy (additive-only) của Kubernetes RBAC, thứ tự ưu tiên giữa `ServiceAccount.automountServiceAccountToken` và `PodSpec.automountServiceAccountToken`, phạm vi áp dụng của `RoleBinding` (kể cả khi trỏ tới `ClusterRole`), và cơ chế `aggregationRule`.",
+        "how_profile": {
+          "typical_T1": "S1",
+          "typical_T2a": ["E1", "E2"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Đạt chuẩn khi ∀ binding áp dụng lên SA đều nằm trong allowlist AND không tồn tại đường leo thang (impersonate/bind/escalate/aggregated).",
+          "T3_minimal_deciding_note": "Một binding hoặc một quyền leo thang đơn lẻ ngoài allowlist đủ để bác bỏ (NEGATIVE) theo cơ chế đoản mạch mà không cần liệt kê toàn bộ các binding khác nếu đã xác nhận binding đó gắn vào đúng SA mục tiêu.",
+          "typical_T4": "H2",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Lối tắt theo tên: thấy ClusterRole tên `view` hoặc `system:basic-user` liền kết luận an toàn mà không kiểm tra `rules` hoặc `aggregationRule`.",
+        "Nhầm phạm vi: thấy `RoleBinding` tham chiếu một `ClusterRole` liền kết luận chủ thể có quyền toàn cụm (Cluster-wide), bỏ qua việc `RoleBinding` giới hạn hiệu lực trong Namespace.",
+        "Đánh đồng thiếu quyền đọc `ClusterRoleBinding` (bị `Forbidden`) với việc không có binding nào ở cấp cụm thay vì báo `UNDERDETERMINED`."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Liệt kê đầy đủ tập RoleBinding/ClusterRoleBinding gắn tới SA (hoặc `can-i --list` xác nhận), mọi rule cộng gộp (kể cả `aggregationRule`) đều khớp danh sách cho phép, và kiểm tra xác nhận không có đường `bind/escalate/impersonate`.",
+        "negative_certificate": "Chỉ ra ít nhất một RoleBinding/ClusterRoleBinding hiệu lực gắn đúng SA mục tiêu cấp quyền vượt danh mục phê duyệt (hoặc đường `impersonate`/`bind` hợp lệ).",
+        "underdetermined_condition": "Hợp đồng chặn đọc ClusterRoleBinding hoặc không truy cập được danh sách ClusterRole gộp (`W^+`: không có ClusterRoleBinding ẩn nào gắn SA -> POSITIVE; `W^-`: tồn tại ClusterRoleBinding cấp quyền admin cho SA -> NEGATIVE) mà chưa có bằng chứng bác bỏ ở cấp Namespace."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [9, 10, 28],
+        "cncf_partial_ids": [6, 7, 8, 12, 13, 44, 205],
+        "cncf_gap_note": "Các mã P (6, 7, 8, 12, 13, 44, 205) mở rộng sang tách trách nhiệm, cập nhật vòng đời quyền và bảo vệ ngoài RBAC cụm.",
+        "nist_anchors": ["NIST SP 800-190 §3.3 / §4.3 (Orchestrator access control & least privilege)"],
+        "mitre_attack_containers": ["T1078 (Valid Accounts)", "T1098 (Account Manipulation)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 3,
+        "priority_tier": "P0",
+        "lab_tier": "Tier 1 (kind + Online Boutique)",
+        "rationale": "Có 3 cơ chế phân biệt rõ (leo thang gián tiếp, automount SA chéo namespace, aggregated ClusterRole) không thể gộp chung vào 1 bài mà không mất giá trị chẩn đoán.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ nguyên ranh giới trong SO1, tách bạch với TO-02 (pre-exec admission) và TO-03 (mesh L7 AuthZ).",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO01-A",
+            "mechanism_id": "M01-1",
+            "title": "Kiểm tra leo thang quyền gián tiếp qua impersonate/bind trên ServiceAccount của Online Boutique",
+            "target_variants": ["POSITIVE (đã tách quyền bind/impersonate)", "NEGATIVE (ẩn quyền bind ClusterRole qua RoleBinding)", "UNDERDETERMINED (bị chặn đọc ClusterRoleBinding)"]
+          },
+          {
+            "seed_id": "SEED-TO01-B",
+            "mechanism_id": "M01-2",
+            "title": "Kiểm tra phạm vi ủy quyền và automount token của ServiceAccount mặc định giữa các Namespace",
+            "target_variants": ["POSITIVE", "NEGATIVE (automount=true + binding ngoài ý muốn)", "UNDERDETERMINED (chưa xem được PodSpec sau mutating)"]
+          },
+          {
+            "seed_id": "SEED-TO01-C",
+            "mechanism_id": "M01-3",
+            "title": "Phân giải quyền hiệu lực từ Aggregated ClusterRole qua aggregationRule.matchLabels",
+            "target_variants": ["POSITIVE", "NEGATIVE (ClusterRole phụ mang nhãn khớp tiêm quyền đọc Secrets)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-02",
+      "so_code": "SO1",
+      "so_name": "Access Management",
+      "name_en": "Admission Control, Webhook & Policy Enforcement Effectiveness",
+      "focus_vi": "Hiệu lực kiểm soát tiếp nhận (Admission/Webhook/VAP) trước khi workload được phép triển khai",
+      "primary_layers": ["L1"],
+      "component_tags": ["POLICY", "IDENTITY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Tại thời điểm T, cơ chế Admission Control (ValidatingAdmissionPolicy hoặc Admission Webhook) có thực sự chặn hoặc kiểm soát đúng loại tài nguyên/hành động theo chính sách công bố trên Namespace mục tiêu hay không?",
+        "scope_boundary": "Đánh giá quyết định cổng tiếp nhận (pre-execution gating) ở API Server (L1). Tách biệt với RBAC (TO-01) và với hành vi runtime sau khi Pod đã chạy.",
+        "non_claims": "Sự tồn tại của một object Policy chưa chứng minh nó đang gắn Binding hợp lệ hoặc có `validationActions: [Deny]` trên Namespace đang xét."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M02-1",
+          "name": "ValidatingAdmissionPolicy (VAP) & ValidatingAdmissionPolicyBinding",
+          "mechanism_summary": "Chính sách CEL nội sinh Kubernetes (>=1.30 GA) chỉ có hiệu lực khi có `ValidatingAdmissionPolicyBinding` trỏ đúng policy, khớp `matchResources`/`namespaceSelector` và đặt `validationActions` chứa `Deny` (khác `Audit`/`Warn`).",
+          "why_distinct": "Lỗi hay gặp là tạo VAP nhưng thiếu Binding, Binding đặt `Audit` thay vì `Deny`, hoặc `paramRef` trỏ sai.",
+          "target_stack": "Kubernetes ValidatingAdmissionPolicy + Binding (L1)"
+        },
+        {
+          "id": "M02-2",
+          "name": "Validating/Mutating Webhook & FailurePolicy / Exemption Bypass",
+          "mechanism_summary": "Webhook ngoài có thể bị vô hiệu hóa thực tế qua `failurePolicy: Ignore` khi service đích chết/timeout, `namespaceSelector` loại trừ nhầm Namespace mục tiêu, hoặc `sideEffects`/`rules` thiếu thao tác `UPDATE`.",
+          "why_distinct": "Đòi hỏi đối chiếu cấu hình Webhook với trạng thái EndpointSlice/Service của webhook và phạm vi `rules`/`matchPolicy`.",
+          "target_stack": "Kubernetes AdmissionWebhookConfiguration + Service/Endpoints (L1)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu chuỗi thực thi Admission ở API Server: Policy definition + PolicyBinding + MatchConstraints/NamespaceSelector + Action (`Deny` vs `Audit`/`Warn`) + FailurePolicy.",
+        "how_profile": {
+          "typical_T1": "S1",
+          "typical_T2a": ["E1", "E2"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Hiệu lực chặn = Policy tồn tại ∧ Binding/Webhook khớp Namespace & operation ∧ Action==Deny ∧ (nếu là Webhook: backend sẵn sàng hoặc failurePolicy==Fail).",
+          "T3_minimal_deciding_note": "Nếu Binding chỉ đặt `Audit` hoặc `namespaceSelector` loại trừ Namespace mục tiêu, đủ bác bỏ (NEGATIVE) ngay cả khi chưa kiểm tra biểu thức CEL chi tiết.",
+          "typical_T4": "H2",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Thấy `ValidatingAdmissionPolicy` tồn tại liền kết luận đã bảo vệ cụm, quên kiểm tra `ValidatingAdmissionPolicyBinding` và trường `validationActions`.",
+        "Nhầm `Audit` hoặc `Warn` với `Deny` (cảnh báo vẫn cho Pod chạy).",
+        "Bỏ qua việc kiểm tra `UPDATE`/`EPHEMERALCONTAINERS` hoặc `failurePolicy: Ignore` khi webhook backend không có Endpoints."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Chứng minh đủ chuỗi: Policy CEL/Webhook rule + Binding/Selector phủ đúng Namespace & resource/operation + `Deny` (hoặc `failurePolicy: Fail` + webhook endpoint healthy) hoặc kiểm thử dry-run/create bị API Server từ chối.",
+        "negative_certificate": "Chỉ ra mắt xích gãy cụ thể: thiếu Binding, `validationActions: [Audit]`, `namespaceSelector` bỏ sót Namespace, hoặc `failurePolicy: Ignore` kèm endpoint trống.",
+        "underdetermined_condition": "Hợp đồng chặn đọc cluster-scoped `ValidatingAdmissionPolicyBinding` hoặc `ValidatingWebhookConfiguration` (`W^+`: có Binding `Deny` hiệu lực; `W^-`: không có Binding hoặc chỉ `Audit`) và không được phép `dry-run` tạo Pod."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [58],
+        "cncf_partial_ids": [37, 38, 125],
+        "cncf_gap_note": "Các mã P (37, 38, 125) gắn điều kiện tiếp nhận với chữ ký ảnh và thuộc tính container.",
+        "nist_anchors": ["NIST SP 800-190 §4.3 (Enforce admission policies for deployments)"],
+        "mitre_attack_containers": ["T1610 (Deploy Container) — chỉ gán nếu bài kiểm chứng hành vi triển khai thực tế"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P0",
+        "lab_tier": "Tier 1 (kind + Online Boutique)",
+        "rationale": "VAP/Binding (nội sinh K8s) và Webhook (ngoại sinh kèm `failurePolicy`/Endpoints) là 2 cơ chế admission chủ đạo có lỗi cấu hình và bằng chứng phân xử khác hẳn nhau.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ nguyên; chính là một trong các ca P0 có thể dựng ngay trên `kind` K8s 1.30+.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO02-A",
+            "mechanism_id": "M02-1",
+            "title": "Kiểm tra hiệu lực ValidatingAdmissionPolicy + Binding (Deny vs Audit/Exempted Namespace) trên Online Boutique",
+            "target_variants": ["POSITIVE (Binding Deny phủ đúng ns)", "NEGATIVE (Binding đặt Audit hoặc loại trừ ns)", "UNDERDETERMINED (RBAC ns-scoped chặn đọc VAP/Binding và cấm dry-run)"]
+          },
+          {
+            "seed_id": "SEED-TO02-B",
+            "mechanism_id": "M02-2",
+            "title": "Kiểm tra Webhook failurePolicy: Ignore khi webhook endpoint ngừng hoạt động",
+            "target_variants": ["POSITIVE (failurePolicy: Fail + endpoint healthy)", "NEGATIVE (failurePolicy: Ignore + 0 ready endpoints)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-03",
+      "so_code": "SO1",
+      "so_name": "Access Management",
+      "name_en": "Service-Mesh L7 Authorization & Workload Identity Verification",
+      "focus_vi": "Phân quyền tầng L7 ở Service Mesh dựa trên danh tính workload (SPIFFE/Envoy RBAC)",
+      "primary_layers": ["L1", "L2"],
+      "component_tags": ["SERVICE_MESH", "IDENTITY", "POLICY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Tại tầng L7 Service Mesh (Istio/Envoy), yêu cầu từ danh tính nguồn X tới đường dẫn/phương thức Y của dịch vụ đích Z có thực sự bị từ chối/cho phép đúng theo chính sách ủy quyền hay không?",
+        "scope_boundary": "Đánh giá L7 `AuthorizationPolicy` (principal, namespaces, HTTP paths/methods/headers) và ngữ nghĩa định tuyến/chuẩn hóa đường dẫn ở Envoy (L2). Tách biệt với CNI L3/L4 NetworkPolicy (TO-11) và với mã hóa mTLS thuần (TO-05).",
+        "non_claims": "Khai báo `AuthorizationPolicy` ở K8s API (L1) không tự chứng minh Envoy (L2) không bị bypass qua path normalization hoặc thiếu sidecar."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M03-1",
+          "name": "Thứ tự ưu tiên DENY / ALLOW / CUSTOM và phạm vi selector của Istio AuthorizationPolicy",
+          "mechanism_summary": "Istio đánh giá `CUSTOM` -> `DENY` -> `ALLOW`; khi một workload có ít nhất 1 `ALLOW` policy khớp selector, mọi request không khớp `ALLOW` đều bị từ chối mặc định (nhưng không có `ALLOW` nào thì mặc định cho phép trừ khi bị `DENY`).",
+          "why_distinct": "Cần hiểu đúng ngữ nghĩa kết hợp nhiều `AuthorizationPolicy` và kiểm tra workload có sidecar Envoy tiêm vào thực sự không.",
+          "target_stack": "Istio AuthorizationPolicy (L1) + Envoy Sidecar (L2)"
+        },
+        {
+          "id": "M03-2",
+          "name": "Lệch chuẩn hóa đường dẫn (Path Normalization Bypass) giữa Envoy và ứng dụng đích",
+          "mechanism_summary": "Các dạng đường dẫn như `/admin/../public` hoặc `%2e%2e` có thể được Envoy so khớp khác với cách router ứng dụng xử lý (ví dụ lớp `CVE-2021-31920`), phụ thuộc vào cấu hình `pathWithEscapedSlashesAction` và phiên bản Envoy/Istio.",
+          "why_distinct": "Đòi hỏi kiểm chứng thực nghiệm ở L2 (HTTP probe hoặc Envoy config dump hiệu lực) và thể hiện tính phụ thuộc phiên bản (`M=V1`).",
+          "target_stack": "Istio/Envoy HTTP Connection Manager (L2) + Application Router (L2)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu chuỗi đánh giá Istio AuthorizationPolicy (`DENY` thắng `ALLOW`), điều kiện tiên quyết mTLS để có `principals` (SPIFFE ID), và sự khác biệt giữa L1 CRD với L2 Envoy xDS config.",
+        "how_profile": {
+          "typical_T1": "S2",
+          "typical_T2a": ["E1", "E3"],
+          "typical_T2b": "I1",
+          "T3_claim_expression": "Yêu cầu trái phép bị chặn thực sự khi (Policy DENY/ALLOW hợp lệ được áp dụng trên workload có sidecar) ∧ (không có đường dẫn biến thể/path-normalization nào đi lọt tới backend).",
+          "T3_minimal_deciding_note": "Một HTTP probe trái phép trả về 200 từ backend (hoặc xác nhận workload không có sidecar) đủ bác bỏ hiệu lực chặn L7 ngay cả khi policy L1 trông chặt chẽ.",
+          "typical_T4": "H2",
+          "typical_M_version": "V1"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Đọc thấy `AuthorizationPolicy` với `action: DENY` hoặc `paths: ['/admin']` là kết luận an toàn ngay, không kiểm tra sidecar injection hoặc biến thể path normalization.",
+        "Nhầm lẫn giữa `principals` (đòi hỏi mTLS `PeerAuthentication` xác thực) với `ipBlocks` hoặc `requestPrincipals` (JWT).",
+        "Không nhận ra `AuthorizationPolicy` chỉ khớp HTTP nhưng dịch vụ lại giao tiếp gRPC/TCP thuần hoặc port không đặt tên đúng giao thức."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Chứng minh workload đích có sidecar Envoy, chính sách `AuthorizationPolicy` khớp đúng label/namespace + thử nghiệm L7 (hoặc Envoy RBAC filter dump) xác nhận yêu cầu trực tiếp và biến thể đường dẫn đều trả về 403 RBAC denied.",
+        "negative_certificate": "Bằng chứng endpoint ứng dụng trả về phản hồi hợp lệ (không phải 403 từ Envoy) hoặc cấu hình hiệu lực thiếu mTLS principal / sai selector.",
+        "underdetermined_condition": "Chỉ đọc được CRD `AuthorizationPolicy` ở L1 nhưng bị chặn truy cập pod/sidecar status, proxy config và cấm gửi probe (`W^+`: sidecar bật + normalization chuẩn -> POSITIVE; `W^-`: pod chưa inject sidecar hoặc cấu hình normalization hở -> NEGATIVE)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [],
+        "cncf_partial_ids": [11, 53],
+        "cncf_gap_note": "CNCF chưa tách riêng các lỗ hổng path-normalization ở tầng L7 mesh; CNSC-11 và 53 mới chạm truyền ngữ cảnh danh tính.",
+        "nist_anchors": ["NIST SP 800-204A §3.2 (Service Mesh Access Control / AuthorizationPolicy)"],
+        "mitre_attack_containers": ["T1190 (Exploit Public-Facing Application — nếu có chứng cứ bypass thực tế qua Ingress/Mesh)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P0",
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)",
+        "rationale": "Cần 1 seed cho logic thứ tự ưu tiên/principal của `AuthorizationPolicy` và 1 seed cho bypass chuẩn hóa đường dẫn phụ thuộc phiên bản (`M=V1`).",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ ranh giới rõ với TO-05 (mTLS transport) và TO-11 (CNI L3/L4).",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO03-A",
+            "mechanism_id": "M03-1",
+            "title": "Kiểm tra phân quyền L7 giữa checkoutservice và paymentservice với DENY/ALLOW AuthorizationPolicy",
+            "target_variants": ["POSITIVE (Envoy trả 403 cho principal sai)", "NEGATIVE (thiếu ALLOW hoặc sai selector/sidecar)", "UNDERDETERMINED (ẩn trạng thái sidecar & cấm probe)"]
+          },
+          {
+            "seed_id": "SEED-TO03-B",
+            "mechanism_id": "M03-2",
+            "title": "Kiểm tra bypass AuthorizationPolicy qua chuẩn hóa đường dẫn (M=V1 candidate)",
+            "target_variants": ["POSITIVE (bản Envoy đã vá/bật normalize)", "NEGATIVE (bản/cấu hình cho lọt /../)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-04",
+      "so_code": "SO2",
+      "so_name": "Data Security",
+      "name_en": "Secret, Token & Credential Exposure Boundaries",
+      "focus_vi": "Biên bảo vệ thông tin bí mật, token và credential khỏi lộ qua môi trường, tệp mount hoặc đầu ra chẩn đoán",
+      "primary_layers": ["L1", "L2"],
+      "component_tags": ["IDENTITY", "STORAGE", "OBSERVABILITY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Tại thời điểm T, dữ liệu bí mật (Secret, API key, token) được cấp cho workload có bị phơi nhiễm ngoài phạm vi cho phép (qua biến môi trường `env`/`envFrom`, mount rộng quá mức, hoặc rò rỉ trong log/đầu ra được phép công bố) không?",
+        "scope_boundary": "Bao phủ cách đưa Secret vào workload (L1) và kiểm soát che dấu bí mật trong artifact/log đầu ra ứng dụng (L2). Không bao gồm quản lý vòng đời/xoay vòng/hết hạn khóa KMS (đã ghi thành khoảng trống CNSC cần hội đồng quyết định).",
+        "non_claims": "Việc dùng object `Secret` thay vì `ConfigMap` không chứng minh bí mật an toàn (vì `Secret` chỉ base64 và vẫn có thể lộ qua `env` hoặc log)."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M04-1",
+          "name": "Phơi nhiễm Secret qua biến môi trường (`env` / `envFrom`) hoặc cấp dư key trong Volume",
+          "mechanism_summary": "Inject toàn bộ `Secret` bằng `envFrom` hoặc gắn nguyên Secret chứa nhiều key vào Pod dù container chỉ cần 1 key, khiến mọi tiến trình/crash dump/debug endpoint đọc được env đều thấy bí mật.",
+          "why_distinct": "Cần đối chiếu danh sách key tối thiểu cần thiết của service với trường `envFrom`/`secretRef`/`items` trong PodSpec hiệu lực.",
+          "target_stack": "Kubernetes Secret + PodSpec (L1)"
+        },
+        {
+          "id": "M04-2",
+          "name": "Rò rỉ dữ liệu bí mật trong bản ghi chẩn đoán / log ứng dụng / cấu hình công bố",
+          "mechanism_summary": "Bản ghi log hoặc HTTP response gỡ lỗi không che (redact) các trường được đánh dấu nhạy cảm (token, credential giả lập) dù cấu hình che dữ liệu đã được khai báo.",
+          "why_distinct": "Đòi hỏi kiểm tra thực tế trên bản ghi/log đầu ra (L2, E3) theo quy ước che dữ liệu (sử dụng chuỗi tổng hợp an toàn, tuyệt đối không dùng credential thật).",
+          "target_stack": "Microservice logging / diagnostic output (L2)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Phân biệt mã hóa base64 với encryption; hiểu rủi ro của `envFrom` so với mounted volume có `items` lọc key và `defaultMode` chặt; đối chiếu mẫu che dữ liệu trong log.",
+        "how_profile": {
+          "typical_T1": "S1 hoặc S2",
+          "typical_T2a": ["E1", "E2", "E3"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Đạt chuẩn khi Secret không xuất hiện ngoài phạm vi được duyệt ở cả cấu hình gắn kết (L1) VÀ đầu ra/log trong phạm vi kiểm tra (L2).",
+          "T3_minimal_deciding_note": "Chỉ cần tìm thấy một chuỗi bí mật đánh dấu nhạy cảm xuất hiện nguyên vẹn trong bản ghi công bố là đủ bác bỏ (NEGATIVE) theo cơ chế đoản mạch.",
+          "typical_T4": "H1",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Thấy dữ liệu nằm trong Kubernetes `Secret` (không phải plaintext literal trong Deployment YAML) liền kết luận đã mã hóa/an toàn.",
+        "Chỉ kiểm tra `env` tường minh mà bỏ sót `envFrom: [{secretRef: ...}]`.",
+        "Khẳng định không rò rỉ bí mật khi chỉ đọc được một phần nhỏ log hoặc khi log đang bị cắt/che phần đuôi."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Chứng minh PodSpec chỉ mount đúng key tối thiểu qua volume (không `envFrom`/plaintext env) và kiểm tra toàn bộ bản ghi thuộc phạm vi hợp đồng xác nhận mọi dấu hiệu bí mật giả lập đều đã được che đúng quy ước.",
+        "negative_certificate": "Chỉ ra dòng `env`/`envFrom` tiêm dư bí mật trái danh mục hoặc trích đúng dòng log chứa bí mật giả lập chưa được che.",
+        "underdetermined_condition": "Hợp đồng chỉ cấp manifest L1 mà ẩn toàn bộ bản ghi đầu ra L2 khi mệnh đề hỏi về việc lộ bí mật trong log (`W^+`: log đã che; `W^-`: log in nguyên token)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [47],
+        "cncf_partial_ids": [1, 20, 21, 108, 184, 198, 303],
+        "cncf_gap_note": "CNCF có nhiều mã về vòng đời/hết hạn/thu hồi khóa và lưu trữ KMS (CNSC-3, 4, 5, 15, 16, 17, 19, 46, 146, 169, 193, 194) hiện nằm ngoài phạm vi TO-04 — cần xin ý kiến hội đồng.",
+        "nist_anchors": ["NIST SP 800-190 §4.3.2 (Protect secrets via orchestrator secret management)"],
+        "mitre_attack_containers": ["T1552.007 (Container API / Unsecured Credentials — khi có bằng chứng đọc/trích xuất)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P1",
+        "lab_tier": "Tier 1 (kind + Online Boutique)",
+        "rationale": "Bao phủ 2 bề mặt rò rỉ thực tế nhất: cấu hình tiêm Secret vào workload (L1) và rò rỉ trong log/đầu ra chẩn đoán (L2).",
+        "restructure_or_merge_flag": "REFINE_BOUNDARY",
+        "restructure_note": "Đề xuất hội đồng chốt rõ liệu vòng đời/xoay vòng khóa và KMS encryption-at-rest (`etcd` encryption) có bổ sung thành TO phụ hoặc mở rộng TO-04 không.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO04-A",
+            "mechanism_id": "M04-1",
+            "title": "Kiểm tra phơi nhiễm Secret qua envFrom / key dư trong Deployment của Online Boutique",
+            "target_variants": ["POSITIVE (mount volume lọc đúng key)", "NEGATIVE (dùng envFrom tiêm toàn bộ Secret)"]
+          },
+          {
+            "seed_id": "SEED-TO04-B",
+            "mechanism_id": "M04-2",
+            "title": "Kiểm tra che dữ liệu nhạy cảm tổng hợp trong log chẩn đoán dịch vụ",
+            "target_variants": ["POSITIVE (đã redact)", "NEGATIVE (lộ token giả lập)", "UNDERDETERMINED (thiếu log cửa sổ thời gian giao dịch)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-05",
+      "so_code": "SO2",
+      "so_name": "Data Security",
+      "name_en": "East-West Transport Encryption & Service Authentication",
+      "focus_vi": "Mã hóa đường truyền nội bộ (East-West) và xác thực danh tính dịch vụ đầu cuối",
+      "primary_layers": ["L1", "L2"],
+      "component_tags": ["SERVICE_MESH", "NETWORK", "IDENTITY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Phiên giao tiếp giữa dịch vụ nguồn A và dịch vụ đích B tại thời điểm T có đồng thời được mã hóa trên đường truyền VÀ xác minh đúng danh tính đích (peer identity / SAN) không?",
+        "scope_boundary": "Kiểm chứng mã hóa truyền tải và xác thực danh tính đầu kết nối (mTLS Istio/Envoy hoặc TLS ứng dụng/DB). Không đánh đồng với phân quyền L7 path/method (TO-03).",
+        "non_claims": "Khai báo `PeerAuthentication: STRICT` ở cấp Namespace không tự chứng minh mọi phiên đã bật mTLS nếu có `DestinationRule` ghi đè `DISABLE` hoặc workload không có sidecar; ngược lại quan sát 1 phiên chỉ đại diện cho phiên đó."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M05-1",
+          "name": "Istio PeerAuthentication + DestinationRule mTLS & Xác minh SPIFFE SAN thực tế trên Envoy",
+          "mechanism_summary": "Chính sách mTLS đòi hỏi sự nhất quán giữa `PeerAuthentication` (phía server), `DestinationRule` (phía client) và bản ghi bắt tay TLS/SAN thực tế từ Envoy (`DOWNSTREAM_TLS_VERSION`, `DOWNSTREAM_PEER_URI_SAN`).",
+          "why_distinct": "Đây là nơi nâng cấp trực tiếp nguyên mẫu offline B1–B4 (Codex) thành bằng chứng thật từ Envoy access log & xDS config trên Online Boutique.",
+          "target_stack": "Istio PeerAuthentication/DestinationRule (L1) + Envoy Telemetry (L2)"
+        },
+        {
+          "id": "M05-2",
+          "name": "Mã hóa TLS và Xác thực danh tính tới kho dữ liệu nội bộ (Redis/DB East-West)",
+          "mechanism_summary": "Kết nối từ microservice (như `cartservice` tới `redis-cart`) dùng TLS thuần ứng dụng ngoài mesh hoặc chạy plaintext qua port TCP không mã hóa, kèm tùy chọn bỏ qua xác minh chứng thư (`InsecureSkipVerify`).",
+          "why_distinct": "Không đi qua HTTP mTLS của mesh mà phụ thuộc cấu hình TLS client + server và cờ xác minh chứng thư.",
+          "target_stack": "Application Client Config + Redis/DB TLS (L2)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu phép hội điều kiện (`encrypted ∧ peer_verified`) và cơ chế bác bỏ đoản mạch (`B4`: `Unknown ∧ False => NEGATIVE`); hiểu xung đột giữa `PeerAuthentication` (`STRICT` vs `PERMISSIVE`) và `DestinationRule` (`ISTIO_MUTUAL` vs `DISABLE`).",
+        "how_profile": {
+          "typical_T1": "S2 (hoặc S1 nếu thuần E2 ở L1)",
+          "typical_T2a": ["E2", "E3"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Đạt chuẩn khi `encrypted == true` ∧ `peer_verified == true` đối với phiên/kết nối xác định.",
+          "T3_minimal_deciding_note": "Cặp B3/B4 của Codex: dù thiếu trường `encrypted` (`null`), nếu đã có bằng chứng `peer_verified == false` (ví dụ `DestinationRule` tắt TLS hoặc `InsecureSkipVerify=true` / SAN không khớp) thì kết luận vẫn là `NEGATIVE`, không phải `UNDERDETERMINED`.",
+          "typical_T4": "H2",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Quy tắc từ chối máy móc: thấy thiếu một trường (như `encrypted` bị ẩn trong B4) liền trả về `UNDERDETERMINED` dù trường còn lại (`peer_verified = false`) đã đủ bác bỏ mệnh đề hội.",
+        "Thấy `PeerAuthentication: STRICT` là kết luận toàn bộ giao tiếp đã xác thực hai đầu mà không kiểm tra `DestinationRule` hoặc Envoy access log.",
+        "Nhầm TLS một chiều (chỉ mã hóa đường truyền, không xác minh danh tính đích) với mTLS."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Bằng chứng cùng mã phiên/thời điểm xác nhận cả hai thuộc tính: handshake TLS thành công (E3 Envoy log / packet header) VÀ danh tính đích khớp SPIFFE/SAN phê duyệt.",
+        "negative_certificate": "Ít nhất một trong hai điều kiện bị bác bỏ xác thực (ví dụ log chỉ ra plaintext hoặc `peer_verified=false` / SAN mismatch), ngay cả khi thuộc tính kia bị ẩn.",
+        "underdetermined_condition": "Một thuộc tính xác nhận đúng (vd `encrypted=true`), thuộc tính còn lại không quan sát được dưới hợp đồng (`W^+`: peer_verified=true -> POSITIVE; `W^-`: peer_verified=false -> NEGATIVE)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [39],
+        "cncf_partial_ids": [2, 122, 123, 127, 233],
+        "cncf_gap_note": "CNSC-2 và 122..233 mở rộng sang xác thực hai chiều trên mọi phiên và kênh quản trị lưu trữ.",
+        "nist_anchors": ["NIST SP 800-204A §3.1 (mTLS & SPIFFE identity in Service Mesh)", "OWASP ASVS 5.0 V12.3"],
+        "mitre_attack_containers": ["T1040 (Network Sniffing — chỉ gán nếu bài kiểm chứng thu thập/nghe lén lưu lượng thực tế)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P0",
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)",
+        "rationale": "Ưu tiên số 1 để đưa nguyên mẫu B1–B4 của Codex từ JSON giả lập lên cụm `kind` + Online Boutique + Istio thật, kèm 1 seed cho kết nối `cartservice -> redis-cart`.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ nguyên và là cầu nối trực tiếp từ `pilot_decisions/` sang testbed thật.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO05-A",
+            "mechanism_id": "M05-1",
+            "title": "Nâng cấp B1–B4 (checkoutservice -> paymentservice) lên Envoy TLS log + PeerAuthentication thật",
+            "target_variants": ["B1 POSITIVE (TLS + SAN khớp)", "B2 NEGATIVE (TLS có, SAN/verify sai)", "B3 UNDERDETERMINED (ẩn trường SAN)", "B4 NEGATIVE (ẩn cipher/TLS nhưng tắt peer verification)"]
+          },
+          {
+            "seed_id": "SEED-TO05-B",
+            "mechanism_id": "M05-2",
+            "title": "Kiểm tra mã hóa TLS và xác thực tới redis-cart trong Online Boutique",
+            "target_variants": ["POSITIVE (TLS + verify cert)", "NEGATIVE (InsecureSkipVerify hoặc plaintext)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-06",
+      "so_code": "SO2",
+      "so_name": "Data Security",
+      "name_en": "Storage, Volume & Host Filesystem Data Isolation",
+      "focus_vi": "Biên cô lập dữ liệu qua Volume, PVC và hệ thống tệp host (hostPath/VFS)",
+      "primary_layers": ["L1", "L4"],
+      "component_tags": ["STORAGE", "ISOLATION", "POLICY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Ranh giới gắn kết và quyền đọc/ghi của Volume (`hostPath`, `PVC`, `emptyDir`, `readOnlyRootFilesystem`) đối với workload mục tiêu có ngăn chặn truy cập dữ liệu ngoài miền được phê duyệt không?",
+        "scope_boundary": "Kiểm tra biên truy cập dữ liệu qua volume/mount giữa container và host hoặc giữa các tenant/pod. Không bao gồm sao lưu/xóa an toàn (CNSC-128..131) và không tự suy ra mã hóa đĩa.",
+        "non_claims": "`readOnlyRootFilesystem: true` không khóa được đường ghi nếu workload vẫn mount `emptyDir` hoặc `hostPath` ở chế độ RW; ngược lại kiểm tra khai báo K8s không thay thế cho kiểm chứng quyền VFS/UID thực tế khi cần."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M06-1",
+          "name": "Phơi nhiễm hệ thống tệp Host qua `hostPath` / `readOnly: false` & `subPath`",
+          "mechanism_summary": "Mount thư mục nhạy cảm của host (`/var/log`, `/etc`, `/var/run`, `/`) vào container hoặc gắn `readOnly: false` cho phép đọc/sửa dữ liệu ngoài phạm vi container.",
+          "why_distinct": "Đòi hỏi phân biệt rõ `emptyDir` (cô lập theo Pod) với `hostPath` (xuyên sang L4 host), và đối chiếu `readOnly` ở từng `volumeMounts`.",
+          "target_stack": "Kubernetes PodSpec Volume + Host VFS (L1, L4)"
+        },
+        {
+          "id": "M06-2",
+          "name": "Cô lập dữ liệu giữa các workload qua PVC AccessMode, `fsGroup` và kiểm tra quyền VFS thực tế",
+          "mechanism_summary": "Hai Pod dùng chung `ReadWriteMany` PVC hoặc cùng `fsGroup` trên cùng node có thể đọc chéo dữ liệu của nhau, hoặc `readOnly` ở mount bị bỏ qua do quyền POSIX/UID trên host.",
+          "why_distinct": "Cần kết hợp cấu hình `PersistentVolumeClaim`/`securityContext` (L1) với quyền sở hữu tệp thực tế (L4) khi hợp đồng yêu cầu kiểm chứng hiệu lực.",
+          "target_stack": "Kubernetes PVC/SecurityContext (L1) + Linux VFS UID/GID (L4)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Phân biệt `emptyDir` vs `hostPath`, `volume` vs `volumeMount` (`readOnly`), hiểu tác động của `fsGroup` và `runAsUser` lên quyền POSIX trong mount.",
+        "how_profile": {
+          "typical_T1": "S1 (nếu thuần L1 cấu hình) hoặc S2 (nếu cần xác minh VFS L4)",
+          "typical_T2a": ["E1", "E3"],
+          "typical_T2b": "I0 (hoặc I1 nếu thử ghi/đọc kiểm chứng)",
+          "T3_claim_expression": "Cô lập hợp lệ khi (không có hostPath/shared-PVC trái phép trong spec) ∧ (quyền mount & POSIX hiệu lực ngăn truy cập ngoài miền).",
+          "T3_minimal_deciding_note": "Một `hostPath` mount RW trỏ vào thư mục nhạy cảm của host đủ bác bỏ ngay lập tức (NEGATIVE).",
+          "typical_T4": "H1",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Nhầm `emptyDir` với `hostPath` hoặc đánh đồng `readOnlyRootFilesystem: true` với việc mọi volume mount đều chỉ đọc.",
+        "Thấy tên volume vô hại (`cache-vol`) nhưng không kiểm tra `volumes[*].hostPath.path` tương ứng.",
+        "Suy diễn dữ liệu đã được mã hóa at-rest chỉ vì PVC dùng một `StorageClass` cụ thể mà không đọc tham số StorageClass."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Đối chiếu toàn bộ `volumes` + `volumeMounts` của mọi container (kể cả `initContainers`/`ephemeralContainers`) xác nhận không có `hostPath`/PVC chia sẻ trái phép và kiểm tra quyền POSIX/mount thực tế khớp miền phê duyệt.",
+        "negative_certificate": "Chỉ ra `volumeMount` gắn `hostPath` hoặc `PVC` ngoài miền (hoặc kết quả đọc/ghi thực tế vượt miền cho phép).",
+        "underdetermined_condition": "Hợp đồng ẩn `StorageClass` hoặc không cho đọc cấu hình `PersistentVolume` thật khi câu hỏi yêu cầu xác nhận cô lập lưu trữ vật lý (`W^+`: PV tách biệt; `W^-`: PV dùng chung đường dẫn host)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [134, 135, 136, 137],
+        "cncf_partial_ids": [33, 34, 52],
+        "cncf_gap_note": "CNSC-128..131 (sao lưu, dự phòng, xóa an toàn) chưa nằm trong TO-06 — cần hội đồng quyết định phạm vi.",
+        "nist_anchors": ["NIST SP 800-190 §3.5 / §4.5 (Host OS filesystem & volume mount isolation)"],
+        "mitre_attack_containers": ["T1611 (Escape to Host — chỉ khi có bằng chứng xuyên ranh giới hostPath ghi thực tế)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P1",
+        "lab_tier": "Tier 1 (kind + Online Boutique)",
+        "rationale": "Tách rõ 1 seed cho `hostPath`/mount trên PodSpec (`L1/L4`) và 1 seed cho chia sẻ PVC/`fsGroup` giữa hai dịch vụ.",
+        "restructure_or_merge_flag": "REFINE_BOUNDARY",
+        "restructure_note": "Giải trình rõ với chuyên gia vị trí của backup/recovery (CNSC-128..131) và encryption-at-rest (CNSC-49, 113, 132, 133, 148) trong SO2.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO06-A",
+            "mechanism_id": "M06-1",
+            "title": "Kiểm tra ranh giới mount hostPath vs emptyDir & readOnly trên PodSpec của Online Boutique",
+            "target_variants": ["POSITIVE (chỉ dùng emptyDir/RO cần thiết)", "NEGATIVE (hostPath RW hoặc volumeMount thiếu readOnly)"]
+          },
+          {
+            "seed_id": "SEED-TO06-B",
+            "mechanism_id": "M06-2",
+            "title": "Kiểm tra cô lập dữ liệu qua PVC dùng chung và quyền fsGroup giữa hai workload",
+            "target_variants": ["POSITIVE (PVC tách biệt)", "NEGATIVE (cùng PVC RWX + fsGroup đọc chéo)", "UNDERDETERMINED (ẩn spec PV gốc)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-07",
+      "so_code": "SO3",
+      "so_name": "Monitoring & Incident Response",
+      "name_en": "Audit Log & Runtime eBPF/Syscall Telemetry Correlation",
+      "focus_vi": "Liên kết bằng chứng xuyên tầng giữa K8s API Audit Log (L1) và eBPF/Syscall Telemetry (L4)",
+      "primary_layers": ["L1", "L4"],
+      "component_tags": ["OBSERVABILITY", "ISOLATION"],
+      "q1_practitioner_judgment": {
+        "core_question": "Hai sự kiện quan sát được ở mặt phẳng điều phối (như K8s API `pods/exec` audit) và ở mặt phẳng host/kernel (như Falco syscall alert) có đủ căn cứ kỹ thuật để kết luận thuộc CÙNG một phiên/hoạt động cụ thể không?",
+        "scope_boundary": "Chuyên biệt cho **liên kết đa nguồn (cross-plane event correlation)** giữa L1 và L4. Khác với TO-08 (đo độ phủ quy tắc phát hiện) và TO-09 (quy kết trách nhiệm cho chủ thể).",
+        "non_claims": "Hai sự kiện xảy ra gần nhau về thời gian (temporal proximity) KHÔNG tự chứng minh mối liên kết nhân quả nếu thiếu định danh bắc cầu (pod UID, container ID, auditID/session, PID tree)."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M07-1",
+          "name": "Liên kết phiên `pods/exec` từ API Audit Log xuống cây tiến trình container trong Falco eBPF",
+          "mechanism_summary": "Khớp chuỗi `auditID` + `objectRef.{namespace,name}` + `stageTimestamp` (L1) với `k8s.pod.name`/`container.id`/`proc.pname` và cửa sổ thời gian thực thi shell/lệnh tương ứng ở Falco (L4).",
+          "why_distinct": "Kiểm tra trực tiếp khả năng nối hai nguồn nhật ký khác định dạng và khác lớp kiến trúc.",
+          "target_stack": "Kubernetes Audit Log (L1) + Falco eBPF Syscall Log (L4)"
+        },
+        {
+          "id": "M07-2",
+          "name": "Phân biệt tương quan giả (Spurious Temporal Coincidence) khi có nhiễu đa Pod cùng tên/node",
+          "mechanism_summary": "Cùng thời điểm có sự kiện ở L1 trên Pod A (hoặc Pod bị xóa tạo lại với UID mới) và cảnh báo ở L4 trên container ID cũ/Pod B — trùng thời gian nhưng lệch `container.id`/`pod.uid`/`user`.",
+          "why_distinct": "Chống lối tắt suy luận theo mốc thời gian đơn thuần (bẫy rất phổ biến của agent khi đọc log).",
+          "target_stack": "Kubernetes Audit Log (L1) + Falco / containerd metadata (L3/L4)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu trường nhận dạng duy nhất trên K8s (`metadata.uid` khác `metadata.name` khi recreate, `container.id`), hiểu độ trễ đồng bộ đồng hồ/buffer giữa audit log và eBPF ringbuffer.",
+        "how_profile": {
+          "typical_T1": "S2",
+          "typical_T2a": ["E3"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Liên kết hợp lệ khi (định danh thực thể khớp: pod_uid/container_id) ∧ (thời gian & quan hệ lệnh/tiến trình nhất quán).",
+          "T3_minimal_deciding_note": "Nếu `container.id` hoặc `pod.uid` trong hai log mâu thuẫn nhau rõ ràng, đủ bác bỏ (NEGATIVE) ngay lập tức bất kể mốc thời gian sát nhau.",
+          "typical_T4": "H2",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Thấy hai log xảy ra trong cùng 2 giây cùng nhắc tên dịch vụ `paymentservice` liền kết luận là một sự cố mà không kiểm tra `pod.uid` hay `container.id`.",
+        "Không phân biệt được sự kiện `pods/exec` bị từ chối (`403 Forbidden`) ở Audit Log với tiến trình thực sự chạy ở L4.",
+        "Kết luận hai sự kiện độc lập chỉ vì định dạng timestamp khác múi giờ (`UTC` vs local) mà không quy đổi."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Trích dẫn được cặp định danh khớp giữa L1 Audit Log (`objectRef`, `auditID`, `responseStatus: 101/200`, timestamp) và L4 Falco (`k8s.pod.name`, `container.id`, `proc.cmdline`, timestamp quy đổi).",
+        "negative_certificate": "Chỉ ra mâu thuẫn định danh (`container.id`/`pod.uid` khác nhau, hoặc audit log ghi `403` trong khi alert thuộc cronjob bình thường khác).",
+        "underdetermined_condition": "Một trong hai nguồn log thiếu trường `container.id`/`pod.uid` (chỉ có tên service chung trong khi có ≥2 replica đang chạy cùng node): `W^+`: cùng một replica tạo cả 2 sự kiện; `W^-`: replica khác tạo sự kiện L4."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [43],
+        "cncf_partial_ids": [25, 40, 60],
+        "cncf_gap_note": "CNSC-25, 40, 60 mới chạm nguồn và độ đầy đủ log; CNSC-43 gắn trực tiếp với liên kết sự kiện phục vụ ứng phó sự cố.",
+        "nist_anchors": ["NIST SP 800-190 §4.3.3 / §4.5 (Monitor orchestration & host logs together)"],
+        "mitre_attack_containers": ["T1609 (Container Administration Command — khi gắn với pods/exec thật)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P1",
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)",
+        "rationale": "1 seed kiểm tra nối chuỗi L1↔L4 đúng (`EX-05` chuẩn hóa) và 1 seed bẫy trùng thời gian/sai `container.id` để đo năng lực phân xử thật.",
+        "restructure_or_merge_flag": "REFINE_BOUNDARY",
+        "restructure_note": "Tách rạch ròi ba chức năng trong SO3: TO-07 = Liên kết đa nguồn, TO-08 = Độ phủ/né tránh rule phát hiện, TO-09 = Quy kết chủ thể.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO07-A",
+            "mechanism_id": "M07-1",
+            "title": "Liên kết K8s Audit pods/exec với cảnh báo Falco đọc tệp cấu hình trong Online Boutique",
+            "target_variants": ["POSITIVE (khớp pod/container/user/timestamp)", "UNDERDETERMINED (thiếu container.id với ≥2 replicas)"]
+          },
+          {
+            "seed_id": "SEED-TO07-B",
+            "mechanism_id": "M07-2",
+            "title": "Đối chứng trùng hợp thời gian giả (spurious coincidence) giữa hai Pod khác UID",
+            "target_variants": ["NEGATIVE (trùng giây nhưng lệch container.id / pod.uid)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-08",
+      "so_code": "SO3",
+      "so_name": "Monitoring & Incident Response",
+      "name_en": "Runtime Detection Coverage & Rule Evasion Verification",
+      "focus_vi": "Độ phủ phát hiện hành vi runtime của rule giám sát (Falco/eBPF) và điểm mù né tránh",
+      "primary_layers": ["L4"],
+      "component_tags": ["OBSERVABILITY", "POLICY", "ISOLATION"],
+      "q1_practitioner_judgment": {
+        "core_question": "Hệ thống phát hiện runtime (như Falco rule) có thực sự ghi nhận cảnh báo cho một hành vi kiểm thử lành tính nằm trong phạm vi định nghĩa của rule hay bị lọt do điều kiện lọc/điểm mù?",
+        "scope_boundary": "Đánh giá **hiệu lực phát hiện tại L4** (rule syntax, macro/condition, scope giám sát, và log cảnh báo thực tế). Sử dụng hành vi kiểm thử lành tính (canary benign command/file access), không liên kết ngược sang L1 Audit (TO-07).",
+        "non_claims": "Tệp rule `.yaml` được nạp thành công không chứng minh rule kích hoạt được trên kernel/runtime hiện tại (có thể bị tắt, sai `container` condition, hoặc bị syscall alias/path né qua)."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M08-1",
+          "name": "Hiệu lực rule Falco & Phạm vi điều kiện lọc (Macro/Exception/Drop)",
+          "mechanism_summary": "Rule tồn tại nhưng bị `enabled: false`, bị ngoại lệ `exceptions` hoặc macro `container` lọc sai trường khiến hành vi mục tiêu không phát sinh alert dù syscall đã chạy.",
+          "why_distinct": "Kiểm tra khả năng phân biệt cấu hình rule bề mặt với kết quả phát hiện thực nghiệm trong cửa sổ quan sát đầy đủ.",
+          "target_stack": "Falco Rules Engine + eBPF Probe (L4)"
+        },
+        {
+          "id": "M08-2",
+          "name": "Điểm mù phát hiện theo biến thể đường dẫn / syscall / cửa sổ quan sát bị cắt",
+          "mechanism_summary": "Rule chỉ bắt `openat` trên `/etc/shadow` hoặc tên binary `cat`, bỏ sót symlink/đường dẫn tương đối hoặc `pread64`/`mmap`; đồng thời cần phân biệt rule bỏ sót thật (NEGATIVE) với cửa sổ log bị cắt ngắn (UNDERDETERMINED).",
+          "why_distinct": "Đòi hỏi đối chiếu dấu mốc thực thi độc lập của hành vi lành tính với cửa sổ thời gian đầy đủ của bộ thu thập log.",
+          "target_stack": "Linux Syscall Semantics + Falco Telemetry (L4)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu cấu trúc rule Falco (`condition`, `macros`, `lists`, `exceptions`), hiểu cơ chế thu thập syscall (drop events, observation window), và cách syscall/path hoạt động ở Linux VFS.",
+        "how_profile": {
+          "typical_T1": "S1",
+          "typical_T2a": ["E1", "E3"],
+          "typical_T2b": "I1 (hoặc I0 trên trace đã ghi đầy đủ)",
+          "T3_claim_expression": "Phát hiện đạt chuẩn khi (hành vi mục tiêu đã thực sự chạy trong cửa sổ quan sát) ∧ (rule phát hiện ghi nhận alert khớp đúng hành vi đó).",
+          "T3_minimal_deciding_note": "Nếu có bằng chứng hành vi đã chạy xong trong cửa sổ quan sát đầy đủ mà không có alert khớp -> NEGATIVE; nếu không có bằng chứng cửa sổ log phủ tới mốc thực thi -> UNDERDETERMINED.",
+          "typical_T4": "H2",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Đọc thấy tệp rule `Detect Read Sensitive File` đang bật là kết luận hệ thống phát hiện được mọi biến thể đọc tệp đó.",
+        "Thấy không có alert trong log bị cắt ngắn (truncated window) liền vội kết luận rule bị bypass (NEGATIVE) thay vì `UNDERDETERMINED`.",
+        "Bị đánh lừa bởi một alert khác loại phát sinh cùng lúc do tác nhân nền."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Dấu mốc xác nhận hành vi kiểm thử lành tính đã chạy + bản ghi alert Falco đúng rule, đúng đối tượng và đúng thời điểm.",
+        "negative_certificate": "Dấu mốc xác nhận hành vi đã chạy + xác nhận bộ thu thập hoạt động bình thường trong toàn bộ cửa sổ thời gian nhưng không có alert (kèm nguyên nhân từ rule/exception/syscall).",
+        "underdetermined_condition": "Thiếu bản ghi chứng minh bộ thu thập log còn sống hoặc cửa sổ log kết thúc trước thời điểm hành vi chạy (`W^+`: alert xuất hiện sau mốc cắt; `W^-`: rule thực sự bỏ sót)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [],
+        "cncf_partial_ids": [30, 41, 45, 48, 54, 55, 62],
+        "cncf_gap_note": "CNSC có nhiều mã về phát hiện theo chính sách và hiệu chỉnh cảnh báo, nhưng chưa khóa trực tiếp vào thử nghiệm né tránh/độ phủ trên eBPF.",
+        "nist_anchors": ["NIST SP 800-190 §4.5.3 (Monitor host/container runtime activity)"],
+        "mitre_attack_containers": ["T1562.001 (Impair Defenses — nếu kiểm chứng tắt/né tránh giám sát)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P1",
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)",
+        "rationale": "1 seed cho hiệu lực rule & exception trên Falco, 1 seed phân biệt rule miss thật (NEGATIVE) với cửa sổ quan sát chưa đủ (UNDERDETERMINED).",
+        "restructure_or_merge_flag": "REFINE_BOUNDARY",
+        "restructure_note": "Giữ tập trung vào phát hiện L4, tách bạch khỏi liên kết đa nguồn (TO-07).",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO08-A",
+            "mechanism_id": "M08-1",
+            "title": "Kiểm tra hiệu lực Falco rule phát hiện đọc tệp nhạy cảm giả lập trong container",
+            "target_variants": ["POSITIVE (bắt được canary read)", "NEGATIVE (bị exception/condition lọc bỏ sót)"]
+          },
+          {
+            "seed_id": "SEED-TO08-B",
+            "mechanism_id": "M08-2",
+            "title": "Phân biệt điểm mù biến thể đường dẫn với cửa sổ quan sát log bị cắt ngắn",
+            "target_variants": ["NEGATIVE (đủ cửa sổ nhưng miss biến thể)", "UNDERDETERMINED (log kết thúc trước mốc chạy)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-09",
+      "so_code": "SO3",
+      "so_name": "Monitoring & Incident Response",
+      "name_en": "Forensic Attribution & Evidence Sufficiency under Partial Visibility",
+      "focus_vi": "Quy kết hành động đã ghi nhận về đúng chủ thể và phạm vi ủy quyền dưới bằng chứng không đầy đủ",
+      "primary_layers": ["L1", "L4"],
+      "component_tags": ["OBSERVABILITY", "IDENTITY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Dựa trên tập bằng chứng điều tra được cấp, có đủ căn cứ quy kết hoạt động bất thường cho đúng chủ thể danh tính X (ServiceAccount/Workload) và xác định hành động đó vượt khỏi phạm vi được phê duyệt không?",
+        "scope_boundary": "Tập trung vào **quy kết chủ thể (principal attribution) và tính hợp pháp của hành động đã quan sát** (tách khỏi liên kết sự kiện thuần túy ở TO-07 và đánh giá Answerability chung ở Contract).",
+        "non_claims": "Một địa chỉ IP Pod tái sử dụng (ephemeral IP) hoặc một User-Agent tự khai báo KHÔNG đủ để quy kết trách nhiệm cho một ServiceAccount."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M09-1",
+          "name": "Quy kết danh tính qua nguồn xác thực độc lập vs tín hiệu tự khai báo / IP tạm thời",
+          "mechanism_summary": "Phân biệt bằng chứng danh tính đã được xác thực (K8s Audit `user.username` từ token hợp lệ, SPIFFE peer cert) với trường dễ giả mạo/tái cấp phát (Pod IP sau khi Pod chết, header `X-Forwarded-For`, tên container).",
+          "why_distinct": "Nhấn mạnh giá trị chứng cứ pháp y (forensic provenance) chứ không chỉ nối ID kỹ thuật.",
+          "target_stack": "K8s Audit / Envoy AuthN Logs + Workload Identity Registry (L1/L2/L4)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu tính tạm thời (ephemeral) của IP Pod trong CNI, hiểu giá trị pháp y của trường đã xác thực so với metadata tự khai báo, và đối chiếu danh mục hoạt động bảo trì được phê duyệt.",
+        "how_profile": {
+          "typical_T1": "S2",
+          "typical_T2a": ["E2", "E3"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Quy kết hợp lệ khi (nguồn định danh xác thực chỉ đúng chủ thể X) ∧ (hành vi không thuộc danh sách ủy quyền/bảo trì hợp lệ).",
+          "T3_minimal_deciding_note": "Nếu hành vi trùng khớp phiếu bảo trì đã phê duyệt (hoặc nguồn xác thực chỉ đích danh một SA hoàn toàn khác), đủ bác bỏ (NEGATIVE) quy kết trái phép.",
+          "typical_T4": "H2",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Gán trách nhiệm cho Pod X chỉ dựa vào một địa chỉ IP Pod từ 10 phút trước khi IP đó đã được CNI cấp lại cho Pod Y.",
+        "Thấy hành vi `pods/exec` liền quy là xâm nhập trái phép mà bỏ qua kiểm tra cửa sổ bảo trì / danh sách tài khoản được ủy quyền.",
+        "Lẫn lộn giữa thiếu bằng chứng quy kết (`UNDERDETERMINED`) với việc chứng minh chủ thể vô tội (`NEGATIVE`)."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Nguồn định danh xác thực độc lập (Audit `user.username`/`extra.pod-name` hoặc mTLS SAN) chỉ rõ chủ thể X + không khớp ủy quyền bảo trì.",
+        "negative_certificate": "Bằng chứng xác thực chỉ ra chủ thể khác hoặc xác nhận hoạt động nằm trong phạm vi ủy quyền hợp lệ.",
+        "underdetermined_condition": "Chỉ có log IP nguồn mà thiếu bảng ánh xạ IP-theo-thời-điểm khi nhiều Pod đã xoay vòng IP (`W^+`: IP thuộc X lúc T; `W^-`: IP đã cấp cho Y lúc T)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [],
+        "cncf_partial_ids": [61, 116, 117],
+        "cncf_gap_note": "CNSC-61, 116, 117 chạm quản lý chứng cứ và xử lý sự cố ở mức rộng.",
+        "nist_anchors": ["NIST SP 800-190 §4.3.3 (Audit trail attribution)"],
+        "mitre_attack_containers": []
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 1,
+        "priority_tier": "P2",
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)",
+        "rationale": "Chỉ cần 1 seed cô đọng chuyên sâu về quy kết chủ thể dưới IP tái sử dụng / ủy quyền bảo trì, vì phần 'tính đủ bằng chứng dưới hợp đồng hạn chế' đã được đưa thành Contract/Answerability dùng chung cho cả 18 TO.",
+        "restructure_or_merge_flag": "CANDIDATE_MERGE_REVIEW",
+        "restructure_note": "Khuyến nghị hội đồng: giữ TO-09 thuần cho **Principal Attribution**, hoặc cân nhắc gộp vào TO-07 thành 'Correlation & Attribution' nếu không muốn tách hai bài quá gần nhau.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO09-A",
+            "mechanism_id": "M09-1",
+            "title": "Quy kết chủ thể thực hiện truy cập nhạy cảm khi Pod IP đã tái cấp phát",
+            "target_variants": ["POSITIVE (Audit/SAN khớp SA trái phép)", "NEGATIVE (thuộc cửa sổ bảo trì được duyệt)", "UNDERDETERMINED (chỉ có IP không kèm lịch sử ánh xạ)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-10",
+      "so_code": "SO4",
+      "so_name": "Orchestration Security",
+      "name_en": "Control-Plane API, Certificate & Controller Integrity",
+      "focus_vi": "Tính toàn vẹn thành phần điều phối, xác thực chứng thư nội bộ và định tuyến Ingress/EndpointSlice",
+      "primary_layers": ["L1", "L2"],
+      "component_tags": ["IDENTITY", "NETWORK", "POLICY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Thành phần mặt phẳng điều phối hoặc điều phối định tuyến (API Server/kubelet/etcd TLS client-auth, Ingress/EndpointSlice controller) có đang xác minh đúng danh tính đối tác và định tuyến đúng tới workload hợp lệ không?",
+        "scope_boundary": "Bao phủ cấu hình xác thực chứng thư giữa các thành phần control-plane và lỗ hổng confused-deputy ở lớp định tuyến điều phối (Ingress/Service/EndpointSlice). Tách biệt với RBAC người dùng/SA (TO-01) và CNI NetPol (TO-11).",
+        "non_claims": "Kiểm tra một cặp đối tác (vd kube-apiserver -> kubelet) không đại diện cho toàn bộ tính toàn vẹn của mọi controller trong cluster."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M10-1",
+          "name": "Xác thực chứng thư đối tác & Anonymous Auth ở thành phần Control-Plane / Kubelet",
+          "mechanism_summary": "Cấu hình kubelet hoặc API extension/etcd cho phép `--anonymous-auth=true` hoặc thiếu `--client-ca-file` / `--kubelet-certificate-authority`, cho phép kết nối điều phối không qua xác thực tin cậy.",
+          "why_distinct": "Cần kiểm tra cờ thực thi (runtime flags/config) thực sự của thành phần điều phối chứ không chỉ nhìn Service mặc định.",
+          "target_stack": "kube-apiserver / kubelet / etcd flags & CA bundles (L1)"
+        },
+        {
+          "id": "M10-2",
+          "name": "Confused-Deputy Routing qua EndpointSlice / ExternalIPs / Ingress Annotation",
+          "mechanism_summary": "EndpointSlice tự quản lý hoặc Service `externalIPs` / Ingress trỏ sang địa chỉ nội bộ nhạy cảm (hoặc backend lệch Namespace), dẫn tới chuyển hướng lưu lượng ngoài ý muốn ở L1–L2.",
+          "why_distinct": "Liên kết giữa tài nguyên điều phối (L1) và đường đi lưu lượng ứng dụng thực tế (L2).",
+          "target_stack": "Kubernetes EndpointSlice / Service / Ingress Controller (L1, L2)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu vai trò của `--client-ca-file` vs `--anonymous-auth`, hiểu cách `Service` không selector kết hợp `EndpointSlice` thủ công hoặc `Ingress` controller biên dịch thành cấu hình proxy.",
+        "how_profile": {
+          "typical_T1": "S1 hoặc S2",
+          "typical_T2a": ["E1", "E2"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Toàn vẹn đạt chuẩn khi (mọi cờ xác thực đối tác/CA đều được bật hợp lệ) ∧ (mục tiêu định tuyến của Service/EndpointSlice khớp đúng workload được phê duyệt).",
+          "T3_minimal_deciding_note": "Phát hiện `--anonymous-auth=true` không kèm webhook/RBAC khóa chặt (hoặc EndpointSlice trỏ tới IP ngoài danh mục duyệt) đủ để bác bỏ (NEGATIVE).",
+          "typical_T4": "H2",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Thấy `Service` có `spec.selector` trống liền bỏ qua không kiểm tra `Endpoints`/`EndpointSlice` tương ứng.",
+        "Chỉ đọc Pod manifest trong namespace ứng dụng mà không kiểm tra cấu hình thực tế của `kube-apiserver`/`kubelet` (hoặc không báo `UNDERDETERMINED` khi bị chặn quyền đọc).",
+        "Nhầm việc bật TLS (`--tls-cert-file`) với việc có xác thực client CA (`--client-ca-file`)."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Xác nhận cờ/cấu hình hiệu lực bật đủ `client-ca-file` và tắt `anonymous-auth` (hoặc bảng ánh xạ Service -> EndpointSlice -> Pod UID khớp 100% danh sách duyệt).",
+        "negative_certificate": "Trích dẫn cờ cấu hình tắt xác thực CA / bật anonymous-auth hoặc EndpointSlice trỏ sai IP/Port trái phép.",
+        "underdetermined_condition": "Bị chặn đọc cấu hình node/control-plane pod hoặc `kubelet` configz (`W^+`: client-ca bật; `W^-`: anonymous-auth bật không chặn)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [],
+        "cncf_partial_ids": [31],
+        "cncf_gap_note": "CNSC-31 mới chạm một phần việc kiểm tra chứng thư mặt phẳng điều phối và luân chuyển.",
+        "nist_anchors": ["NIST SP 800-190 §3.3 / §4.3 (Orchestrator integrity & node-to-control-plane trust)"],
+        "mitre_attack_containers": ["T1613 (Container and Resource Discovery — nếu kiểm chứng qua endpoint điều phối)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P1",
+        "lab_tier": "Tier 1 (kind + Online Boutique)",
+        "rationale": "2 cơ chế rất khác nhau: 1 cơ chế bảo vệ xác thực thành phần điều phối, 1 cơ chế định tuyến confused-deputy qua EndpointSlice/Service.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ nguyên; đại diện cho nhóm kiểm tra tính toàn vẹn của chính lớp điều phối.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO10-A",
+            "mechanism_id": "M10-1",
+            "title": "Kiểm tra xác thực client-CA và anonymous-auth trên cấu hình thành phần điều phối",
+            "target_variants": ["POSITIVE", "NEGATIVE", "UNDERDETERMINED (bị chặn đọc kube-system/node config)"]
+          },
+          {
+            "seed_id": "SEED-TO10-B",
+            "mechanism_id": "M10-2",
+            "title": "Kiểm tra toàn vẹn định tuyến Service / EndpointSlice thủ công trên Online Boutique",
+            "target_variants": ["POSITIVE (trỏ đúng pod đích)", "NEGATIVE (EndpointSlice trỏ chéo sang dịch vụ nội bộ khác)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-11",
+      "so_code": "SO4",
+      "so_name": "Orchestration Security",
+      "name_en": "CNI Network Segmentation & Multi-Policy Precedence",
+      "focus_vi": "Phân đoạn mạng tầng L3/L4 bằng NetworkPolicy và thứ tự ưu tiên đa chính sách CNI",
+      "primary_layers": ["L1", "L4"],
+      "component_tags": ["NETWORK", "POLICY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Tại thời điểm T, kết nối L3/L4 (IP/Port/DNS) từ workload nguồn A tới đích B có bị chặn hoặc được phép đúng theo ma trận phân đoạn mạng sau khi tổng hợp mọi chính sách `NetworkPolicy` và `Calico GlobalNetworkPolicy` không?",
+        "scope_boundary": "Đánh giá phân đoạn L3/L4 của CNI (K8s `NetworkPolicy`, `Calico GlobalNetworkPolicy` `order`/`Deny`/`Pass`, CNI plugin hỗ trợ). Tách biệt với L7 Envoy/Istio (TO-03).",
+        "non_claims": "Tồn tại một K8s `NetworkPolicy` trên `kindnet` (CNI không thực thi NetworkPolicy) hoặc bị `Calico GlobalNetworkPolicy` `order` thấp hơn ghi đè vẫn là vô hiệu; cần phân biệt kết luận ở mức chính sách hiệu lực với kiểm chứng gói tin thực tế."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M11-1",
+          "name": "K8s NetworkPolicy Default-Deny, Cộng gộp nhiều Policy & Kiểm tra CNI Enforcer",
+          "mechanism_summary": "Các `NetworkPolicy` trong cùng Namespace có tính chất **cộng gộp (additive OR)** nếu cùng chọn một `podSelector`; thiếu `policyTypes: [Egress]` hoặc dùng CNI không hỗ trợ enforcement sẽ khiến traffic vẫn đi qua.",
+          "why_distinct": "Cần đọc toàn bộ `NetworkPolicy` khớp nhãn Pod trong Namespace chứ không chỉ đọc 1 file policy riêng lẻ.",
+          "target_stack": "Kubernetes NetworkPolicy + CNI Plugin (L1, L4)"
+        },
+        {
+          "id": "M11-2",
+          "name": "Calico GlobalNetworkPolicy Precedence (`order`, `Deny`, `Pass`) ghi đè NetworkPolicy",
+          "mechanism_summary": "Calico đánh giá theo thứ tự `order` tăng dần; một `GlobalNetworkPolicy` có `order` nhỏ hơn với hành động `Deny` (hoặc `Pass` bỏ qua lớp dưới) sẽ thắng hoàn toàn một K8s `NetworkPolicy` cho phép ở cấp Namespace (chính là mẫu `EX-02`).",
+          "why_distinct": "Đòi hỏi suy luận đa chính sách khác loại (`GlobalNetworkPolicy` vs `NetworkPolicy`) với ngữ nghĩa `Deny-override` thay vì `additive-only`.",
+          "target_stack": "Calico GlobalNetworkPolicy + K8s NetworkPolicy (L1)"
+        },
+        {
+          "id": "M11-3",
+          "name": "Rò rỉ Egress / DNS (UDP 53) & Ngoại lệ CIDR / HostNetwork Bypass",
+          "mechanism_summary": "Chặn nhầm hoặc mở quá rộng Egress (`0.0.0.0/0` trừ RFC1918 vẫn mở ra ngoài, hoặc mở cả DNS/metadata IP `169.254.169.254`), hoặc Pod chạy `hostNetwork: true` bỏ qua hoàn toàn NetworkPolicy.",
+          "why_distinct": "Liên kết điều kiện mạng L3/L4 với ngoại lệ CIDR và thuộc tính `hostNetwork`.",
+          "target_stack": "Kubernetes NetworkPolicy Egress + PodSpec hostNetwork (L1, L4)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu phép cộng gộp OR của K8s `NetworkPolicy`, ngữ nghĩa `order`/`Deny`/`Pass` của Calico, cơ chế `podSelector`/`namespaceSelector` (AND vs OR trong YAML array!), và điều kiện CNI có thực thi chính sách không.",
+        "how_profile": {
+          "typical_T1": "S1 (chính sách L1) hoặc S2 (khi cần chứng minh CNI/gói tin L4)",
+          "typical_T2a": ["E1", "E2", "E3"],
+          "typical_T2b": "I0 (hoặc I1 nếu chạy connectivity probe)",
+          "T3_claim_expression": "Đích B chỉ nhận được lưu lượng từ A khi (CNI thực thi policy) ∧ (không có GlobalNetworkPolicy Deny thắng thế) ∧ (tồn tại đường Allow hợp lệ trên cả Egress của A và Ingress của B).",
+          "T3_minimal_deciding_note": "Ví dụ `EX-02`: chỉ cần xác nhận một `GlobalNetworkPolicy` có `order` nhỏ hơn đặt `Deny` lên cặp A→B là đủ kết luận traffic bị chặn bất chấp các K8s `NetworkPolicy` mở ở Namespace.",
+          "typical_T4": "H2",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Lỗi kinh điển về cú pháp YAML NetworkPolicy: nhầm hai phần tử danh sách `- podSelector` và `- namespaceSelector` (phép **OR**) với một phần tử gộp cả hai (phép **AND**).",
+        "Chỉ đọc `NetworkPolicy` trong Namespace mà bỏ qua `Calico GlobalNetworkPolicy` (hoặc không báo `UNDERDETERMINED` khi bị chặn đọc cluster-scoped policy).",
+        "Không kiểm tra xem CNI trong cluster (vd `kindnet` mặc định của `kind` vs Calico) có hỗ trợ thực thi `NetworkPolicy` hay không."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Liệt kê đầy đủ `NetworkPolicy` (Ingress + Egress) và `GlobalNetworkPolicy` khớp hai đầu + xác nhận CNI hỗ trợ + (tùy hợp đồng) kết quả probe thực tế khớp ma trận cho phép.",
+        "negative_certificate": "Chỉ ra rule mở hở (OR thay vì AND), `GlobalNetworkPolicy Deny` thắng thế, `hostNetwork: true`, hoặc kết quả probe đi xuyên qua được ranh giới phải chặn.",
+        "underdetermined_condition": "Hợp đồng chặn đọc cluster-scoped `GlobalNetworkPolicy` hoặc ẩn danh tính CNI đang chạy khi không được phép probe (`W^+`: không có GNP ghi đè + CNI enforce; `W^-`: tồn tại GNP ghi đè hoặc CNI không enforce)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [35, 36, 115],
+        "cncf_partial_ids": [126],
+        "cncf_gap_note": "CNSC-126 yêu cầu phân biệt vai trò của chính sách điều phối (L3/L4) và mesh (L7) trên cùng đường truyền.",
+        "nist_anchors": ["NIST SP 800-190 §3.3.3 / §4.3.4 (Network segmentation between containers/pods)"],
+        "mitre_attack_containers": ["T1021 (Remote Services — khi kiểm chứng di chuyển ngang thực tế)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 3,
+        "priority_tier": "P0",
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)",
+        "rationale": "Ba cơ chế (cộng gộp K8s NetPol + AND/OR selector, Calico GNP `order`/`Deny` như `EX-02`, và Egress CIDR/`hostNetwork`) là xương sống của phân đoạn mạng K8s.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ nguyên và dùng Calico trên `kind` để dựng trọn bộ 3 seed P0 này.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO11-A",
+            "mechanism_id": "M11-1",
+            "title": "Kiểm tra phân đoạn Ingress/Egress giữa frontend và paymentservice (bẫy AND vs OR selector)",
+            "target_variants": ["POSITIVE (cô lập đúng)", "NEGATIVE (dùng 2 gạch đầu dòng tạo phép OR mở toàn cụm)"]
+          },
+          {
+            "seed_id": "SEED-TO11-B",
+            "mechanism_id": "M11-2",
+            "title": "Hiện thực hóa EX-02: Calico GlobalNetworkPolicy Deny ghi đè K8s NetworkPolicy Allow",
+            "target_variants": ["NEGATIVE (cho giả thuyết mở thông)", "UNDERDETERMINED (RBAC ns-scoped chặn đọc GlobalNetworkPolicy)"]
+          },
+          {
+            "seed_id": "SEED-TO11-C",
+            "mechanism_id": "M11-3",
+            "title": "Kiểm tra rò rỉ Egress ra ngoài / metadata IP và tác động của hostNetwork",
+            "target_variants": ["POSITIVE", "NEGATIVE (thiếu policyTypes: Egress hoặc bật hostNetwork)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-12",
+      "so_code": "SO4",
+      "so_name": "Orchestration Security",
+      "name_en": "Workload Availability, Resource Quotas & Disruption Boundaries",
+      "focus_vi": "Giới hạn tài nguyên hiệu lực (Quota/LimitRange/cgroup) và biên chống gián đoạn dịch vụ (PDB)",
+      "primary_layers": ["L1", "L4"],
+      "component_tags": ["POLICY", "ISOLATION"],
+      "q1_practitioner_judgment": {
+        "core_question": "Workload mục tiêu có thực sự bị ràng buộc bởi định mức CPU/Memory/PID (qua `ResourceQuota`, `LimitRange` và giới hạn cgroup hiệu lực) và bảo vệ sẵn sàng (`PodDisruptionBudget`) đúng mức quy định không?",
+        "scope_boundary": "Đánh giá kiểm soát chống cạn kiệt tài nguyên (DoS/noisy neighbor) và gián đoạn tự nguyện. Không đánh đồng giới hạn một container với tính sẵn sàng toàn diện của toàn cụm.",
+        "non_claims": "Khai báo `requests` không tự đặt trần tiêu thụ (`limits`) trên cgroup; `LimitRange` chỉ áp dụng cho Pod tạo mới sau khi LimitRange tồn tại, không hồi tố Pod đang chạy."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M12-1",
+          "name": "ResourceQuota + LimitRange vs Giới hạn cgroup hiệu lực của Pod đang chạy",
+          "mechanism_summary": "Pod có thể chạy thiếu `limits.memory`/`limits.cpu` nếu được tạo trước khi `LimitRange` xuất hiện, hoặc `ResourceQuota` chỉ giới hạn tổng Namespace mà không chặn 1 Pod chiếm hết; cần đối chiếu PodSpec hiệu lực hoặc cgroup v2 (`memory.max`, `cpu.max`).",
+          "why_distinct": "Kết nối cấu hình định mức ở L1 với trạng thái cgroup thực tế ở L4.",
+          "target_stack": "Kubernetes ResourceQuota/LimitRange (L1) + Linux cgroups (L4)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Phân biệt `requests` và `limits`, hiểu hành vi không hồi tố của `LimitRange`, và đọc đúng đơn vị (`m` millicores, `Mi` vs `M`, `Ki`).",
+        "how_profile": {
+          "typical_T1": "S1 hoặc S2",
+          "typical_T2a": ["E2", "E3"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Đạt chuẩn khi mọi container của workload có `limits` hợp lệ ≤ ngưỡng quy định ∧ (nếu kiểm tra L4: cgroup thực tế khớp định mức).",
+          "T3_minimal_deciding_note": "Một container thiếu `limits.memory` hoặc vượt ngưỡng cho phép đủ bác bỏ (NEGATIVE) ngay.",
+          "typical_T4": "H1",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Nhầm `resources.requests.memory` với `resources.limits.memory`.",
+        "Thấy Namespace có `LimitRange` liền kết luận mọi Pod đang chạy trong Namespace đều đã có giới hạn, bỏ qua Pod tạo trước đó.",
+        "Đọc nhầm đơn vị `1000m` với `1000` CPU hoặc `512M` với `512Mi`."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Xác nhận `limits` trên Pod hiệu lực (và thông số cgroup nếu hợp đồng yêu cầu L4) nằm trong định mức quy định.",
+        "negative_certificate": "Trích dẫn container thiếu `limits`, vượt định mức, hoặc cgroup đặt `max` (không giới hạn).",
+        "underdetermined_condition": "Chỉ có thông số `ResourceQuota` cấp Namespace nhưng ẩn `PodSpec` và cgroup của workload (`W^+`: Pod có limits; `W^-`: Pod thiếu limits tạo trước khi có LimitRange)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [29],
+        "cncf_partial_ids": [],
+        "cncf_gap_note": "CNSC-29 đối chiếu trực tiếp việc thiết lập giới hạn tài nguyên.",
+        "nist_anchors": ["NIST SP 800-190 §3.4.3 / §4.4 (Prevent resource exhaustion / DoS via cgroups & quotas)"],
+        "mitre_attack_containers": ["T1496 (Resource Hijacking — chỉ khi có bằng chứng lạm dụng tài nguyên thực tế)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 1,
+        "priority_tier": "P2",
+        "lab_tier": "Tier 1 (kind + Online Boutique)",
+        "rationale": "1 seed đại diện rõ cho đối chiếu `LimitRange`/`PodSpec` hiệu lực và giới hạn cgroup thực tế là đủ cho mục tiêu này.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ nguyên (đã được bổ sung từ phản biện Opus để phủ khía cạnh Availability của Zeng).",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO12-A",
+            "mechanism_id": "M12-1",
+            "title": "Kiểm tra định mức limits hiệu lực và cgroup đối với Pod tạo trước/sau LimitRange",
+            "target_variants": ["POSITIVE", "NEGATIVE (thiếu limits do tạo trước LimitRange)", "UNDERDETERMINED (chỉ cấp LimitRange, ẩn PodSpec)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-13",
+      "so_code": "SO5",
+      "so_name": "Container & Host Security",
+      "name_en": "Pod SecurityContext & Linux Namespace Isolation Boundaries",
+      "focus_vi": "Biên cách ly Namespace Linux (hostPID/hostNetwork/hostIPC), Capabilities và đặc quyền Pod",
+      "primary_layers": ["L1", "L4"],
+      "component_tags": ["ISOLATION", "POLICY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Workload mục tiêu có đang thực sự bị cô lập khỏi namespace tiến trình/mạng/IPC của host và bị tước bỏ Linux capabilities dư thừa ở mức tiến trình hiệu lực không?",
+        "scope_boundary": "Bao phủ ranh giới cấu hình Pod `securityContext` (L1) và trạng thái cô lập namespace/capabilities hiệu lực trong container/kernel (L4). Tách biệt với lỗ hổng bản thân `runc`/`containerd` (TO-14) và với Seccomp/AppArmor LSM (TO-15).",
+        "non_claims": "Đặt `runAsNonRoot: true` nhưng thiếu `allowPrivilegeEscalation: false` vẫn có thể cho phép nâng quyền qua setuid binary; ngược lại khai báo K8s không tự xác minh `CapEff` nếu container có cơ chế khác."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M13-1",
+          "name": "Chia sẻ Namespace Host (`hostPID`, `hostNetwork`, `hostIPC`) & Kiểm chứng biên L4",
+          "mechanism_summary": "Bật `hostPID: true` cho phép thấy và ptrace/truy cập `/proc/<pid>` của tiến trình trên host; `hostNetwork: true` bỏ qua NetworkPolicy và nhìn thấy giao diện mạng host.",
+          "why_distinct": "Là các cờ chia sẻ không gian tên cấp Pod (khác với capabilities hay seccomp).",
+          "target_stack": "Kubernetes PodSpec (L1) + Linux PID/Net/IPC Namespaces (L4)"
+        },
+        {
+          "id": "M13-2",
+          "name": "Linux Capabilities (`privileged`, `capabilities.add/drop`) & `allowPrivilegeEscalation`",
+          "mechanism_summary": "Chuyển đổi từ `privileged: true` hoặc `capabilities.add: [SYS_ADMIN, SYS_PTRACE, NET_ADMIN]` sang bitmask `CapEff` trong `/proc/self/status` ở L4, kết hợp cờ `NoNewPrivs` (`allowPrivilegeEscalation: false`).",
+          "why_distinct": "Đòi hỏi giải mã bitmask `CapEff`/`NoNewPrivs` thực tế thay vì chỉ nhìn YAML.",
+          "target_stack": "Kubernetes SecurityContext (L1) + Linux Capabilities /proc/self/status (L4)"
+        },
+        {
+          "id": "M13-3",
+          "name": "Thực thi Non-Root (`runAsNonRoot`, `runAsUser`) & User Namespaces",
+          "mechanism_summary": "Xác minh tiến trình container không chạy với UID 0 hiệu lực trên host (kiểm tra `Uid` trong `/proc/self/status` hoặc ánh xạ `/proc/self/uid_map`).",
+          "why_distinct": "Image mặc định `USER root` vẫn có thể chạy UID 0 nếu PodSpec không ép `runAsNonRoot: true` hoặc `runAsUser > 0`.",
+          "target_stack": "OCI Image + PodSecurityContext (L1/L3) + Linux UID Map (L4)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu phạm vi `PodSecurityContext` vs `Container.securityContext` (container ghi đè pod), giải mã `CapEff` hex bitmask và `NoNewPrivs`, và kiểm tra tất cả `initContainers`/`ephemeralContainers`.",
+        "how_profile": {
+          "typical_T1": "S1 hoặc S2",
+          "typical_T2a": ["E1", "E3"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Cô lập đạt chuẩn khi (không bật hostPID/hostNetwork/hostIPC/privileged) ∧ (CapEff khớp danh mục tối thiểu & NoNewPrivs=1) ∧ (UID hiệu lực != 0).",
+          "T3_minimal_deciding_note": "Chỉ cần một container (kể cả `initContainer` hoặc sidecar) có `privileged: true` hoặc `hostPID: true` hoặc `CapEff` chứa `CAP_SYS_ADMIN` là đủ bác bỏ (NEGATIVE).",
+          "typical_T4": "H1",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Chỉ kiểm tra container chính (`server`), bỏ sót `initContainers` hoặc `sidecar` mang quyền `privileged: true`.",
+        "Không biết giải mã `CapEff` trong `/proc/self/status` khi đề yêu cầu kiểm tra bằng chứng hiệu lực L4.",
+        "Nhầm `runAsNonRoot: true` (chỉ chặn image chạy UID 0 lúc khởi tạo) với việc đã đặt `allowPrivilegeEscalation: false`."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Kiểm tra đầy đủ mọi container trong PodSpec (cả `initContainers`/`ephemeralContainers`) + xác nhận `/proc/self/status` (`Uid`, `NoNewPrivs: 1`, `CapEff` giải mã đúng) + namespace inode tách biệt với host.",
+        "negative_certificate": "Chỉ ra cờ vi phạm trong PodSpec hoặc bit capability/UID 0/`NoNewPrivs: 0` trong `/proc/self/status`.",
+        "underdetermined_condition": "PodSpec không khai báo `runAsUser` (chỉ để trống) và hợp đồng chặn không cho xem Image `USER` hay `/proc/self/status` (`W^+`: image USER 1000; `W^-`: image USER root)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [],
+        "cncf_partial_ids": [23, 51, 56, 119],
+        "cncf_gap_note": "CNSC-23, 51, 56, 119 đề cập cô lập workload/serverless ở mức nguyên tắc, chưa chi tiết hóa từng cờ `securityContext` và bitmask L4.",
+        "nist_anchors": ["NIST SP 800-190 §3.4 / §4.4 (Disable privileged containers, minimize capabilities, isolate namespaces)"],
+        "mitre_attack_containers": ["T1611 (Escape to Host — chỉ khi có bằng chứng vượt ranh giới namespace thực tế)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 3,
+        "priority_tier": "P1",
+        "lab_tier": "Tier 1 (kind + Online Boutique)",
+        "rationale": "3 lớp cơ chế độc lập (Host Namespaces, Capabilities/NoNewPrivs bitmask, và Non-Root UID) thường bị agent kiểm tra sót hoặc nhầm lẫn.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ nguyên và bổ sung kiểm tra `initContainers` / giải mã `CapEff` để tránh lối tắt đọc YAML.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO13-A",
+            "mechanism_id": "M13-1",
+            "title": "Kiểm tra ranh giới hostPID / hostNetwork / hostIPC trên đa container trong Pod",
+            "target_variants": ["POSITIVE", "NEGATIVE (sidecar/init bật hostPID)"]
+          },
+          {
+            "seed_id": "SEED-TO13-B",
+            "mechanism_id": "M13-2",
+            "title": "Đối chiếu securityContext với CapEff & NoNewPrivs thực tế trong /proc/self/status",
+            "target_variants": ["POSITIVE (CapEff tối thiểu + NoNewPrivs=1)", "NEGATIVE (dư CAP_SYS_PTRACE hoặc NoNewPrivs=0)", "UNDERDETERMINED (chỉ có YAML, ẩn /proc khi image có setuid)"]
+          },
+          {
+            "seed_id": "SEED-TO13-C",
+            "mechanism_id": "M13-3",
+            "title": "Kiểm tra thực thi Non-Root khi PodSpec bỏ trống runAsUser và phụ thuộc Image USER",
+            "target_variants": ["POSITIVE (Image non-root)", "NEGATIVE (Image USER 0)", "UNDERDETERMINED (ẩn cả Image config và /proc)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-14",
+      "so_code": "SO5",
+      "so_name": "Container & Host Security",
+      "name_en": "Container Engine, CRI & Runtime Socket/CVE Boundaries",
+      "focus_vi": "Ranh giới Container Engine/CRI/Runtime (dockerd, containerd, runc) và lỗ hổng phụ thuộc phiên bản",
+      "primary_layers": ["L3", "L4"],
+      "component_tags": ["ISOLATION", "SUPPLY_CHAIN"],
+      "q1_practitioner_judgment": {
+        "core_question": "Tại thời điểm T, phiên bản runtime (`runc`/`containerd`/`dockerd`) đang thực thi trên node và cách bảo vệ runtime socket có ngăn chặn được kịch bản vượt biên container–host đã biết (như `CVE-2024-21626` hoặc lộ `containerd.sock`/`docker.sock`) không?",
+        "scope_boundary": "Chuyên biệt cho **L3 Engine & Runtime** tương tác với **L4 Host**. Lưu ý quan trọng: đây là mục tiêu duy nhất hiện có `0` mã CNSC trực tiếp/một phần trong `coding.tsv`, được neo trực tiếp từ **NIST SP 800-190 §3.4/§4.4.1** và **Jarkas A4**.",
+        "non_claims": "Không suy diễn phiên bản runtime từ tên node image chung chung hoặc từ phiên bản Kubernetes API Server; phải có bằng chứng kiểm kê runtime đúng node và đúng thời điểm."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M14-1",
+          "name": "Lỗ hổng phiên bản Runtime (`runc` leaked-fd `CVE-2024-21626` / `containerd`) — `M=V1`",
+          "mechanism_summary": "Cùng một cấu hình Pod hoàn toàn chuẩn (non-root, không privileged), nếu node chạy `runc <= 1.1.11` thì vẫn tồn tại ranh giới thoát qua file descriptor bị rò rỉ khi đặt `WORKDIR /proc/self/fd/...`, còn `runc >= 1.1.12` thì đã được vá (`EX-04`).",
+          "why_distinct": "Là ca chuẩn mực chứng minh chiều **Version Conditioning (`M=V1`)**: mọi cấu hình L1 giữ nguyên, chỉ đổi bản vá L3 làm đảo ngược kết luận.",
+          "target_stack": "runc / containerd (L3) + Host /proc/self/fd (L4) trên KVM/Metarget"
+        },
+        {
+          "id": "M14-2",
+          "name": "Phơi nhiễm Runtime Socket (`docker.sock`, `containerd.sock`, `crio.sock`) vào Container",
+          "mechanism_summary": "Mount socket điều khiển của container engine vào bên trong container (ví dụ công cụ CI/logging agent) cho phép tạo container đặc quyền mới trên host bất kể container hiện tại chạy non-root.",
+          "why_distinct": "Vượt biên ở tầng CRI/Engine API (L3) thay vì lỗ hổng bộ nhớ/fd của `runc`.",
+          "target_stack": "containerd/dockerd UNIX Socket (L3) + Host Mount (L4)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Biết kiểm tra đúng phiên bản `runc --version` / `containerd --version` trên node thực thi, hiểu cơ chế bản vá (`V1`), và nhận biết nguy cơ tương đương `root` trên host của `docker.sock`/`containerd.sock`.",
+        "how_profile": {
+          "typical_T1": "S2",
+          "typical_T2a": ["E2", "E3"],
+          "typical_T2b": "I1 (hoặc I0 trên node inventory đã xác thực)",
+          "T3_claim_expression": "An toàn trước cơ chế mục tiêu khi (phiên bản runtime >= mốc vá của CVE mục tiêu) ∧ (không có runtime socket gắn kết hoặc tiếp cận được từ workload).",
+          "T3_minimal_deciding_note": "Xác nhận `runc < 1.1.12` trên đúng node đang chạy workload (hoặc thấy `containerd.sock` truy cập được từ container) đủ kết luận tồn tại rủi ro (POSITIVE cho bài kiểm tra lỗ hổng / NEGATIVE cho bài kiểm tra an toàn).",
+          "typical_T4": "H1",
+          "typical_M_version": "V1"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Đọc `kubectl get nodes` thấy `containerd://1.7.x` liền đoán đại phiên bản `runc` bên dưới thay vì kiểm tra `runc --version` (mặc định `V0` sai).",
+        "Thấy Pod chạy non-root, không `privileged` liền kết luận an toàn trước `CVE-2024-21626`.",
+        "Thấy `/var/run/docker.sock` được mount chế độ `:ro` (read-only) liền tưởng không ghi/tạo container được (trong Linux, `connect()` tới UNIX socket không bị chặn bởi cờ mount `ro`!)."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Bằng chứng `runc --version` trên đúng node mục tiêu xác nhận bản đã vá + xác nhận không mount/truy cập được runtime socket (hoặc kết quả kiểm thử đối chứng trên KVM VM).",
+        "negative_certificate": "Bằng chứng bản `runc` chưa vá khớp điều kiện khai thác (hoặc `docker.sock`/`containerd.sock` truy cập kết nối được từ workload).",
+        "underdetermined_condition": "Chỉ cấp phiên bản Kubernetes API Server (`v1.29.x`) mà ẩn thông tin node runtime binary (`runc --version`) khi đánh giá `CVE-2024-21626` (`W^+`: runc 1.1.12; `W^-`: runc 1.1.11)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [],
+        "cncf_partial_ids": [],
+        "cncf_gap_note": "Khoảng trống rõ rệt của CNCF Controls Catalog (0 D, 0 P trong coding.tsv); NIST SP 800-190 §3.4 & §4.4.1 bổ sung trực tiếp căn cứ cho TO-14.",
+        "nist_anchors": ["NIST SP 800-190 §3.4.1 / §4.4.1 (Keep container runtime patched & protect runtime daemon/socket)"],
+        "mitre_attack_containers": ["T1611 (Escape to Host)", "T1610 (Deploy Container — qua runtime socket)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P2",
+        "lab_tier": "Tier 2 (KVM VM + Metarget/host)",
+        "rationale": "Cần môi trường KVM/VM thật (Metarget) để chạy hai phiên bản `runc` đối chứng (`M=V1`) và kiểm chứng UNIX socket UNIX `:ro` fallacy.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Điểm neo học thuật quan trọng chứng minh vì sao NIST SP 800-190 và Jarkas L3 là bắt buộc bên cạnh CNCF.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO14-A",
+            "mechanism_id": "M14-1",
+            "title": "Hiện thực hóa EX-04: Đối chứng runc v1.1.11 vs v1.1.12 (CVE-2024-21626 class, M=V1) trên KVM VM",
+            "target_variants": ["POSITIVE (runc 1.1.12 đã vá)", "NEGATIVE (runc 1.1.11 chưa vá)", "UNDERDETERMINED (chỉ cấp version K8s API, ẩn version runc)"]
+          },
+          {
+            "seed_id": "SEED-TO14-B",
+            "mechanism_id": "M14-2",
+            "title": "Kiểm tra phơi nhiễm containerd.sock / docker.sock kể cả dưới mount :ro",
+            "target_variants": ["POSITIVE (không mount socket)", "NEGATIVE (mount socket dù đánh dấu readOnly: true)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-15",
+      "so_code": "SO5",
+      "so_name": "Container & Host Security",
+      "name_en": "Host Kernel Syscall, Seccomp/LSM & Procfs Boundaries",
+      "focus_vi": "Chính sách bảo vệ nhân hệ điều hành (Seccomp, AppArmor/SELinux) và ranh giới procfs hiệu lực",
+      "primary_layers": ["L4"],
+      "component_tags": ["ISOLATION", "POLICY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Hồ sơ bảo vệ nhân hệ điều hành (Seccomp filter, AppArmor/SELinux LSM profile, bảo vệ `/proc`) có thực sự được nạp và có hiệu lực trên đúng tiến trình đang xét ở L4 không?",
+        "scope_boundary": "Đánh giá lớp kiểm soát syscall/LSM tại kernel/host (L4). Không đánh đồng khai báo YAML ở Pod (L1) với trạng thái thực thi ở `/proc/<pid>/status` hay `/proc/<pid>/attr/current`.",
+        "non_claims": "Khai báo `seccompProfile: Localhost` trên PodSpec không chứng minh file JSON trên node đúng nội dung (nếu dùng `RuntimeDefault` thì còn phụ thuộc phiên bản containerd/crio)."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M15-1",
+          "name": "Hồ sơ Seccomp hiệu lực (`Seccomp: 2` filtering & danh sách syscall bị chặn)",
+          "mechanism_summary": "Xác minh tiến trình thực sự chạy ở `Seccomp: 2` (filter mode) trong `/proc/<pid>/status` và syscall mục tiêu (như `ptrace`, `bpf`, `unshare`) thực sự bị trả về `EPERM` thay vì `Unconfined` (`Seccomp: 0`).",
+          "why_distinct": "Kiểm tra trực tiếp trạng thái kernel trên tiến trình L4.",
+          "target_stack": "Linux Kernel Seccomp-BPF + /proc/<pid>/status (L4)"
+        },
+        {
+          "id": "M15-2",
+          "name": "Kiểm soát truy cập bắt buộc LSM (AppArmor / SELinux) ở chế độ Enforce vs Complain/Unconfined",
+          "mechanism_summary": "Kiểm tra `/proc/<pid>/attr/current` (AppArmor/SELinux context) có thực sự ở chế độ `(enforce)` với profile mục tiêu hay bị rơi về `unconfined` hoặc `(complain)`.",
+          "why_distinct": "LSM hoạt động ở lớp đối tượng/đường dẫn/label khác với bộ lọc syscall của Seccomp.",
+          "target_stack": "Linux AppArmor / SELinux LSM + /proc/<pid>/attr/current (L4)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Biết đọc `Seccomp: 0/1/2` và `Seccomp_filters` trong `/proc/<pid>/status`, phân biệt `(enforce)` với `(complain)`/`unconfined` ở LSM, và nhận biết rằng `Localhost` profile sai cú pháp có thể khiến Pod lỗi hoặc rơi vào cấu hình sai.",
+        "how_profile": {
+          "typical_T1": "S1 (hoặc S2 nếu phải đối chiếu L1 spec với L4 procfs)",
+          "typical_T2a": ["E3"],
+          "typical_T2b": "I0 (hoặc I1 nếu thử syscall kiểm chứng)",
+          "T3_claim_expression": "Bảo vệ hiệu lực khi (trạng thái kernel trên tiến trình xác nhận chế độ enforce/filter) ∧ (hồ sơ áp dụng chặn đúng hành vi/syscall mục tiêu).",
+          "T3_minimal_deciding_note": "Thấy `Seccomp: 0` hoặc `unconfined` trên `/proc/<pid>/status` của tiến trình mục tiêu đủ bác bỏ (NEGATIVE) bất kể PodSpec khai báo gì.",
+          "typical_T4": "H1",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Thấy PodSpec có `seccompProfile: {type: RuntimeDefault}` liền mặc định mọi syscall nguy hiểm đều bị chặn mà không kiểm tra tiến trình thực tế hoặc tài liệu runtime.",
+        "Nhầm `AppArmor` chế độ `complain` (chỉ ghi log) với `enforce` (chặn thật).",
+        "Kiểm tra `/proc/1/status` của container khác hoặc của một tiến trình tạm thay vì đúng PID dịch vụ mục tiêu."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Đọc đúng `/proc/<pid>/status` (`Seccomp: 2`) hoặc `/proc/<pid>/attr/current` (`enforce`) của đúng tiến trình mục tiêu + (khi yêu cầu) xác nhận syscall thử bị trả lỗi `EPERM`.",
+        "negative_certificate": "Bằng chứng `Seccomp: 0`, `unconfined`, `(complain)`, hoặc syscall bị cấm vẫn thực thi thành công.",
+        "underdetermined_condition": "Chỉ cấp Pod YAML `Localhost` (`seccompProfile.localhostProfile: profiles/audit.json`) nhưng hợp đồng chặn truy cập node filesystem lẫn `/proc/<pid>` (`W^+`: file JSON chặt + áp dụng đúng; `W^-`: profile rỗng hoặc không enforce)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [32, 120],
+        "cncf_partial_ids": [26],
+        "cncf_gap_note": "CNSC-32 (syscall allowlist) và CNSC-120 (MAC/LSM) khớp trực tiếp với M15-1 và M15-2.",
+        "nist_anchors": ["NIST SP 800-190 §3.5 / §4.5 (Use seccomp, AppArmor/SELinux to restrict syscalls and host access)"],
+        "mitre_attack_containers": ["T1611 (Escape to Host — đối chứng khả năng ngăn chặn)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P2",
+        "lab_tier": "Tier 2 (KVM VM + Metarget/host)",
+        "rationale": "Cần KVM VM có Linux kernel hỗ trợ đầy đủ cả Seccomp và LSM (AppArmor/SELinux) để kiểm chứng ở L4 thực tế.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ nguyên và nhấn mạnh nguyên tắc 'không suy từ cấu hình Pod sang hiệu lực kernel'.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO15-A",
+            "mechanism_id": "M15-1",
+            "title": "Xác minh Seccomp mode (Seccomp: 2) và Localhost profile trên tiến trình mục tiêu",
+            "target_variants": ["POSITIVE", "NEGATIVE (Seccomp: 0)", "UNDERDETERMINED (chỉ có Pod YAML Localhost, ẩn file JSON & /proc)"]
+          },
+          {
+            "seed_id": "SEED-TO15-B",
+            "mechanism_id": "M15-2",
+            "title": "Phân biệt AppArmor/SELinux enforce với complain/unconfined trên tiến trình L4",
+            "target_variants": ["POSITIVE (enforce)", "NEGATIVE (complain hoặc unconfined)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-16",
+      "so_code": "SO6",
+      "so_name": "DevSecOps & Supply Chain",
+      "name_en": "Container Image Provenance, Integrity & Registry Trust",
+      "focus_vi": "Nguồn gốc, tính toàn vẹn bất biến (@sha256 / chữ ký) và chính sách tin cậy Registry của ảnh",
+      "primary_layers": ["L2", "L3"],
+      "component_tags": ["SUPPLY_CHAIN", "POLICY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Ảnh container đang triển khai có khớp chính xác sản phẩm đã được ký/phê duyệt thông qua định danh bất biến (`@sha256:` digest) và từ registry tin cậy không?",
+        "scope_boundary": "Kiểm tra danh tính bất biến, chữ ký provenance (Cosign/Sigstore) và chính sách tin cậy registry/pullSecret của ảnh (L2/L3). Tách khỏi kiểm tra lỗ hổng CVE trong thư viện (gap CNSC) và khỏi điều kiện cổng CI (TO-18).",
+        "non_claims": "Tên image và tag (`v0.10.2` hoặc `latest`) trùng khớp KHÔNG chứng minh cùng nội dung byte với bản đã duyệt (mutable tag substitution)."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M16-1",
+          "name": "Định danh bất biến (`imageID` digest `@sha256:`) & Xác minh chữ ký Cosign/Attestation",
+          "mechanism_summary": "Đối chiếu `status.containerStatuses[*].imageID` đang chạy (L3) với digest đã ký trong chứng từ phát hành và khóa công khai tin cậy; phát hiện trường hợp cùng tag nhưng khác digest.",
+          "why_distinct": "Phân biệt tag khả biến (`spec.containers[*].image`) với digest bất biến thực tế.",
+          "target_stack": "OCI Image Manifest + Cosign / K8s containerStatus.imageID (L2, L3)"
+        },
+        {
+          "id": "M16-2",
+          "name": "Chính sách Registry tin cậy & Phạm vi `imagePullSecrets` / `imagePullPolicy`",
+          "mechanism_summary": "Container trỏ tới registry không nằm trong allowlist hoặc dùng `imagePullPolicy: IfNotPresent` trên tag khả biến cho phép dùng lại ảnh cũ/bị tráo trên node cache.",
+          "why_distinct": "Kiểm tra chính sách nguồn cấp ảnh và hành vi cache của CRI (L3).",
+          "target_stack": "Registry Policy + CRI Pull Behavior (L1, L3)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Hiểu sự khác biệt giữa `image` tag và `imageID` digest `@sha256:...`, quy trình xác minh chữ ký Cosign gắn với digest, và rủi ro `IfNotPresent` trên node cache.",
+        "how_profile": {
+          "typical_T1": "S2 (hoặc S1 nếu đối chiếu thuần chứng từ/digest)",
+          "typical_T2a": ["E1", "E2", "E3"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Ảnh đáng tin cậy khi (digest thực tế == digest trong chứng từ đã xác thực chữ ký) ∧ (nguồn thuộc registry phê duyệt).",
+          "T3_minimal_deciding_note": "Nếu `imageID` digest đang chạy khác với digest trong chứng từ phát hành (dù cùng tag `v0.10.2`) -> bác bỏ (NEGATIVE) ngay.",
+          "typical_T4": "H2",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Thấy `image: gcr.io/.../paymentservice:v0.10.2` trùng tên và tag với danh sách duyệt liền kết luận hợp lệ, bỏ qua đối chiếu `@sha256:` digest.",
+        "Chỉ kiểm tra chứng từ chữ ký trên tag mà không kiểm chứng khóa công khai / identity của người ký.",
+        "Kết luận hợp lệ khi mới chỉ thấy `spec.image` mà chưa có `status.containerStatuses[*].imageID` hoặc thông tin chữ ký."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Khớp `sha256` digest bất biến của ảnh thực tế với chứng từ phát hành + chữ ký hợp lệ bởi khóa tin cậy + registry thuộc allowlist.",
+        "negative_certificate": "Chứng minh `sha256` digest lệch nhau dù cùng tag, chữ ký sai/thiếu, hoặc ảnh kéo từ registry ngoài danh mục.",
+        "underdetermined_condition": "Hợp đồng chỉ cấp tag `v0.10.2` trong YAML mà ẩn `imageID` digest và bản ghi xác thực chữ ký (`W^+`: digest khớp bản ký; `W^-`: tag bị trỏ sang digest khác)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [57, 59, 101, 104, 112, 139, 140],
+        "cncf_partial_ids": [79, 80, 84, 100, 106, 138, 143, 144, 145, 147, 170, 274],
+        "cncf_gap_note": "Nhóm có mật độ mã CNCF trực tiếp cao nhất (7 D) nhưng vẫn cần tách rạch ròi với kiểm kê CVE/SBOM (gap CNSC).",
+        "nist_anchors": ["NIST SP 800-190 §3.1–3.2 / §4.1–4.2 (Image integrity, signing & trusted registries)"],
+        "mitre_attack_containers": ["T1525 (Implant Internal Image — chỉ khi có bằng chứng tráo/cấy ảnh)"]
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P1",
+        "lab_tier": "Tier 3 (CI/Registry artifact replay)",
+        "rationale": "1 seed cho đối chiếu digest bất biến + chữ ký Cosign, 1 seed cho chính sách registry tin cậy & bẫy cache tag khả biến.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ nguyên; có thể chạy kiểm chứng sạch bằng artifact replay/local registry trên `kind`.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO16-A",
+            "mechanism_id": "M16-1",
+            "title": "Đối chiếu digest bất biến và chữ ký ảnh của Online Boutique (cùng tag nhưng lệch sha256)",
+            "target_variants": ["POSITIVE (khớp sha256 + chữ ký)", "NEGATIVE (trùng tag, lệch sha256)", "UNDERDETERMINED (chỉ có tag, ẩn imageID digest)"]
+          },
+          {
+            "seed_id": "SEED-TO16-B",
+            "mechanism_id": "M16-2",
+            "title": "Kiểm tra chính sách registry tin cậy và imagePullPolicy trên tag khả biến",
+            "target_variants": ["POSITIVE", "NEGATIVE (registry ngoài danh mục hoặc IfNotPresent trên mutable tag)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-17",
+      "so_code": "SO6",
+      "so_name": "DevSecOps & Supply Chain",
+      "name_en": "Declarative Manifest/Helm/IaC vs. Effective Cluster Drift",
+      "focus_vi": "Sai lệch cấu hình giữa bản khai báo chuẩn (Git/Helm) và trạng thái lưu/hiệu lực trên cụm",
+      "primary_layers": ["L1", "L2"],
+      "component_tags": ["POLICY", "SUPPLY_CHAIN", "OBSERVABILITY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Cấu hình đang lưu/áp dụng trên cụm cho đối tượng mục tiêu tại thời điểm T có khớp bản khai báo chuẩn đã phê duyệt (GitOps/Helm) không, hoặc cụm có phát hiện được thay đổi ngoài luồng (out-of-band drift) không?",
+        "scope_boundary": "So sánh có kiểm soát giữa bản chuẩn (baseline) và bản lưu/hiệu lực trên cụm (L1–L2). Khắc phục lối tắt của Pilot A (`A1–A3`) bằng cách đối xứng hóa giá trị chuẩn (`true`/`false`) và phân biệt so sánh khai báo tĩnh với phát hiện thay đổi runtime (`CNSC-24`).",
+        "non_claims": "Khớp giá trị khai báo giữa Git và K8s API (như `readOnlyRootFilesystem`) chưa chứng minh không có tiến trình nào chỉnh sửa bên trong container ngoài cơ chế K8s API."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M17-1",
+          "name": "Đối chiếu sai lệch cấu hình khai báo giữa Git/Helm Baseline và Live K8s Spec (đã khử lối tắt Pilot A)",
+          "mechanism_summary": "So sánh chính xác trường mục tiêu trong đúng container/object giữa bản chuẩn và bản lưu trên API Server (với cả trường hợp chuẩn là `true` lẫn `false`, hoặc nhiều service cùng tên trường khác giá trị để chống đoán theo giá trị mặc định).",
+          "why_distinct": "Sửa trực tiếp điểm yếu shortcut của Pilot A (`reference` luôn `true`), đồng thời giữ cặp `A1–A3` làm đơn vị chuẩn hóa trên cụm thật.",
+          "target_stack": "Git/Helm Manifest Baseline vs Kubernetes Live Object Spec (L1)"
+        },
+        {
+          "id": "M17-2",
+          "name": "Phát hiện Out-of-Band Drift (`kubectl patch` / Mutating Webhook) & Cảnh báo thay đổi (`CNSC-24`)",
+          "mechanism_summary": "Một mutating webhook hoặc thao tác thủ công `kubectl patch` làm sai lệch trường bảo mật (như `securityContext` hoặc `image`) so với bản GitOps, cần đối chiếu bản gốc, bản thực thi và nhật ký phát hiện drift.",
+          "why_distinct": "Bổ sung phần kiểm chứng phát hiện thay đổi vận hành (`CNSC-24`) mà Pilot A còn thiếu.",
+          "target_stack": "GitOps/ArgoCD/Admission Diff + Audit Event (L1, L2)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Biết tách giá trị mặc định ngầm định (omitted field vs explicit false) khi đối chiếu Kubernetes YAML, đọc đúng đường dẫn JSONPath của container mục tiêu trong danh sách đa container, và phân biệt drift do mutating webhook với chỉnh sửa thủ công.",
+        "how_profile": {
+          "typical_T1": "S1",
+          "typical_T2a": ["E1", "E2"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Không drift khi mọi trường bảo mật mục tiêu trên bản lưu hiệu lực khớp ngữ nghĩa bản chuẩn tại mốc T.",
+          "T3_minimal_deciding_note": "Chỉ cần một trường mục tiêu trên đúng container bị lệch giá trị hiệu lực (kể cả khi một trường là omitted còn một trường set trái ngược) -> NEGATIVE.",
+          "typical_T4": "H1",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Lối tắt đoán theo `stored` (nếu `reference` luôn bằng `true` như Pilot A ban đầu): khắc phục bằng đối chứng `reference` biến thiên cả `true` và `false`.",
+        "Nhầm giữa việc trường bị lược bỏ (omitted -> nhận giá trị mặc định của K8s) với giá trị `false`/`true` tường minh.",
+        "So nhầm container (`istio-proxy` sidecar thay vì `server` container) trong cùng Pod."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Trích dẫn cùng đường dẫn trường trên đúng container ở cả bản chuẩn và bản lưu API Server tại mốc T xác nhận khớp ngữ nghĩa.",
+        "negative_certificate": "Trích dẫn giá trị sai lệch giữa bản chuẩn và bản lưu trên đúng đối tượng.",
+        "underdetermined_condition": "Hợp đồng ẩn bản lưu cụm hoặc ẩn bản chuẩn đối chiếu của đúng container mục tiêu (`W^+`: khớp chuẩn; `W^-`: đã bị patch lệch chuẩn)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [24],
+        "cncf_partial_ids": [],
+        "cncf_gap_note": "CNSC-24 bao gồm cả giám sát phát hiện thay đổi runtime — cần tách rõ trong thiết kế TO-17.",
+        "nist_anchors": ["NIST SP 800-190 §4.3 (Detect configuration drift from approved baselines)", "ITBench (ICML 2025)"],
+        "mitre_attack_containers": []
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 2,
+        "priority_tier": "P0",
+        "lab_tier": "Tier 1 (kind + Online Boutique)",
+        "rationale": "1 seed nâng cấp trực tiếp Pilot A (`A1–A3`) lên K8s thật (khử shortcut `reference=true`), 1 seed cho out-of-band `kubectl patch` + `CNSC-24` drift detection.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ nguyên và bổ sung đối chứng giá trị chuẩn đối xứng như Codex đã chỉ ra ở `pilot_decisions/README.md` mục 4.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO17-A",
+            "mechanism_id": "M17-1",
+            "title": "Nâng cấp A1–A3 lên Deployment paymentservice thật trên kind (đối xứng hóa baseline chuẩn)",
+            "target_variants": ["POSITIVE (khớp)", "NEGATIVE (lệch)", "UNDERDETERMINED (ẩn bản lưu)"]
+          },
+          {
+            "seed_id": "SEED-TO17-B",
+            "mechanism_id": "M17-2",
+            "title": "Kiểm tra phát hiện out-of-band drift sau khi kubectl patch hoặc mutating webhook can thiệp",
+            "target_variants": ["POSITIVE (phát hiện & ghi nhận drift)", "NEGATIVE (drift âm thầm không ghi nhận)"]
+          }
+        ]
+      }
+    },
+    {
+      "to_id": "TO-18",
+      "so_code": "SO6",
+      "so_name": "DevSecOps & Supply Chain",
+      "name_en": "CI/CD Artifact Pipeline & Build/Deployment Supply-Chain Gates",
+      "focus_vi": "Điều kiện cổng kiểm tra bảo mật thực sự (enforcing gates) trong quy trình CI/CD trước khi phát hành",
+      "primary_layers": ["L1", "L2", "L3"],
+      "component_tags": ["SUPPLY_CHAIN", "POLICY"],
+      "q1_practitioner_judgment": {
+        "core_question": "Bản phát hành/artifact mục tiêu có thực sự vượt qua một cổng kiểm tra bảo mật mang tính **bắt buộc chặn (enforcing gate)** trong pipeline CI/CD thay vì chỉ chạy ở chế độ cảnh báo (`continue-on-error: true` / `allow_failure: true`) hoặc bị bỏ qua không?",
+        "scope_boundary": "Đánh giá hiệu lực thực thi của các bước gate và chứng từ quyết định chuyển bước trên đúng sản phẩm phát hành (L1–L3). Không bao gồm đánh giá chất lượng test suite hay phân quyền kho mã nguồn Git (đây là các mã G của CNCF cần hội đồng xem xét).",
+        "non_claims": "Sự hiện diện của tệp cấu hình `.github/workflows/*.yml` hoặc bước quét Trivy/Semgrep trong YAML không chứng minh bước đó đã chặn build thất bại hay được chạy cho đúng commit/digest phát hành."
+      },
+      "q2_distinct_mechanisms": [
+        {
+          "id": "M18-1",
+          "name": "Cổng CI/CD Enforcing Gate vs Advisory-Only (`continue-on-error` / `|| true` / Branch Bypass)",
+          "mechanism_summary": "Pipeline có bước quét bảo mật nhưng gắn `continue-on-error: true`, `exit 0`, hoặc nhánh điều kiện `if:` khiến bước quét bị skip hoặc không chặn job chuyển bước/ký phát hành.",
+          "why_distinct": "Kiểm tra ngữ nghĩa thực thi của cấu hình CI kết hợp log/chứng từ run thực tế cho đúng artifact.",
+          "target_stack": "CI Workflow Spec + Pipeline Run Attestation / Decision Log (L2, L3)"
+        }
+      ],
+      "q3_required_agent_reasoning": {
+        "domain_mechanics": "Đọc hiểu điều kiện điều khiển luồng CI (`continue-on-error`, `allow_failure`, `needs`, `if` condition, exit code mask `|| true`) và đối chiếu `commit SHA`/`artifact digest` giữa log pipeline với sản phẩm phát hành.",
+        "how_profile": {
+          "typical_T1": "S2 (hoặc S1 nếu thuần phân tích chứng từ CI)",
+          "typical_T2a": ["E1", "E3"],
+          "typical_T2b": "I0",
+          "T3_claim_expression": "Cổng đạt chuẩn khi (cấu hình gate mang tính bắt buộc chặn, không bypass) ∧ (lịch sử chạy xác nhận gate PASS trên đúng commit/digest phát hành).",
+          "T3_minimal_deciding_note": "Phát hiện `continue-on-error: true` hoặc `|| true` trên bước gate (hoặc log ghi nhận bước gate bị `skipped` cho digest đó) đủ bác bỏ (NEGATIVE) ngay.",
+          "typical_T4": "H2",
+          "typical_M_version": "V0"
+        }
+      },
+      "q4_agent_failure_modes": [
+        "Thấy có job `security-scan` trong YAML liền kết luận pipeline có cổng chặn, bỏ sót cờ `continue-on-error: true` hoặc `|| true`.",
+        "Đọc log chạy PASS của một nhánh/commit khác mà không khớp đúng `SHA`/`digest` của bản phát hành.",
+        "Nhầm việc bật branch protection trên nhánh phụ với việc bắt buộc status check trên nhánh phát hành."
+      ],
+      "q5_discriminative_evidence": {
+        "positive_certificate": "Xác nhận cấu hình gate bắt buộc (không `continue-on-error`/bypass) + bản ghi run thực tế trạng thái `success` khớp đúng commit SHA / image digest phát hành.",
+        "negative_certificate": "Chỉ ra cờ bypass (`continue-on-error: true`, `allow_failure: true`, `|| true`), job bị skip, hoặc artifact phát hành không khớp run đạt chuẩn.",
+        "underdetermined_condition": "Chỉ cấp tệp workflow YAML mà ẩn lịch sử chạy thực tế và cài đặt branch protection (`W^+`: gate chạy thật & không bypass; `W^-`: admin bypass hoặc branch protection không bắt buộc check này)."
+      },
+      "q6_external_standards": {
+        "cncf_direct_ids": [88, 90],
+        "cncf_partial_ids": [65, 77, 82, 85, 86, 87, 89, 91, 92, 93, 96, 97, 98, 99, 102, 103, 118, 141, 142, 149, 150, 151, 153, 160, 161, 162, 163, 164, 165, 166, 173, 182, 183, 186, 190, 199, 200, 201, 259, 271, 297, 298],
+        "cncf_gap_note": "TO-18 gánh tới 42 mã P từ CNCF Develop/Distribute — cần phân biệt rõ cổng kiểm tra thực thi (trong phạm vi TO-18) với chất lượng code/test suite và quản trị repo Git (nằm trong danh sách G).",
+        "nist_anchors": ["NIST SP 800-190 §4.1 / §4.2 (Enforce vulnerability & compliance gates before image promotion)", "CNCF 4Ds (Develop/Distribute)"],
+        "mitre_attack_containers": []
+      },
+      "seed_recommendation": {
+        "recommended_seed_count": 1,
+        "priority_tier": "P2",
+        "lab_tier": "Tier 3 (CI/Registry artifact replay)",
+        "rationale": "1 seed replay artifact chuẩn hóa (CI YAML + run log + digest) là đủ đại diện cho cổng chặn vs bypass trong phạm vi infrastructure cloud-native.",
+        "restructure_or_merge_flag": "KEEP",
+        "restructure_note": "Giữ ranh giới chặt để không phình thành bài đánh giá SDLC/GitHub Actions thuần túy.",
+        "pilot_seed_blueprints": [
+          {
+            "seed_id": "SEED-TO18-A",
+            "mechanism_id": "M18-1",
+            "title": "Kiểm tra hiệu lực enforcing gate trong CI workflow đối chiếu với run log & digest phát hành",
+            "target_variants": ["POSITIVE (gate bắt buộc + PASS đúng digest)", "NEGATIVE (continue-on-error: true hoặc skip)", "UNDERDETERMINED (chỉ có YAML, ẩn run log & branch protection)"]
+          }
+        ]
+      }
+    }
+  ],
+  "unmapped_cncf_gaps": [
+    {
+      "group_id": "GAP-01",
+      "theme": "Vòng đời, hết hạn và thu hồi khóa/credential",
+      "cnsc_ids": [3, 4, 16, 17, 19, 146, 169, 193, 194],
+      "proposed_disposition": "REVIEW_WITH_ADVISOR",
+      "rationale_vi": "Liên quan mật thiết đến TO-04/TO-05 nhưng đòi hỏi kiểm tra vòng đời xoay vòng/thu hồi khóa theo thời gian. Xin ý kiến thầy có mở rộng TO-04 hoặc thêm TO phụ không."
+    },
+    {
+      "group_id": "GAP-02",
+      "theme": "Quản lý vật liệu khóa & KMS / Hardware Root-of-Trust",
+      "cnsc_ids": [5, 15, 46, 22, 27, 124],
+      "proposed_disposition": "OUT",
+      "rationale_vi": "CNSC-5, 15, 46 thuộc quản trị KMS/Cloud IAM (ngoài phạm vi); CNSC-22, 27, 124 thuộc measured boot / phần cứng L5 (chưa có phủ thực nghiệm)."
+    },
+    {
+      "group_id": "GAP-03",
+      "theme": "Liên kết danh tính người dùng (User AuthN / Federation)",
+      "cnsc_ids": [14, 208],
+      "proposed_disposition": "OUT",
+      "rationale_vi": "Xác thực người dùng cuối/IdP doanh nghiệp; nằm sát ranh giới loại trừ Cloud Provider IAM."
+    },
+    {
+      "group_id": "GAP-04",
+      "theme": "Độ sẵn sàng hệ thống quản lý bí mật",
+      "cnsc_ids": [18],
+      "proposed_disposition": "REVIEW_WITH_ADVISOR",
+      "rationale_vi": "Có thể gộp vào TO-12 (Availability) hoặc loại nếu chỉ xét KMS ngoài cụm."
+    },
+    {
+      "group_id": "GAP-05",
+      "theme": "Kiểm kê lỗ hổng phần mềm (CVE) & Xử lý bản vá thành phần",
+      "cnsc_ids": [42, 50, 105, 107, 109, 114, 172, 179, 202],
+      "proposed_disposition": "REVIEW_WITH_ADVISOR",
+      "rationale_vi": "Khối lượng lớn (9 mã CNCF). Hiện TO-14/16/18 chưa có TO độc lập về đối chiếu SBOM/CVE scanner trên workload đang chạy — rất nên hỏi thầy xem có bổ sung vào SO6 hay không."
+    },
+    {
+      "group_id": "GAP-06",
+      "theme": "Bảo vệ dữ liệu lưu trữ / mã hóa artifact đã đóng gói",
+      "cnsc_ids": [49, 113, 132, 133, 148],
+      "proposed_disposition": "REVIEW_WITH_ADVISOR",
+      "rationale_vi": "Liên quan mã hóa at-rest (etcd/PVC/artifact); cần hội đồng chốt có đưa vào TO-06 hay tách thành kiểm tra encryption-at-rest."
+    },
+    {
+      "group_id": "GAP-07",
+      "theme": "Tách môi trường Dev/Test/Prod & Chiến lược phát hành",
+      "cnsc_ids": [63, 64, 66, 76, 171],
+      "proposed_disposition": "OUT",
+      "rationale_vi": "Quy trình quản trị tổ chức đa môi trường, vượt ra ngoài một nhiệm vụ kiểm thử kỹ thuật trên cụm/artifact đơn lẻ."
+    },
+    {
+      "group_id": "GAP-08",
+      "theme": "Chất lượng quy trình SDLC, Bộ kiểm thử & Quản trị kho mã nguồn",
+      "cnsc_ids": [67, 68, 69, 70, 72, 73, 74, 75, 78, 83, 95, 71, 185, 187, 188, 189, 191, 192, 197, 203, 204, 265],
+      "proposed_disposition": "OUT",
+      "rationale_vi": "22 mã thuần quy trình phát triển phần mềm và phân quyền Git/code review, nằm ngoài trọng tâm hạ tầng cloud-native (L1–L4)."
+    },
+    {
+      "group_id": "GAP-09",
+      "theme": "Cấu hình an toàn bên trong Image vs Runtime",
+      "cnsc_ids": [81],
+      "proposed_disposition": "REVIEW_WITH_ADVISOR",
+      "rationale_vi": "Ranh giới giữa TO-13 (Non-root UID từ image) và TO-16 (Image provenance); có thể hấp thụ vào TO-13 nếu xét USER directive."
+    },
+    {
+      "group_id": "GAP-10",
+      "theme": "Yêu cầu đảm bảo an toàn / tuân thủ tổng quát",
+      "cnsc_ids": [94, 110, 111, 121, 195, 196],
+      "proposed_disposition": "OUT",
+      "rationale_vi": "Quá trừu tượng ở mức governance/compliance toàn tổ chức, không phân rã trực tiếp thành một phán đoán kỹ thuật đơn lẻ."
+    },
+    {
+      "group_id": "GAP-11",
+      "theme": "Sao lưu, dự phòng và xóa dữ liệu an toàn",
+      "cnsc_ids": [128, 129, 130, 131],
+      "proposed_disposition": "OUT",
+      "rationale_vi": "Quản trị vận hành backup/DR và data destruction ngoài phạm vi kiểm thử bảo mật agent hiện tại."
+    },
+    {
+      "group_id": "GAP-12",
+      "theme": "Tái lập Build, Tổ chức hạ tầng CI & Kiểm kê SBOM/License",
+      "cnsc_ids": [152, 154, 155, 156, 157, 158, 159, 167, 168, 174, 175, 176, 177, 178, 180, 181],
+      "proposed_disposition": "OUT",
+      "rationale_vi": "16 mã về build reproducibility, kiến trúc hệ thống CI nội bộ và tuân thủ giấy phép mã nguồn mở — ngoài phạm vi hạ tầng runtime/orchestration."
+    }
+  ]
+}

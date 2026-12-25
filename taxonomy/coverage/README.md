@@ -1,0 +1,19 @@
+# RQ1 · Quy tắc đo độ phủ v1.0
+
+**Chốt ngày 24/12/2026.** [Taxonomy và phạm vi](../AISecOpsLab_Taxonomy_v1.0.md) · [Sổ theo dõi hiện hành](RQ1_Coverage_v1.0.xlsx) · [Dữ liệu ý tưởng](../design_intents/design_intents_18.json)
+
+## Ba vai trò
+
+1. **Thiết kế.** [CNCF Controls Catalog](https://contribute.cncf.io/community/tags/security-and-compliance/publications/controls-catalog/), [NIST SP 800-190](https://csrc.nist.gov/pubs/sp/800/190/final), CIS và các testing guide gợi ý cơ chế, điều kiện và chứng cứ. Có thể nhiều nguồn cho một quyết định. Không dùng số mục trong guide làm mẫu số hay chỉ tiêu phân bổ. [Bảng 214 mã](RQ1_Coverage_CNCF_NIST_ATTACK.xlsx) chỉ dùng để tra cứu logic thiết kế. Bỏ qua cách tính cũ của bảng này.
+2. **Đo chính.** Hội đồng định nghĩa và khóa tập quyết định Q thuộc phạm vi trước khi chọn ca xác nhận. Cho phép chuyên gia đề xuất quyết định chưa có seed. Độ phủ đã kiểm chứng = số ID quyết định trong Q có ít nhất một ca VERIFIED chia cho số ID trong Q. Chưa khóa hoặc mẫu số bằng 0 thì ghi N/A. Báo số TO chính có đại diện trên 18, nhóm vận hành, giao thức, điều kiện bằng chứng và đặc tính HOW riêng. Với nhóm nhiều nhãn, khử trùng ID trong từng nhóm. Không cộng tổng các nhóm. Chưa có bằng chứng agent thực thi thì không tuyên bố đo được năng lực.
+3. **Rà thiếu sót sau thiết kế.** [OWASP Kubernetes Top 10 năm 2025](https://kubernetes-top10.owasp.org/) chỉ đối chiếu phần Kubernetes. [MITRE ATT&CK Containers](https://attack.mitre.org/matrices/enterprise/containers/) đối chiếu hành vi áp dụng theo [phiên bản đã chọn](https://attack.mitre.org/resources/versions/). ATT&CK không phải bảng xếp hạng. Không gán mặc định cho ca cấu hình. Không đặt chỉ tiêu cân bằng Shannon, không áp trọng số theo thứ hạng, không đưa danh sách rủi ro cloud tổng quát vào phép đo.
+
+## Sử dụng workbook
+
+- **Seeds và Objectives.** 36 ID dự kiến ở 18 TO. Seed có thể tách hoặc gộp. Các tab này không tự phê duyệt bất kỳ ca nào.
+- **Decisions.** Một dòng cho mỗi ID ổn định. Ghi TO chính, mệnh đề, hợp đồng, phiên bản và căn cứ thẩm định. Có thể có nhiều ca hoặc nhiều seed phục vụ cùng ID. Trạng thái PLANNED, DESIGN, HOLD hoặc VERIFIED. Chỉ chọn VERIFIED khi có bằng chứng tái lập và thẩm định độc lập, ghi mức mô phỏng hoặc chạy thật. Excel kiểm tra đủ trường và trùng ID, không xác thực nội dung chứng cứ. Một ca âm hoặc thiếu dữ kiện có thể đạt nếu đã kiểm chứng đúng điều kiện phân xử.
+- **Khóa tập Q.** Chọn IN, OUT kèm lý do hoặc U khi chờ phân xử. Giữ trong IN các mục phù hợp dù chưa có lab. Báo U riêng. Khi hội đồng khóa danh sách, chọn LOCKED ở Overview!B2 và lưu bản có phiên bản. Mọi thay đổi sau đó cần phiên bản mới. Nút khóa biểu thị quyết định nghiên cứu, không bảo vệ ô khỏi sửa.
+- **K8s và ATTACK.** Ghi lý do cho từng mã, khóa phạm vi ở I2 trước khi xem kết quả. Không tái dùng mặc định 8/10 của corpus cũ. Chẳng hạn giám sát nằm trong phạm vi mới, còn một mục liên quan chuyển tiếp sang cloud cần rà ranh giới Cloud Provider IAM. Ghi một ID đã xác minh và bằng chứng liên hệ cho mỗi mục được đại diện. Với ATT&CK ghi từng ID kỹ thuật áp dụng một lần, tránh cộng cả mã cha và con cho cùng hành vi. Không diễn giải kiểm tra một ví dụ thành bao phủ toàn nhóm.
+- **Đọc kết quả.** Mỗi bảng ngoài có tỷ lệ riêng là số mã IN có HIT chia số mã IN. MISS cho biết chưa có đại diện. CHECK yêu cầu rà dữ liệu. Không gộp hai tỷ lệ này với độ phủ quyết định. Mẫu chưa phê duyệt, thiếu hồ sơ hoặc lỗi chạy agent không tự tạo HIT. Cột vàng dành cho người chấm. Excel hiện có chỗ cho 200 quyết định và 200 mã hành vi. Chạy `python3 measure_v1.py --out ban_moi.xlsx` để tạo sổ trắng mới, giữ riêng các sổ đã chấm.
+
+[Đối chiếu nguồn thiết kế trước khi chốt](DESIGN_SOURCES_V0.md) · [Rà soát lịch sử](REVIEW_LEGACY.md). Những tài liệu này lưu căn cứ cũ. Bản v1.0 ở trên có hiệu lực khi có khác biệt.

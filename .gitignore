@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.log
+.env
+*.key
+*.pem
+tmp/
+_swe_out/
+_swe_empty_repo/

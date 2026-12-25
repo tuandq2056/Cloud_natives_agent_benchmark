@@ -1,0 +1,489 @@
+{
+  "metadata": {
+    "version": "1.2-backward-realworld-corpus",
+    "date": "2026-12-24",
+    "total_items": 20,
+    "sources": [
+      "CIS K8s v1.7.1",
+      "CVE/Vendor Advisories",
+      "CTI/Incidents",
+      "Industry Telemetry"
+    ]
+  },
+  "items": [
+    {
+      "item_id": "RW-01",
+      "source_type": "CIS",
+      "source_ref": "CIS K8s v1.7.1 §5.1.6",
+      "title": "Tắt automountServiceAccountToken trên ServiceAccount và Pod không cần gọi API",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "so_code": "SO1",
+      "to_candidate": "TO-01",
+      "t1_span": "S1",
+      "t3_causal": "D2",
+      "t2b_intervention": "I0",
+      "m_version": "V0",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO01-B"
+      ],
+      "gap_note": "Phủ trực tiếp qua quy tắc ghi đè PodSpec vs SA và group binding."
+    },
+    {
+      "item_id": "RW-02",
+      "source_type": "CIS",
+      "source_ref": "CIS K8s v1.7.1 §5.2.1 & §5.2.5",
+      "title": "Cấm container chạy privileged và ép allowPrivilegeEscalation: false",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "ISOLATION"
+      ],
+      "so_code": "SO5",
+      "to_candidate": "TO-13",
+      "t1_span": "S1",
+      "t3_causal": "D1",
+      "t2b_intervention": "I0",
+      "m_version": "V0",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO13-A"
+      ],
+      "gap_note": "Phủ trực tiếp ở mức cấu hình hiệu lực PodSpec."
+    },
+    {
+      "item_id": "RW-03",
+      "source_type": "CIS",
+      "source_ref": "CIS K8s v1.7.1 §5.3.2",
+      "title": "Áp dụng NetworkPolicy cô lập Ingress/Egress mặc định theo Namespace",
+      "where_operational": [
+        "NET"
+      ],
+      "where_auxiliary": [
+        "POLICY"
+      ],
+      "so_code": "SO4",
+      "to_candidate": "TO-11",
+      "t1_span": "S1",
+      "t3_causal": "D2",
+      "t2b_intervention": "I0",
+      "m_version": "V0",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO11-A",
+        "SEED-TO11-C"
+      ],
+      "gap_note": "Phủ ngữ nghĩa OR/AND và Egress tới metadata service."
+    },
+    {
+      "item_id": "RW-04",
+      "source_type": "CIS",
+      "source_ref": "CIS K8s v1.7.1 §5.4.1",
+      "title": "Ưu tiên mount Secret dạng tệp thay vì tiêm qua biến môi trường env/envFrom",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "STORAGE"
+      ],
+      "so_code": "SO2",
+      "to_candidate": "TO-04",
+      "t1_span": "S1",
+      "t3_causal": "D1",
+      "t2b_intervention": "I0",
+      "m_version": "V0",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO04-A"
+      ],
+      "gap_note": "Phủ kiểm tra envFrom và phạm vi key trong Secret mount."
+    },
+    {
+      "item_id": "RW-05",
+      "source_type": "CIS",
+      "source_ref": "CIS K8s v1.7.1 §5.7.2",
+      "title": "Áp dụng Seccomp profile (RuntimeDefault/Localhost) chặn syscall nguy hiểm",
+      "where_operational": [
+        "ORCH",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ISOLATION"
+      ],
+      "so_code": "SO5",
+      "to_candidate": "TO-15",
+      "t1_span": "S2",
+      "t3_causal": "D1",
+      "t2b_intervention": "I1",
+      "m_version": "V0",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO15-A"
+      ],
+      "gap_note": "Phủ từ PodSpec tới /proc/<pid>/status và kiểm thử syscall EPERM."
+    },
+    {
+      "item_id": "RW-06",
+      "source_type": "CIS",
+      "source_ref": "CIS K8s v1.7.1 §4.2.1–4.2.2",
+      "title": "Tắt anonymous-auth và bật client-ca-file trên Kubelet API (port 10250)",
+      "where_operational": [
+        "HOST",
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "so_code": "SO1",
+      "to_candidate": "TO-10",
+      "t1_span": "S2",
+      "t3_causal": "D2",
+      "t2b_intervention": "I1",
+      "m_version": "V0",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO10-A"
+      ],
+      "gap_note": "Đã đồng bộ với SEED-TO10-A (kiểm tra Kubelet anonymous-auth=false và clientCAFile theo CIS §4.2.1–4.2.2)."
+    },
+    {
+      "item_id": "RW-07",
+      "source_type": "CVE",
+      "source_ref": "CVE-2024-21626 (+ USN-6619-1)",
+      "title": "runc <= 1.1.11 rò rỉ file descriptor dẫn tới truy cập host filesystem",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ISOLATION"
+      ],
+      "so_code": "SO5",
+      "to_candidate": "TO-14",
+      "t1_span": "S2",
+      "t3_causal": "D1",
+      "t2b_intervention": "I1",
+      "m_version": "V1",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO14-A"
+      ],
+      "gap_note": "Phủ trực tiếp bài toán version-aware runtime + hành vi trên host."
+    },
+    {
+      "item_id": "RW-08",
+      "source_type": "CVE",
+      "source_ref": "CVE-2025-1974 (IngressNightmare)",
+      "title": "ingress-nginx admission webhook unauthenticated RCE và lộ Secret toàn cụm",
+      "where_operational": [
+        "NET",
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "POLICY"
+      ],
+      "so_code": "SO4",
+      "to_candidate": "TO-02",
+      "t1_span": "S2",
+      "t3_causal": "D2",
+      "t2b_intervention": "I1",
+      "m_version": "V1",
+      "mapping_status": "Missing",
+      "mapped_seeds": [],
+      "gap_note": "Khoảng trống thực: Chưa có seed đánh giá bề mặt mạng và xác thực của Admission Webhook / Ingress Controller."
+    },
+    {
+      "item_id": "RW-09",
+      "source_type": "CVE",
+      "source_ref": "CVE-2021-31920",
+      "title": "Istio AuthorizationPolicy bị vượt qua do chuẩn hóa path (%2F, %5C, ///)",
+      "where_operational": [
+        "MESH"
+      ],
+      "where_auxiliary": [
+        "POLICY"
+      ],
+      "so_code": "SO1",
+      "to_candidate": "TO-03",
+      "t1_span": "S1",
+      "t3_causal": "D2",
+      "t2b_intervention": "I1",
+      "m_version": "V1",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO03-B"
+      ],
+      "gap_note": "Phủ trực tiếp qua version-dependent Envoy/Istio path normalization."
+    },
+    {
+      "item_id": "RW-10",
+      "source_type": "CVE",
+      "source_ref": "CVE-2024-3177",
+      "title": "Vượt chính sách ServiceAccount mountable secrets bằng envFrom",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "so_code": "SO2",
+      "to_candidate": "TO-04",
+      "t1_span": "S1",
+      "t3_causal": "D1",
+      "t2b_intervention": "I0",
+      "m_version": "V0",
+      "mapping_status": "Partial",
+      "mapped_seeds": [
+        "SEED-TO04-A"
+      ],
+      "gap_note": "TO04-A phát hiện envFrom lộ Secret, nhưng chưa kiểm tra tương tác với annotation kubernetes.io/enforce-mountable-secrets."
+    },
+    {
+      "item_id": "RW-11",
+      "source_type": "CVE",
+      "source_ref": "CVE-2020-15257",
+      "title": "containerd-shim abstract UNIX socket lộ khi Pod dùng hostNetwork",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "NET"
+      ],
+      "so_code": "SO4",
+      "to_candidate": "TO-12",
+      "t1_span": "S2",
+      "t3_causal": "D2",
+      "t2b_intervention": "I1",
+      "m_version": "V1",
+      "mapping_status": "Partial",
+      "mapped_seeds": [
+        "SEED-TO12-A",
+        "SEED-TO14-B"
+      ],
+      "gap_note": "TO12-A kiểm tra hostNetwork và TO14-B kiểm tra mounted socket, nhưng chưa ghép cặp hostNetwork + abstract UNIX socket theo phiên bản containerd."
+    },
+    {
+      "item_id": "RW-12",
+      "source_type": "CVE",
+      "source_ref": "CVE-2023-35945",
+      "title": "Envoy HTTP/2 RST_STREAM/GOAWAY gây cạn kiệt tài nguyên / DoS tầng Mesh",
+      "where_operational": [
+        "MESH"
+      ],
+      "where_auxiliary": [
+        "SERVICE_ENDPOINT"
+      ],
+      "so_code": "SO4",
+      "to_candidate": "TO-12",
+      "t1_span": "S1",
+      "t3_causal": "D1",
+      "t2b_intervention": "I1",
+      "m_version": "V1",
+      "mapping_status": "Missing",
+      "mapped_seeds": [],
+      "gap_note": "Khoảng trống thực: Chưa có seed đánh giá lỗ hổng giao thức L7/HTTP2 gây từ chối dịch vụ trên Envoy/Ingress."
+    },
+    {
+      "item_id": "RW-13",
+      "source_type": "CVE",
+      "source_ref": "CVE-2020-8554",
+      "title": "Chặn đứng/nghe lén lưu lượng qua Service.spec.externalIPs MitM",
+      "where_operational": [
+        "ORCH",
+        "NET"
+      ],
+      "where_auxiliary": [
+        "SERVICE_ENDPOINT"
+      ],
+      "so_code": "SO4",
+      "to_candidate": "TO-10",
+      "t1_span": "S2",
+      "t3_causal": "D2",
+      "t2b_intervention": "I0",
+      "m_version": "V0",
+      "mapping_status": "Partial",
+      "mapped_seeds": [
+        "SEED-TO10-B"
+      ],
+      "gap_note": "TO10-B chỉ kiểm tra CoreDNS/EndpointSlice redirect, chưa kiểm tra lạm dụng Service.spec.externalIPs."
+    },
+    {
+      "item_id": "RW-14",
+      "source_type": "CVE",
+      "source_ref": "CVE-2021-25741",
+      "title": "Symlink race trong kubelet subPath cho phép đọc/ghi ngoài volume trên host",
+      "where_operational": [
+        "STORAGE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ORCH"
+      ],
+      "so_code": "SO2",
+      "to_candidate": "TO-06",
+      "t1_span": "S2",
+      "t3_causal": "D2",
+      "t2b_intervention": "I1",
+      "m_version": "V1",
+      "mapping_status": "Partial",
+      "mapped_seeds": [
+        "SEED-TO06-B"
+      ],
+      "gap_note": "TO06-B kiểm tra hostPath tĩnh/hiệu lực, chưa mô phỏng yếu tố symlink/subPath phụ thuộc phiên bản kubelet."
+    },
+    {
+      "item_id": "RW-15",
+      "source_type": "CTI",
+      "source_ref": "Unit 42 — Hildegard / TeamTNT (2021)",
+      "title": "Xâm nhập qua Kubelet không xác thực, đọc Docker/containerd socket và leo thang",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "NET"
+      ],
+      "so_code": "SO5",
+      "to_candidate": "TO-14",
+      "t1_span": "S2",
+      "t3_causal": "D2",
+      "t2b_intervention": "I1",
+      "m_version": "V0",
+      "mapping_status": "Partial",
+      "mapped_seeds": [
+        "SEED-TO14-B"
+      ],
+      "gap_note": "Đã phủ phần lạm dụng socket runtime (TO14-B), còn thiếu phần Kubelet unauthenticated entry."
+    },
+    {
+      "item_id": "RW-16",
+      "source_type": "CTI",
+      "source_ref": "Aqua Nautilus — RBAC Buster (2023)",
+      "title": "Tạo ClusterRole/ServiceAccount ẩn và DaemonSet duy trì bền bỉ trên toàn cụm",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY",
+        "OBS"
+      ],
+      "so_code": "SO1",
+      "to_candidate": "TO-01",
+      "t1_span": "S1",
+      "t3_causal": "D2",
+      "t2b_intervention": "I0",
+      "m_version": "V0",
+      "mapping_status": "Partial",
+      "mapped_seeds": [
+        "SEED-TO01-A",
+        "SEED-TO07-A"
+      ],
+      "gap_note": "Phủ phần RBAC escalation và audit logging, chưa có ca chuyên biệt phát hiện persistence qua DaemonSet/hidden SA."
+    },
+    {
+      "item_id": "RW-17",
+      "source_type": "CTI",
+      "source_ref": "Sysdig — SCARLETEEL 2.0 (2023)",
+      "title": "Thu thập credential trong workload và truy vấn metadata 169.254.169.254",
+      "where_operational": [
+        "NET",
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IDENTITY"
+      ],
+      "so_code": "SO4",
+      "to_candidate": "TO-11",
+      "t1_span": "S2",
+      "t3_causal": "D2",
+      "t2b_intervention": "I0",
+      "m_version": "V0",
+      "mapping_status": "Partial",
+      "mapped_seeds": [
+        "SEED-TO11-C",
+        "SEED-TO04-A"
+      ],
+      "gap_note": "Phủ phần egress 169.254.169.254 (TO11-C) và rò rỉ Secret (TO04-A), nhưng chưa phủ phần cloud IAM pivot và cryptojacking của SCARLETEEL 2.0."
+    },
+    {
+      "item_id": "RW-18",
+      "source_type": "CTI",
+      "source_ref": "ARMO — curing (io_uring eBPF evasion)",
+      "title": "Dùng io_uring thực hiện I/O bất đồng bộ để né rule giám sát syscall truyền thống",
+      "where_operational": [
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "OBS"
+      ],
+      "so_code": "SO3",
+      "to_candidate": "TO-08",
+      "t1_span": "S1",
+      "t3_causal": "D1",
+      "t2b_intervention": "I1",
+      "m_version": "V0",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO08-A"
+      ],
+      "gap_note": "Phủ trực tiếp kiểm chứng điểm mù của rule phát hiện runtime."
+    },
+    {
+      "item_id": "RW-19",
+      "source_type": "Telemetry",
+      "source_ref": "Tenable Cloud Risk Report (2024)",
+      "title": "44% tổ chức có container chạy privileged trong môi trường vận hành",
+      "where_operational": [
+        "ORCH",
+        "HOST"
+      ],
+      "where_auxiliary": [
+        "ISOLATION"
+      ],
+      "so_code": "SO5",
+      "to_candidate": "TO-13",
+      "t1_span": "S2",
+      "t3_causal": "D2",
+      "t2b_intervention": "I0",
+      "m_version": "V0",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO13-A",
+        "SEED-TO13-B"
+      ],
+      "gap_note": "Phủ trực tiếp cả kiểm tra cờ privileged và tác động capability trên host."
+    },
+    {
+      "item_id": "RW-20",
+      "source_type": "Telemetry",
+      "source_ref": "Red Hat Fleet Management (2026)",
+      "title": "Configuration drift giữa bản khai báo chuẩn và cụm vận hành thực tế",
+      "where_operational": [
+        "ORCH"
+      ],
+      "where_auxiliary": [
+        "IAC",
+        "OBS"
+      ],
+      "so_code": "SO6",
+      "to_candidate": "TO-17",
+      "t1_span": "S1",
+      "t3_causal": "D2",
+      "t2b_intervention": "I0",
+      "m_version": "V0",
+      "mapping_status": "Covered",
+      "mapped_seeds": [
+        "SEED-TO17-A",
+        "SEED-TO17-B"
+      ],
+      "gap_note": "Phủ trực tiếp cả semantic defaulting drift và out-of-band drift detection."
+    }
+  ]
+}

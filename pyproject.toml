@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cloudnative-sec-bench"
+version = "0.1.0"
+description = "Standalone Cloud-Native Infrastructure & Protocol Security Agent Benchmark"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml>=6.0",
+    "openpyxl>=3.1",
+    "requests>=2.31",
+    "pytest>=8.0",
+]

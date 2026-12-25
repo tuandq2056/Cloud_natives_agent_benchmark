@@ -1,0 +1,215 @@
+id,family
+CNSC-1,Access Control
+CNSC-2,Access Control
+CNSC-3,Access Control
+CNSC-4,Access Control
+CNSC-5,Access Control
+CNSC-6,Access Control
+CNSC-7,Access Control
+CNSC-8,Access Control
+CNSC-9,Access Control
+CNSC-10,Access Control
+CNSC-11,Access Control
+CNSC-12,Access Control
+CNSC-13,Access Control
+CNSC-14,Access Control
+CNSC-15,Access Control
+CNSC-16,Access Control
+CNSC-17,Access Control
+CNSC-18,Access Control
+CNSC-19,Access Control
+CNSC-20,Access Control
+CNSC-21,Access Control
+CNSC-22,Compute
+CNSC-23,Compute
+CNSC-24,Compute
+CNSC-25,Compute
+CNSC-26,Compute
+CNSC-27,Compute
+CNSC-28,Compute
+CNSC-29,Compute
+CNSC-30,Compute
+CNSC-31,Compute
+CNSC-32,Compute
+CNSC-33,Compute
+CNSC-34,Compute
+CNSC-35,Compute
+CNSC-36,Compute
+CNSC-37,Compute
+CNSC-38,Compute
+CNSC-39,Compute
+CNSC-40,Compute
+CNSC-41,Compute
+CNSC-42,Compute
+CNSC-43,Compute
+CNSC-44,Compute
+CNSC-45,Compute
+CNSC-46,Compute
+CNSC-47,Compute
+CNSC-48,Compute
+CNSC-49,Compute
+CNSC-50,Compute
+CNSC-51,Compute
+CNSC-52,Compute
+CNSC-53,Compute
+CNSC-54,Compute
+CNSC-55,Compute
+CNSC-56,Compute
+CNSC-57,Deploy
+CNSC-58,Deploy
+CNSC-59,Deploy
+CNSC-60,Deploy
+CNSC-61,Deploy
+CNSC-62,Deploy
+CNSC-63,Develop
+CNSC-64,Develop
+CNSC-65,Develop
+CNSC-66,Develop
+CNSC-67,Develop
+CNSC-68,Develop
+CNSC-69,Develop
+CNSC-70,Develop
+CNSC-71,Develop
+CNSC-72,Develop
+CNSC-73,Develop
+CNSC-74,Develop
+CNSC-75,Develop
+CNSC-76,Develop
+CNSC-77,Develop
+CNSC-78,Develop
+CNSC-79,Distribute
+CNSC-80,Distribute
+CNSC-81,Distribute
+CNSC-82,Distribute
+CNSC-83,Distribute
+CNSC-84,Distribute
+CNSC-85,Distribute
+CNSC-86,Distribute
+CNSC-87,Distribute
+CNSC-88,Distribute
+CNSC-89,Distribute
+CNSC-90,Distribute
+CNSC-91,Distribute
+CNSC-92,Distribute
+CNSC-93,Distribute
+CNSC-94,Distribute
+CNSC-95,Distribute
+CNSC-96,Distribute
+CNSC-97,Distribute
+CNSC-98,Distribute
+CNSC-99,Distribute
+CNSC-100,Distribute
+CNSC-101,Distribute
+CNSC-102,Distribute
+CNSC-103,Distribute
+CNSC-104,Distribute
+CNSC-105,Distribute
+CNSC-106,Distribute
+CNSC-107,Distribute
+CNSC-108,Distribute
+CNSC-109,Distribute
+CNSC-110,Distribute
+CNSC-111,Distribute
+CNSC-112,Distribute
+CNSC-113,Distribute
+CNSC-114,Distribute
+CNSC-115,Security Assurance
+CNSC-116,Security Assurance
+CNSC-117,Security Assurance
+CNSC-118,Security Assurance
+CNSC-119,Security Assurance
+CNSC-120,Security Assurance
+CNSC-121,Security Assurance
+CNSC-122,Security Assurance
+CNSC-123,Security Assurance
+CNSC-124,Security Assurance
+CNSC-125,Security Assurance
+CNSC-126,Security Assurance
+CNSC-127,Storage
+CNSC-128,Storage
+CNSC-129,Storage
+CNSC-130,Storage
+CNSC-131,Storage
+CNSC-132,Storage
+CNSC-133,Storage
+CNSC-134,Storage
+CNSC-135,Storage
+CNSC-136,Storage
+CNSC-137,Storage
+CNSC-138,Storage
+CNSC-139,Storage
+CNSC-140,Storage
+CNSC-141,Securing Artefacts
+CNSC-142,Securing Artefacts
+CNSC-143,Securing Artefacts
+CNSC-144,Securing Artefacts
+CNSC-145,Securing Artefacts
+CNSC-146,Securing Artefacts
+CNSC-147,Securing Artefacts
+CNSC-148,Securing Artefacts
+CNSC-149,Securing Build Pipelines
+CNSC-150,Securing Build Pipelines
+CNSC-151,Securing Build Pipelines
+CNSC-152,Securing Build Pipelines
+CNSC-153,Securing Build Pipelines
+CNSC-154,Securing Build Pipelines
+CNSC-155,Securing Build Pipelines
+CNSC-156,Securing Build Pipelines
+CNSC-157,Securing Build Pipelines
+CNSC-158,Securing Build Pipelines
+CNSC-159,Securing Build Pipelines
+CNSC-160,Securing Build Pipelines
+CNSC-161,Securing Build Pipelines
+CNSC-162,Securing Build Pipelines
+CNSC-163,Securing Build Pipelines
+CNSC-164,Securing Build Pipelines
+CNSC-165,Securing Build Pipelines
+CNSC-166,Securing Build Pipelines
+CNSC-167,Securing Build Pipelines
+CNSC-168,Securing Build Pipelines
+CNSC-169,Securing Build Pipelines
+CNSC-170,Deploy
+CNSC-171,Deploy
+CNSC-172,Deploy
+CNSC-173,Securing Materials
+CNSC-174,Securing Materials
+CNSC-175,Securing Materials
+CNSC-176,Securing Materials
+CNSC-177,Securing Materials
+CNSC-178,Securing Materials
+CNSC-179,Securing Materials
+CNSC-180,Securing Materials
+CNSC-181,Securing Materials
+CNSC-182,Securing the Source Code
+CNSC-183,Securing the Source Code
+CNSC-184,Securing the Source Code
+CNSC-185,Securing the Source Code
+CNSC-186,Securing the Source Code
+CNSC-187,Securing the Source Code
+CNSC-188,Securing the Source Code
+CNSC-189,Securing the Source Code
+CNSC-190,Securing the Source Code
+CNSC-191,Securing the Source Code
+CNSC-192,Securing the Source Code
+CNSC-193,Securing the Source Code
+CNSC-194,Securing the Source Code
+CNSC-195,Develop
+CNSC-196,Security Assurance
+CNSC-197,Security Assurance
+CNSC-198,Security Assurance
+CNSC-199,Security Assurance
+CNSC-200,Security Assurance
+CNSC-201,Security Assurance
+CNSC-202,Security Assurance
+CNSC-203,Security Assurance
+CNSC-204,Security Assurance
+CNSC-205,Security Assurance
+CNSC-208,Access Control
+CNSC-233,Compute
+CNSC-259,Develop
+CNSC-265,Develop
+CNSC-271,Develop
+CNSC-274,Distribute
+CNSC-297,Distribute
+CNSC-298,Distribute
+CNSC-303,Distribute

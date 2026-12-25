@@ -1,0 +1,60 @@
+relation	TO	ids	rationale_vi
+P	04	1 21	Cách đưa bí mật vào workload và giới hạn xuất hiện trong đầu ra rộng hơn việc đọc trường cấu hình.
+P	05	2	Xác thực hai chiều còn đòi hỏi kiểm tra danh tính phía gọi và quyền giao tiếp giữa hai bên.
+G	-	3 4 16 17 19 146 169 193 194	Chưa có mục tiêu riêng kiểm tra vòng đời, hết hạn hoặc thu hồi khóa và thông tin xác thực.
+G	-	5 15 46	Quyền quản lý vật liệu khóa và nơi lưu khóa cần bằng chứng riêng.
+P	01	6 7 12 13	Quyết định phân quyền chưa cho biết toàn bộ cơ chế xác thực và cách tách trách nhiệm.
+P	01	8 44	Phạm vi quyền là một phần của việc cập nhật quyền và kiểm soát phân nhiệm.
+D	01	9 10	Đối chiếu chủ thể, vai trò và phạm vi quyền đã cấp.
+P	03	11	Cần xác nhận ngữ cảnh danh tính có truyền qua các dịch vụ hay không.
+G	-	14 208	Xác thực người dùng trong liên kết danh tính cần rà phạm vi riêng. Không tự đồng nhất với Cloud Provider IAM.
+G	-	18	Độ sẵn sàng của hệ quản lý bí mật chưa được diễn đạt rõ.
+P	04	20 108 184 198 303	Bí mật ngoài workload và quy trình phân phối cần thêm nguồn chứng cứ.
+G	-	22 27 124	Cần bằng chứng chuỗi tin cậy khởi động hoặc nền tảng. Rà riêng lớp phần cứng.
+P	13	23	Tách miền tin cậy giữa workload còn phụ thuộc cách phân bổ lên host.
+D	17	24	Đối chiếu trạng thái ban đầu và thay đổi quan sát được trong vận hành. Cần kiểm tra cả phát hiện thay đổi.
+P	07	25 40 60	Nguồn và độ đầy đủ của nhật ký hỗ trợ tương quan. Có nhật ký chưa chứng minh đã liên kết đúng.
+P	15	26	Lựa chọn hệ điều hành host rộng hơn một kiểm tra ranh giới kernel.
+D	01	28	Xác nhận phạm vi quyền quản trị trên mặt phẳng điều phối.
+D	12	29	Đối chiếu giới hạn tài nguyên được đặt với mức kiểm soát tài nguyên.
+P	08	30 41 62	Cần thẩm định chất lượng phát hiện, hiệu chỉnh và phương thức phân tích.
+P	10	31	Kiểm tra chứng thư ở mặt phẳng điều phối còn cần chứng cứ về luân chuyển và hai đầu kết nối.
+D	15	32	Xác nhận giới hạn syscall theo chính sách được phép.
+P	06	33 34	Chống thay đổi và cảnh báo đối với tệp quan trọng vượt phạm vi cô lập dữ liệu.
+D	11	35 36 115	Đối chiếu phạm vi liên lạc giữa các dịch vụ với chính sách cho phép.
+P	02	37 38	Chỉ xét phần quyết định cho phép triển khai dựa trên điều kiện tin cậy của ảnh.
+D	05	39	Đánh giá bảo vệ đường truyền giữa dịch vụ trong mesh.
+G	-	42 50 105 107 109 114 172 179 202	Thiếu quyết định độc lập về kiểm kê, tình trạng ảnh hưởng hoặc xử lý thành phần có lỗ hổng.
+D	07	43	Kiểm tra khả năng kết nối các sự kiện thành căn cứ phục vụ xử lý sự cố.
+P	08	45 48 54 55	Phát hiện theo chính sách có liên quan nhưng chưa bao hàm ngăn chặn và xử lý.
+D	04	47	Kiểm tra ranh giới bảo vệ dữ liệu trong kho bí mật.
+G	-	49 113 132 133 148	Bảo vệ dữ liệu lưu trữ hoặc sản phẩm đã đóng gói cần mục tiêu riêng với quyền truy cập.
+P	13	51 56	Cô lập hàm và giới hạn chức năng trong serverless cần đánh giá phạm vi.
+P	06	52	Giới hạn thay đổi dữ liệu của hàm cần ngữ cảnh triển khai đặc thù.
+P	03	53	Truy cập dịch vụ của hàm có thể được quyết định ngoài mesh.
+D	16	57 59 101 104 112 139 140	Kiểm tra nguồn tin cậy, chính sách registry hoặc tính toàn vẹn của ảnh. Chọn yêu cầu cụ thể theo từng mã.
+D	02	58	Đối chiếu điều kiện chính sách được áp dụng trước khi workload được triển khai.
+P	09	61 116 117	Quy kết sự kiện chỉ là một phần của năng lực xử lý sự cố và quản lý chứng cứ.
+G	-	63 66 76	Tách môi trường phát triển, thử nghiệm và vận hành cần quyết định riêng.
+G	-	64 171	Chiến lược phát hành và độ mới của sản phẩm chưa có mục tiêu trực tiếp.
+P	18	65 82 85 91 92 93 96 97 99 186 259	Phải kiểm tra bước đánh giá có phải điều kiện chặn thực sự trong pipeline hay không.
+G	-	67 68 69 70 72 73 74 75 78 83 95	Chất lượng quy trình phát triển và quản lý bộ kiểm thử cần hồ sơ ngoài môi trường chạy.
+G	-	71 185 187 188 189 191 192 197 203 204 265	Chưa có mục tiêu riêng cho danh tính, quy trình duyệt và phân quyền kho nguồn.
+P	18	77 86 87 118 151 160 161 162 163 164 165 271	An toàn môi trường build cần chứng cứ về worker và biên cách ly ngoài điều kiện gate.
+P	16	79 80 84 100 106 143 144 145 147 170 274	Tin cậy sản phẩm và vận hành registry liên quan nhưng chưa đồng nhất với kiểm tra nguồn ảnh.
+G	-	81	Cấu hình an toàn của ảnh chỉ liên quan gián tiếp tới ranh giới runtime. Không đủ chứng minh TO-14.
+P	18	89 98 102 103 141 142 149 150 153 166 173 183 190 201 297 298	Cần xác định ràng buộc thực sự được áp dụng ở công đoạn nào và cho loại sản phẩm nào.
+D	18	88 90	Đánh giá việc áp dụng chính sách build hoặc điều kiện cho phép chuyển sang công đoạn kế tiếp.
+G	-	94 110 111 121 195 196	Yêu cầu rộng về đảm bảo an toàn cần phân rã trước khi gán cho một mục tiêu cụ thể.
+P	13	119	Cô lập workload có thể chịu nhiều cơ chế khác ngoài cấu hình của Pod.
+D	15	120	Xác nhận cơ chế kiểm soát truy cập bắt buộc ở hệ điều hành.
+P	05	122 123 127 233	Danh tính thực thể, kênh quản trị lưu trữ và tin cậy mesh có phạm vi rộng hơn một phiên.
+P	02	125	Phải xác định việc thẩm định thuộc tính container có quyết định cho phép chạy hay không.
+P	11	126	Đòi hỏi phân biệt vai trò của chính sách điều phối và mesh trong cùng đường truyền.
+G	-	128 129 130 131	Dữ liệu sao lưu, tính toàn vẹn, dự phòng và xóa an toàn chưa có quyết định riêng trong TO-06.
+D	06	134 135 136 137	Kiểm tra biên tin cậy của volume và quyền truy cập của workload hoặc node.
+P	16	138	Khả năng lưu artifact chưa chứng minh chính sách tin cậy có hiệu lực.
+G	-	152 154 155 156 157 158 159 167 168	Tái lập build, tổ chức hạ tầng và gốc tin cậy cần chứng cứ khác với điều kiện chuyển bước.
+G	-	174 175 176 177 178 180 181	Kiểm kê phụ thuộc, nguồn thành phần và tuân thủ giấy phép chưa có mục tiêu độc lập.
+P	18	182 199 200	Chỉ liên quan nếu quy tắc lịch sử hoặc xác nhận tác giả được thực thi như điều kiện của quy trình.
+P	01	205	Quyền sửa cơ chế bảo vệ bằng chứng có thể nằm ngoài RBAC của cụm.

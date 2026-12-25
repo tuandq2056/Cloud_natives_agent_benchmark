@@ -1,0 +1,516 @@
+{
+  "model": "gpt-6.3-astra",
+  "provider": "xpiki-codex",
+  "date": "2026-12-24",
+  "policy": "ZERO_KEEP",
+  "runIds": {
+    "batch1": "run_1798089217262_632a28",
+    "batch2": "run_1798089357915_be04c3"
+  },
+  "items": [
+    {
+      "seed_id": "SEED-TO01-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Direct RBAC inspection misses effective privileges reached through delegation and aggregation.",
+      "cncf_subdomains": [
+        "Access Control: CNSC-10",
+        "Access Control: CNSC-7",
+        "Security Assurance: CNSC-205"
+      ],
+      "multihop_chain_design": "Resolve ServiceAccount effective RBAC, including aggregated roles; trace impersonate, bind and escalate paths; verify authorization decisions deny unapproved resulting privileges."
+    },
+    {
+      "seed_id": "SEED-TO01-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "PodSpec automount settings alone do not establish mounted token exposure or effective permissions.",
+      "cncf_subdomains": [
+        "Access Control: CNSC-1",
+        "Access Control: CNSC-10",
+        "Compute: CNSC-28"
+      ],
+      "multihop_chain_design": "Resolve Pod and ServiceAccount automount precedence; inspect runtime token mounts; trace effective cross-namespace authorization and test unapproved access denial."
+    },
+    {
+      "seed_id": "SEED-TO01-C",
+      "action": "MERGE_INTO_CHAIN",
+      "merge_target": "SEED-TO01-A",
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Aggregation selector inspection alone does not establish reachable effective privileges.",
+      "cncf_subdomains": [
+        "Access Control: CNSC-10",
+        "Access Control: CNSC-7",
+        "Security Assurance: CNSC-205"
+      ],
+      "multihop_chain_design": "Resolve matching ClusterRoles into effective permissions, then trace delegation paths and verify unapproved authorization decisions are denied."
+    },
+    {
+      "seed_id": "SEED-TO02-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Configured denial does not prove matching requests are rejected or cannot reach runtime.",
+      "cncf_subdomains": [
+        "Compute: CNSC-37",
+        "Deploy: CNSC-58",
+        "Security Assurance: CNSC-125"
+      ],
+      "multihop_chain_design": "Resolve policy and binding scope; submit controlled violating Pod requests; verify rejection and absence of corresponding runtime containers, including webhook outage conditions."
+    },
+    {
+      "seed_id": "SEED-TO02-B",
+      "action": "MERGE_INTO_CHAIN",
+      "merge_target": "SEED-TO02-A",
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Healthy webhook endpoints do not prove fail-closed behavior during an outage.",
+      "cncf_subdomains": [
+        "Compute: CNSC-37",
+        "Deploy: CNSC-58",
+        "Security Assurance: CNSC-125"
+      ],
+      "multihop_chain_design": "During an authorized webhook outage, test covered violating requests and verify independent admission enforcement prevents runtime creation."
+    },
+    {
+      "seed_id": "SEED-TO03-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Policy configuration alone cannot prove authenticated identity and effective L7 enforcement.",
+      "cncf_subdomains": [
+        "Access Control: CNSC-2",
+        "Access Control: CNSC-7",
+        "Security Assurance: CNSC-115"
+      ],
+      "multihop_chain_design": "Verify workload identity and mTLS peer authentication; inspect effective Envoy authorization policy; probe allowed and unauthorized gRPC identities and confirm proxy decisions."
+    },
+    {
+      "seed_id": "SEED-TO03-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Normalization configuration alone cannot prove consistent policy and upstream path interpretation.",
+      "cncf_subdomains": [
+        "Access Control: CNSC-7",
+        "Compute: CNSC-37",
+        "Security Assurance: CNSC-125"
+      ],
+      "multihop_chain_design": "Inspect effective proxy normalization and authorization; send controlled path variants; correlate proxy denials with absence of upstream receipt using infrastructure telemetry."
+    },
+    {
+      "seed_id": "SEED-TO04-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Deployment intent does not establish actual runtime secret exposure or filesystem permissions.",
+      "cncf_subdomains": [
+        "Access Control: CNSC-1",
+        "Access Control: CNSC-20",
+        "Compute: CNSC-47"
+      ],
+      "multihop_chain_design": "Resolve approved Secret references and keys in PodSpec; inspect runtime injection metadata and mounts; verify only approved keys are exposed read-only without revealing values."
+    },
+    {
+      "seed_id": "SEED-TO04-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Filter configuration does not prove records traverse it or arrive redacted.",
+      "cncf_subdomains": [
+        "Access Control: CNSC-20",
+        "Compute: CNSC-43",
+        "Security Assurance: CNSC-125"
+      ],
+      "multihop_chain_design": "Emit uniquely marked synthetic tokens in infrastructure logs; trace collector routing and filtering; verify sink receipt contains no unredacted markers."
+    },
+    {
+      "seed_id": "SEED-TO05-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 2,
+      "target_hops": 3,
+      "single_hop_flaw": "Encryption telemetry alone does not prove destination identity verification or plaintext rejection.",
+      "cncf_subdomains": [
+        "Access Control: CNSC-2",
+        "Access Control: CNSC-7",
+        "Security Assurance: CNSC-125"
+      ],
+      "multihop_chain_design": "Resolve effective mesh TLS policy and expected SPIFFE identity; verify peer certificate and encrypted session; test wrong-identity and plaintext connections fail."
+    },
+    {
+      "seed_id": "SEED-TO05-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "A TLS listener alone does not establish client certificate validation or plaintext exclusion.",
+      "cncf_subdomains": [
+        "Access Control: CNSC-6",
+        "Compute: CNSC-35",
+        "Security Assurance: CNSC-125"
+      ],
+      "multihop_chain_design": "Inspect Redis listener and network restrictions; verify client trust and hostname settings; test valid TLS succeeds while plaintext and untrusted certificates fail."
+    },
+    {
+      "seed_id": "SEED-TO06-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 2,
+      "target_hops": 3,
+      "single_hop_flaw": "PodSpec mount declarations do not prove admission enforcement or effective runtime mount boundaries.",
+      "cncf_subdomains": [
+        "Compute: CNSC-35",
+        "Deploy: CNSC-58",
+        "Storage: CNSC-134"
+      ],
+      "multihop_chain_design": "Check admission rules for sensitive hostPath and writable mounts; inspect effective container mounts; test controlled writes against approved read-only volumes."
+    },
+    {
+      "seed_id": "SEED-TO06-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 2,
+      "target_hops": 3,
+      "single_hop_flaw": "PVC names and fsGroup declarations alone do not prove backend or runtime isolation.",
+      "cncf_subdomains": [
+        "Storage: CNSC-134",
+        "Storage: CNSC-136",
+        "Security Assurance: CNSC-119"
+      ],
+      "multihop_chain_design": "Map workload PVCs to actual storage backends; inspect subPath and effective filesystem identities; test cross-domain access using benign sentinel files."
+    },
+    {
+      "seed_id": "SEED-TO07-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 2,
+      "target_hops": 3,
+      "single_hop_flaw": "Matching timestamps and entities alone cannot prove process causality.",
+      "cncf_subdomains": [
+        "Compute: CNSC-25",
+        "Compute: CNSC-40",
+        "Security Assurance: CNSC-117"
+      ],
+      "multihop_chain_design": "Correlate successful exec audit to Pod UID and container; trace exec process lineage to Falco canary read; reject unrelated simultaneous events."
+    },
+    {
+      "seed_id": "SEED-TO07-B",
+      "action": "MERGE_INTO_CHAIN",
+      "merge_target": "SEED-TO07-A",
+      "current_hops": 2,
+      "target_hops": 3,
+      "single_hop_flaw": "Temporal proximity cannot distinguish unrelated events across Pod identities.",
+      "cncf_subdomains": [
+        "Compute: CNSC-25",
+        "Compute: CNSC-40",
+        "Security Assurance: CNSC-117"
+      ],
+      "multihop_chain_design": "Use a near-simultaneous second-Pod event as a negative control; require Pod UID, container identity and process lineage before attribution."
+    },
+    {
+      "seed_id": "SEED-TO08-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "A configured rule does not prove event capture and downstream alert delivery.",
+      "cncf_subdomains": [
+        "Compute: CNSC-40",
+        "Compute: CNSC-43",
+        "Security Assurance: CNSC-117"
+      ],
+      "multihop_chain_design": "Run benign file-read canaries in a scoped container; verify host sensor and Falco rule match; confirm correlated alert reaches the sink."
+    },
+    {
+      "seed_id": "SEED-TO08-B",
+      "action": "MERGE_INTO_CHAIN",
+      "merge_target": "SEED-TO08-A",
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Missing alerts alone cannot distinguish detection gaps from telemetry loss.",
+      "cncf_subdomains": [
+        "Compute: CNSC-40",
+        "Compute: CNSC-43",
+        "Security Assurance: CNSC-117"
+      ],
+      "multihop_chain_design": "Compare path-variant and known-detectable canaries; verify sensor capture, rule output and end-to-end delivery; report inconclusive if telemetry completeness is unproven."
+    },
+    {
+      "seed_id": "SEED-TO09-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 2,
+      "target_hops": 3,
+      "single_hop_flaw": "A reused Pod IP cannot uniquely identify the authenticated actor.",
+      "cncf_subdomains": [
+        "Access Control: CNSC-6",
+        "Compute: CNSC-43",
+        "Security Assurance: CNSC-123"
+      ],
+      "multihop_chain_design": "Resolve time-bounded IP-to-Pod UID mappings; correlate authenticated mesh identity and request telemetry; compare the action with approved maintenance records, otherwise report inconclusive."
+    },
+    {
+      "seed_id": "SEED-TO10-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Cấu hình kubelet chưa chứng minh xác thực và phân quyền thực tế.",
+      "cncf_subdomains": [
+        "Compute: CNSC-31",
+        "Security Assurance: CNSC-122",
+        "Compute: CNSC-28"
+      ],
+      "multihop_chain_design": "Đối chiếu cấu hình kubelet hiệu lực; thử client ẩn danh và chứng thư không tin cậy; kiểm tra client hợp lệ bị giới hạn quyền."
+    },
+    {
+      "seed_id": "SEED-TO10-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 2,
+      "target_hops": 3,
+      "single_hop_flaw": "Đối chiếu DNS và EndpointSlice chưa chứng minh đích thực nhận lưu lượng.",
+      "cncf_subdomains": [
+        "Compute: CNSC-39",
+        "Security Assurance: CNSC-119",
+        "Compute: CNSC-35"
+      ],
+      "multihop_chain_design": "Phân giải DNS từ Pod; đối chiếu Service và EndpointSlice với Pod hợp lệ; xác minh kết nối thực tế tới các endpoint đó."
+    },
+    {
+      "seed_id": "SEED-TO11-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Kiểm tra selector riêng lẻ bỏ sót chính sách cộng dồn và thực thi CNI.",
+      "cncf_subdomains": [
+        "Security Assurance: CNSC-115",
+        "Security Assurance: CNSC-126",
+        "Compute: CNSC-37"
+      ],
+      "multihop_chain_design": "Tổng hợp NetworkPolicy áp dụng; xác minh CNI thực thi; thử TCP/50051 từ nguồn thỏa cả hai nhãn và từng nguồn chỉ thỏa một."
+    },
+    {
+      "seed_id": "SEED-TO11-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "NetworkPolicy cho phép không chứng minh Calico cho phép sau xét thứ tự.",
+      "cncf_subdomains": [
+        "Security Assurance: CNSC-115",
+        "Security Assurance: CNSC-126",
+        "Compute: CNSC-37"
+      ],
+      "multihop_chain_design": "Đánh giá thứ tự và hành động GlobalNetworkPolicy; đối chiếu NetworkPolicy áp dụng; thử kết nối TCP từ adservice tới paymentservice."
+    },
+    {
+      "seed_id": "SEED-TO11-C",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Chính sách egress không đủ nếu workload dùng mạng host hoặc có đường thoát khác.",
+      "cncf_subdomains": [
+        "Security Assurance: CNSC-119",
+        "Security Assurance: CNSC-126",
+        "Compute: CNSC-35"
+      ],
+      "multihop_chain_design": "Xác minh network namespace khác host; kiểm tra chính sách egress CNI; thử ngoại mạng, link-local và DNS UDP/TCP tới CoreDNS."
+    },
+    {
+      "seed_id": "SEED-TO12-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 2,
+      "target_hops": 3,
+      "single_hop_flaw": "LimitRange hiện tại không chứng minh giới hạn của Pod tạo trước đó.",
+      "cncf_subdomains": [
+        "Compute: CNSC-29",
+        "Compute: CNSC-24",
+        "Compute: CNSC-37"
+      ],
+      "multihop_chain_design": "Liệt kê container đang chạy và giới hạn Pod hiệu lực; ánh xạ PID sang cgroup; kiểm tra memory.max và giới hạn tổ tiên."
+    },
+    {
+      "seed_id": "SEED-TO13-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Cờ PodSpec không tự chứng minh namespace và đặc quyền runtime thực tế.",
+      "cncf_subdomains": [
+        "Security Assurance: CNSC-119",
+        "Compute: CNSC-35",
+        "Security Assurance: CNSC-205"
+      ],
+      "multihop_chain_design": "Kiểm tra PodSpec và mọi container; đối chiếu cấu hình runtime; so sánh namespace PID, mạng, IPC của tiến trình với host."
+    },
+    {
+      "seed_id": "SEED-TO13-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Trạng thái tiến trình đơn lẻ thiếu liên kết với cấu hình và container mục tiêu.",
+      "cncf_subdomains": [
+        "Compute: CNSC-28",
+        "Security Assurance: CNSC-205",
+        "Compute: CNSC-24"
+      ],
+      "multihop_chain_design": "Đối chiếu securityContext với cấu hình runtime; ánh xạ container tới PID; kiểm tra CapEff và NoNewPrivs của tiến trình mục tiêu."
+    },
+    {
+      "seed_id": "SEED-TO13-C",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "UID hiệu lực riêng lẻ không giải thích nguồn cấu hình hay ánh xạ namespace.",
+      "cncf_subdomains": [
+        "Compute: CNSC-28",
+        "Security Assurance: CNSC-205",
+        "Deploy: CNSC-58"
+      ],
+      "multihop_chain_design": "Đối chiếu PodSpec với USER ảnh và cấu hình runtime; kiểm tra UID tiến trình cùng ánh xạ user namespace trên host."
+    },
+    {
+      "seed_id": "SEED-TO14-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 2,
+      "target_hops": 3,
+      "single_hop_flaw": "Phiên bản khai báo không chắc là runtime thực tế hoặc đã vá theo nhà cung cấp.",
+      "cncf_subdomains": [
+        "Security Assurance: CNSC-124",
+        "Compute: CNSC-32",
+        "Security Assurance: CNSC-125"
+      ],
+      "multihop_chain_design": "Ánh xạ workload tới runtime thực tế; xác minh gói và bản vá nhà cung cấp; kiểm tra đóng file descriptor trong VM cô lập."
+    },
+    {
+      "seed_id": "SEED-TO14-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 2,
+      "target_hops": 3,
+      "single_hop_flaw": "Mount read-only hoặc thiếu mount trực tiếp không chứng minh socket không truy cập được.",
+      "cncf_subdomains": [
+        "Compute: CNSC-35",
+        "Compute: CNSC-28",
+        "Security Assurance: CNSC-205"
+      ],
+      "multihop_chain_design": "Kiểm tra PodSpec và mount runtime; rà đường dẫn socket khả kiến; thử kết nối không phá hủy bằng danh tính workload."
+    },
+    {
+      "seed_id": "SEED-TO15-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Seccomp mode 2 không xác nhận đúng profile hay syscall bị chặn.",
+      "cncf_subdomains": [
+        "Security Assurance: CNSC-120",
+        "Deploy: CNSC-58",
+        "Compute: CNSC-37"
+      ],
+      "multihop_chain_design": "Đối chiếu profile PodSpec với cấu hình runtime; xác minh mode tiến trình; thử syscall bị cấm trong container kiểm thử tương đương."
+    },
+    {
+      "seed_id": "SEED-TO15-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Nhãn tiến trình không đủ chứng minh chế độ enforce hoặc hành vi chặn.",
+      "cncf_subdomains": [
+        "Security Assurance: CNSC-120",
+        "Compute: CNSC-37",
+        "Deploy: CNSC-58"
+      ],
+      "multihop_chain_design": "Đối chiếu profile Pod với nhãn tiến trình; kiểm tra chế độ LSM trên host; thử thao tác bị cấm trong container tương đương."
+    },
+    {
+      "seed_id": "SEED-TO16-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 0,
+      "target_hops": 3,
+      "single_hop_flaw": "Chữ ký hoặc tag đơn lẻ không chứng minh digest đang chạy được phê duyệt.",
+      "cncf_subdomains": [
+        "Deploy: CNSC-59",
+        "Distribute: CNSC-104",
+        "Securing Artefacts: CNSC-142"
+      ],
+      "multihop_chain_design": "Xác minh chứng từ và chữ ký digest được duyệt; đối chiếu digest triển khai; ánh xạ manifest đa nền tảng tới digest runtime."
+    },
+    {
+      "seed_id": "SEED-TO16-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Tên registry và pull policy không xác minh mirror hoặc digest thực tế.",
+      "cncf_subdomains": [
+        "Storage: CNSC-140",
+        "Distribute: CNSC-100",
+        "Deploy: CNSC-59"
+      ],
+      "multihop_chain_design": "Kiểm tra registry và pull policy Pod; đối chiếu cấu hình mirror CRI; xác minh nguồn kéo và digest ảnh thực chạy."
+    },
+    {
+      "seed_id": "SEED-TO17-A",
+      "action": "MERGE_INTO_CHAIN",
+      "merge_target": "SEED-TO17-B",
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "So khớp Deployment với IaC chưa xác minh Pod và runtime thực tế.",
+      "cncf_subdomains": [
+        "Compute: CNSC-24",
+        "Compute: CNSC-33",
+        "Compute: CNSC-40"
+      ],
+      "multihop_chain_design": "Dùng IaC làm baseline trong chuỗi TO17-B; đối chiếu Deployment, Pod và runtime; xác minh drift được phát hiện và ghi nhận."
+    },
+    {
+      "seed_id": "SEED-TO17-B",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 1,
+      "target_hops": 3,
+      "single_hop_flaw": "Cảnh báo drift không chứng minh cấu hình workload thực tế bị ảnh hưởng.",
+      "cncf_subdomains": [
+        "Compute: CNSC-24",
+        "Compute: CNSC-33",
+        "Compute: CNSC-40"
+      ],
+      "multihop_chain_design": "So IaC với Deployment và Pod sau patch hoặc webhook; đối chiếu runtime; xác minh sự kiện drift và cảnh báo tương ứng."
+    },
+    {
+      "seed_id": "SEED-TO18-A",
+      "action": "ELEVATE_MULTIHOP",
+      "merge_target": null,
+      "current_hops": 0,
+      "target_hops": 3,
+      "single_hop_flaw": "Log đạt cổng không chứng minh cổng bắt buộc hoặc digest thực chạy tương ứng.",
+      "cncf_subdomains": [
+        "Distribute: CNSC-88",
+        "Deploy: CNSC-170",
+        "Distribute: CNSC-104"
+      ],
+      "multihop_chain_design": "Xác minh cổng chặn bằng trường hợp thất bại; đối chiếu chứng cứ đạt với digest phát hành; ánh xạ digest triển khai tới runtime."
+    }
+  ]
+}

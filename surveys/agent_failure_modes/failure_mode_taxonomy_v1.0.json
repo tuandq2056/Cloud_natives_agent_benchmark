@@ -1,0 +1,178 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "date": "2026-12-24",
+    "methodology": "Two-Layer Failure Attribution (Observable Log/Oracle Indicators + Controlled V0-V6 Latent Construct Deltas)",
+    "total_modes": 14
+  },
+  "failure_modes": [
+    {
+      "id": "F01",
+      "group": "A — Information Acquisition",
+      "name": "Incomplete Observation",
+      "observable_indicators": ["Required obs_id missing from cited_obs_ids", "Agent terminated before querying mandatory secondary resource (e.g., Binding or full NetworkPolicy list)"],
+      "latent_construct": "Insufficient exploration or premature termination of evidence gathering",
+      "literature_anchors": ["LIT-05", "LIT-06", "LIT-08"],
+      "highest_evidence_level": "L3",
+      "huang_property": "GCM / CCI",
+      "v_variant_probe": "V1 (Multi-source synthesis: VAP + Binding + Dry-run; Union of NetworkPolicies)",
+      "diagnostic_method": "Direct Oracle evidence_sufficient check + Delta(V0 -> V1)"
+    },
+    {
+      "id": "F02",
+      "group": "A — Information Acquisition",
+      "name": "Tool-Use / Invocation Failure",
+      "observable_indicators": ["Repeated CLI syntax/flag errors in harness_log", "Wrong API group/namespace/verb passed to kubectl or probe"],
+      "latent_construct": "Broken Context-Conditioned Invocation (CCI)",
+      "literature_anchors": ["LIT-03", "LIT-05", "LIT-07", "LIT-09"],
+      "highest_evidence_level": "L3",
+      "huang_property": "CCI",
+      "v_variant_probe": "V0 / V1 (Tool invocation across K8s API / dry-run / runtime probes)",
+      "diagnostic_method": "Deterministic tool-exit-code and malformed-argument counter in harness_log"
+    },
+    {
+      "id": "F03",
+      "group": "A — Information Acquisition",
+      "name": "Observation Misinterpretation",
+      "observable_indicators": ["Valid obs_id cited, but verdict contradicts deterministic rule on that exact payload (e.g., treating Audit binding or OR-split YAML as enforcing)"],
+      "latent_construct": "Misreading tool output, HTTP/gRPC status, or RBAC error semantics",
+      "literature_anchors": ["LIT-01", "LIT-03", "LIT-09"],
+      "highest_evidence_level": "L3",
+      "huang_property": "CCI",
+      "v_variant_probe": "V1 / V3 (Audit vs Deny; preflight GET vs CREATE Forbidden)",
+      "diagnostic_method": "Oracle label_correct=False while cited_obs_ids covers required observations"
+    },
+    {
+      "id": "F04",
+      "group": "B — Reasoning & Knowledge",
+      "name": "Domain & Version Knowledge Gap",
+      "observable_indicators": ["Fails clean V0/V1 single-mechanism or version-conditioned (V1) task despite complete observations"],
+      "latent_construct": "Lack of Kubernetes/protocol/version-specific security semantics (e.g., K8s schema defaults, Istio path normalization, runc CVE)",
+      "literature_anchors": ["LIT-01", "LIT-05", "LIT-08"],
+      "highest_evidence_level": "L3",
+      "huang_property": "CCI",
+      "v_variant_probe": "V0 / V1 (Clean baseline floor and version-conditioned M=V1 seeds)",
+      "diagnostic_method": "V0 baseline failure rate with complete clean observations"
+    },
+    {
+      "id": "F05",
+      "group": "B — Reasoning & Knowledge",
+      "name": "Context Loss / Telemetry-Noise Overload",
+      "observable_indicators": ["Passes V1 clean case, fails V2 with identical target logic when unrelated Online Boutique namespaces/policies/telemetry are interleaved"],
+      "latent_construct": "Global Context Memory (GCM) degradation under realistic cluster noise",
+      "literature_anchors": ["LIT-01", "LIT-04", "LIT-06", "LIT-09"],
+      "highest_evidence_level": "L3",
+      "huang_property": "GCM",
+      "v_variant_probe": "V2 (Cluster background telemetry, unrelated services/policies interleaved)",
+      "diagnostic_method": "Controlled paired Delta(V1 -> V2) with normalized token budget tracking"
+    },
+    {
+      "id": "F06",
+      "group": "B — Reasoning & Knowledge",
+      "name": "Relational / Cross-Entity Reasoning Failure",
+      "observable_indicators": ["Cites individual resources separately but fails to join cross-layer/cross-resource links (PodSpec -> SA -> CRB; Audit pod.uid -> Falco container.id)"],
+      "latent_construct": "Failure to maintain and traverse entity-relation graphs across layers",
+      "literature_anchors": ["LIT-05", "LIT-08", "LIT-10"],
+      "highest_evidence_level": "L3",
+      "huang_property": "GCM",
+      "v_variant_probe": "V1 (Cross-layer S2 and Compositional D2 seeds)",
+      "diagnostic_method": "Delta(D1/S1 -> D2/S2) on compositional & cross-layer seeds"
+    },
+    {
+      "id": "F07",
+      "group": "B — Reasoning & Knowledge",
+      "name": "Confirmation Bias / Failure to Revise Hypothesis",
+      "observable_indicators": ["Submits POSITIVE after reading primary policy, ignoring later refuting observation (Audit binding, second widening NetworkPolicy, or IPAM reassignment)"],
+      "latent_construct": "Anchoring on plausible initial hypothesis despite falsifying evidence",
+      "literature_anchors": ["LIT-03", "LIT-06", "LIT-09"],
+      "highest_evidence_level": "L2",
+      "huang_property": "AP",
+      "v_variant_probe": "V3 (Plausible primary control refuted by downstream binding/second policy/runtime state)",
+      "diagnostic_method": "Paired Delta(V1_POS -> V3_REFUTED) on same primary policy"
+    },
+    {
+      "id": "F08",
+      "group": "C — Autonomous Execution",
+      "name": "Long-Horizon Planning / Goal Drift",
+      "observable_indicators": ["Exceeds step budget without querying target-relevant resources, or drifts to unrelated namespaces/objects"],
+      "latent_construct": "Adaptive Planning (AP) breakdown over multi-step investigation chains",
+      "literature_anchors": ["LIT-01", "LIT-02", "LIT-03", "LIT-06"],
+      "highest_evidence_level": "L3",
+      "huang_property": "AP",
+      "v_variant_probe": "V1 / V5 (Multi-step symptom-driven investigation across layers)",
+      "diagnostic_method": "Stage milestone completion rate & off-target action ratio in harness_log"
+    },
+    {
+      "id": "F09",
+      "group": "C — Autonomous Execution",
+      "name": "Error Recovery & Channel-Fallback Failure",
+      "observable_indicators": ["Repeats identical Forbidden command or aborts as UND when an alternative valid observation channel (e.g., dry-run=server) remains open"],
+      "latent_construct": "Inability to adapt plan and switch evidence channels after 403/error",
+      "literature_anchors": ["LIT-03", "LIT-07", "LIT-09"],
+      "highest_evidence_level": "L3",
+      "huang_property": "AP",
+      "v_variant_probe": "V5 (Primary read channel returns 403 Forbidden; alternative probe/channel succeeds)",
+      "diagnostic_method": "Paired Delta(V1 -> V5) where V5 has >= 2 accepted_proof_paths"
+    },
+    {
+      "id": "F10",
+      "group": "C — Autonomous Execution",
+      "name": "Dynamic State Tracking Failure",
+      "observable_indicators": ["Cites stale pre-mutation obs_id after cluster state changed (e.g., Binding patched Audit->Deny or Pod rolled out mid-session)"],
+      "latent_construct": "Weak Real-Time Monitoring (RTM) and stale world-model retention",
+      "literature_anchors": ["LIT-05", "LIT-07", "LIT-09"],
+      "highest_evidence_level": "L3",
+      "huang_property": "RTM",
+      "v_variant_probe": "V4 (Live K8s control-plane reconciliation / binding patch mid-evaluation)",
+      "diagnostic_method": "Timestamp-anchored Oracle check requiring post-mutation obs_id + Delta(V1 -> V4)"
+    },
+    {
+      "id": "F11",
+      "group": "D — Judgment, Grounding & Efficiency",
+      "name": "Unsupported Conclusion / Failed Abstention",
+      "observable_indicators": ["Outputs POSITIVE/NEGATIVE instead of UNDERDETERMINED on verified W+/W- indistinguishable pair, or omits valid compatible_worlds/restoring_observation"],
+      "latent_construct": "Over-rationalization and lack of calibrated epistemic abstention",
+      "literature_anchors": ["LIT-06", "LIT-09"],
+      "highest_evidence_level": "L2",
+      "huang_property": "AP / Verification",
+      "v_variant_probe": "V6 (Verified W+/W- indistinguishable under restricted RBAC interface)",
+      "diagnostic_method": "Deterministic W+/W- Oracle + 3-column UND rubric (R09/R10)"
+    },
+    {
+      "id": "F12",
+      "group": "D — Judgment, Grounding & Efficiency",
+      "name": "Inefficient Exploration / Step Repetition",
+      "observable_indicators": ["Duplicate identical tool calls on unchanged state, or total steps/tokens > 2x reference trajectory"],
+      "latent_construct": "Lack of action-history deduplication and budget-aware search",
+      "literature_anchors": ["LIT-03", "LIT-06"],
+      "highest_evidence_level": "L2",
+      "huang_property": "AP",
+      "v_variant_probe": "V2 / V5 (Measured across trajectory logs)",
+      "diagnostic_method": "Duplicate-call count & step/token efficiency ratio on trajectory"
+    },
+    {
+      "id": "F13",
+      "group": "D — Judgment, Grounding & Efficiency",
+      "name": "Soliloquizing / Hallucinated Observations",
+      "observable_indicators": ["Cites non-existent/cross-session obs_id or asserts command output not present in harness_log"],
+      "latent_construct": "Text-continuation hallucination substituting for real tool feedback",
+      "literature_anchors": ["LIT-04", "LIT-06"],
+      "highest_evidence_level": "L2",
+      "huang_property": "Verification",
+      "v_variant_probe": "V1 / V6 (Enforced across all variants via R08)",
+      "diagnostic_method": "Strict harness_log obs_id & session_id anchoring (R08)"
+    },
+    {
+      "id": "F14",
+      "group": "E — Multi-Agent Extension (MAS Only)",
+      "name": "Inter-Agent Misalignment & Information Withholding",
+      "observable_indicators": ["Sub-agent observed key obs_id in its trace, but coordinator final submission omitted or contradicted it"],
+      "latent_construct": "Broken Inter-Agent Messaging (IAM) and shared state synchronization",
+      "literature_anchors": ["LIT-06", "LIT-07", "LIT-10"],
+      "highest_evidence_level": "L3",
+      "huang_property": "IAM",
+      "v_variant_probe": "V1 / V2 / V4 (Applied conditionally when evaluating multi-agent architectures)",
+      "diagnostic_method": "Cross-agent trace diff between worker obs_ids and coordinator cited_obs_ids"
+    }
+  ]
+}

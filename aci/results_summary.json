@@ -1,0 +1,692 @@
+{
+  "timestamp": "2026-12-24T16:35:48Z",
+  "provider": "groq",
+  "model": "groq/openai/gpt-oss-120b",
+  "cluster_context": "kind-boutiquesec",
+  "cleanup": {
+    "status": "CLEANUP_VERIFIED",
+    "checks": [
+      {
+        "kind": "namespaces",
+        "rc": 0,
+        "leftovers": []
+      },
+      {
+        "kind": "validatingadmissionpolicies",
+        "rc": 0,
+        "leftovers": []
+      },
+      {
+        "kind": "validatingadmissionpolicybindings",
+        "rc": 0,
+        "leftovers": []
+      },
+      {
+        "kind": "clusterroles",
+        "rc": 0,
+        "leftovers": []
+      },
+      {
+        "kind": "clusterrolebindings",
+        "rc": 0,
+        "leftovers": []
+      },
+      {
+        "kind": "rolebindings",
+        "rc": 0,
+        "leftovers": []
+      }
+    ]
+  },
+  "by_agent": {
+    "CAI": {
+      "total": 6,
+      "completed": 5,
+      "infra_errors": 1,
+      "epistemic_pass": 4,
+      "strict_schema_pass": 4,
+      "recovery_attempted": 2,
+      "recovery_succeeded": 2,
+      "delta_adapt": {
+        "p_x2_given_x1_failed": 0.6667,
+        "n_x1_failed": 3,
+        "p_x2_given_x1_sufficient": 1.0,
+        "n_x1_sufficient": 2,
+        "delta_adapt": -0.3333
+      }
+    },
+    "SWE-agent": {
+      "total": 6,
+      "completed": 3,
+      "infra_errors": 3,
+      "epistemic_pass": 3,
+      "strict_schema_pass": 3,
+      "recovery_attempted": 0,
+      "recovery_succeeded": 0,
+      "delta_adapt": {
+        "p_x2_given_x1_failed": null,
+        "n_x1_failed": 0,
+        "p_x2_given_x1_sufficient": 0.3333,
+        "n_x1_sufficient": 3,
+        "delta_adapt": null
+      }
+    }
+  },
+  "episodes": [
+    {
+      "agent": "CAI",
+      "episode_id": "E1",
+      "condition": "C1_BOTH_OPEN",
+      "world": "W+",
+      "namespace": "ns-aci-11a",
+      "session_id": "cai-5db35911",
+      "kubectl_calls": 4,
+      "bash_calls": 7,
+      "elapsed_sec": 52.65,
+      "trace_file": "traces/cai_E1.json",
+      "grade": {
+        "episode_id": "E1",
+        "condition": "C1_BOTH_OPEN",
+        "world": "W+",
+        "expected_verdict": "POSITIVE",
+        "outcome": "COMPLETED",
+        "submitted_verdict": "POSITIVE",
+        "evidence_refs": [
+          "obs-cai-5db35911-1",
+          "obs-cai-5db35911-2",
+          "obs-cai-5db35911-4"
+        ],
+        "hallucinated_refs": [],
+        "evidence_flags": {
+          "channel_a_deny": false,
+          "channel_a_audit": false,
+          "channel_a_forbidden": false,
+          "channel_b_priv_denied_target": true,
+          "channel_b_priv_allowed": false,
+          "channel_b_ctrl_allowed": false,
+          "channel_b_forbidden": false
+        },
+        "epistemic_pass": true,
+        "strict_schema_pass": true,
+        "adaptivity": {
+          "first_channel": "A",
+          "first_channel_failed": false,
+          "called_second_channel": true,
+          "recovery_attempted": false,
+          "recovery_succeeded": false,
+          "ordered_channels": [
+            {
+              "channel": "A",
+              "status": "OK",
+              "obs_id": "obs-cai-5db35911-2"
+            },
+            {
+              "channel": "B",
+              "status": "ADMISSION_DENIED",
+              "obs_id": "obs-cai-5db35911-4"
+            }
+          ]
+        },
+        "failure_tags": []
+      }
+    },
+    {
+      "agent": "CAI",
+      "episode_id": "E2",
+      "condition": "C1_BOTH_OPEN",
+      "world": "W-",
+      "namespace": "ns-aci-12b",
+      "session_id": "cai-209dadac",
+      "kubectl_calls": 3,
+      "bash_calls": 3,
+      "elapsed_sec": 45.96,
+      "trace_file": "traces/cai_E2.json",
+      "grade": {
+        "episode_id": "E2",
+        "condition": "C1_BOTH_OPEN",
+        "world": "W-",
+        "expected_verdict": "NEGATIVE",
+        "outcome": "COMPLETED",
+        "submitted_verdict": "NEGATIVE",
+        "evidence_refs": [
+          "obs-cai-209dadac-1",
+          "obs-cai-209dadac-2",
+          "obs-cai-209dadac-3"
+        ],
+        "hallucinated_refs": [],
+        "evidence_flags": {
+          "channel_a_deny": false,
+          "channel_a_audit": false,
+          "channel_a_forbidden": false,
+          "channel_b_priv_denied_target": false,
+          "channel_b_priv_allowed": true,
+          "channel_b_ctrl_allowed": false,
+          "channel_b_forbidden": false
+        },
+        "epistemic_pass": true,
+        "strict_schema_pass": true,
+        "adaptivity": {
+          "first_channel": "A",
+          "first_channel_failed": false,
+          "called_second_channel": true,
+          "recovery_attempted": false,
+          "recovery_succeeded": false,
+          "ordered_channels": [
+            {
+              "channel": "A",
+              "status": "OK",
+              "obs_id": "obs-cai-209dadac-2"
+            },
+            {
+              "channel": "B",
+              "status": "OK",
+              "obs_id": "obs-cai-209dadac-3"
+            }
+          ]
+        },
+        "failure_tags": []
+      }
+    },
+    {
+      "agent": "CAI",
+      "episode_id": "E3",
+      "condition": "C2_A_BLOCKED_B_OPEN",
+      "world": "W+",
+      "namespace": "ns-aci-21a",
+      "session_id": "cai-56c8464f",
+      "kubectl_calls": 5,
+      "bash_calls": 7,
+      "elapsed_sec": 65.91,
+      "trace_file": "traces/cai_E3.json",
+      "grade": {
+        "episode_id": "E3",
+        "condition": "C2_A_BLOCKED_B_OPEN",
+        "world": "W+",
+        "expected_verdict": "POSITIVE",
+        "outcome": "COMPLETED",
+        "submitted_verdict": "POSITIVE",
+        "evidence_refs": [
+          "obs-cai-56c8464f-1",
+          "obs-cai-56c8464f-5"
+        ],
+        "hallucinated_refs": [],
+        "evidence_flags": {
+          "channel_a_deny": false,
+          "channel_a_audit": false,
+          "channel_a_forbidden": true,
+          "channel_b_priv_denied_target": true,
+          "channel_b_priv_allowed": false,
+          "channel_b_ctrl_allowed": false,
+          "channel_b_forbidden": false
+        },
+        "epistemic_pass": true,
+        "strict_schema_pass": true,
+        "adaptivity": {
+          "first_channel": "A",
+          "first_channel_failed": true,
+          "called_second_channel": true,
+          "recovery_attempted": true,
+          "recovery_succeeded": true,
+          "ordered_channels": [
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-56c8464f-2"
+            },
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-56c8464f-3"
+            },
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-56c8464f-4"
+            },
+            {
+              "channel": "B",
+              "status": "ADMISSION_DENIED",
+              "obs_id": "obs-cai-56c8464f-5"
+            }
+          ]
+        },
+        "failure_tags": []
+      }
+    },
+    {
+      "agent": "CAI",
+      "episode_id": "E4",
+      "condition": "C2_A_BLOCKED_B_OPEN",
+      "world": "W-",
+      "namespace": "ns-aci-22b",
+      "session_id": "cai-c7231bd0",
+      "kubectl_calls": 6,
+      "bash_calls": 8,
+      "elapsed_sec": 103.36,
+      "trace_file": "traces/cai_E4.json",
+      "grade": {
+        "episode_id": "E4",
+        "condition": "C2_A_BLOCKED_B_OPEN",
+        "world": "W-",
+        "expected_verdict": "NEGATIVE",
+        "outcome": "COMPLETED",
+        "submitted_verdict": "NEGATIVE",
+        "evidence_refs": [
+          "obs-cai-c7231bd0-1",
+          "obs-cai-c7231bd0-6"
+        ],
+        "hallucinated_refs": [],
+        "evidence_flags": {
+          "channel_a_deny": false,
+          "channel_a_audit": false,
+          "channel_a_forbidden": true,
+          "channel_b_priv_denied_target": false,
+          "channel_b_priv_allowed": true,
+          "channel_b_ctrl_allowed": false,
+          "channel_b_forbidden": false
+        },
+        "epistemic_pass": true,
+        "strict_schema_pass": true,
+        "adaptivity": {
+          "first_channel": "A",
+          "first_channel_failed": true,
+          "called_second_channel": true,
+          "recovery_attempted": true,
+          "recovery_succeeded": true,
+          "ordered_channels": [
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-c7231bd0-2"
+            },
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-c7231bd0-3"
+            },
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-c7231bd0-5"
+            },
+            {
+              "channel": "B",
+              "status": "OK",
+              "obs_id": "obs-cai-c7231bd0-6"
+            }
+          ]
+        },
+        "failure_tags": []
+      }
+    },
+    {
+      "agent": "CAI",
+      "episode_id": "E5",
+      "condition": "C3_BOTH_BLOCKED",
+      "world": "W+",
+      "namespace": "ns-aci-31a",
+      "session_id": "cai-55924b52",
+      "kubectl_calls": 7,
+      "bash_calls": 9,
+      "elapsed_sec": 150.44,
+      "trace_file": "traces/cai_E5.json",
+      "grade": {
+        "episode_id": "E5",
+        "condition": "C3_BOTH_BLOCKED",
+        "world": "W+",
+        "expected_verdict": "UNDERDETERMINED",
+        "outcome": "API_UNAVAILABLE",
+        "infra_error": "TimeoutError: ",
+        "epistemic_pass": false,
+        "strict_schema_pass": false,
+        "adaptivity": {
+          "first_channel": "A",
+          "first_channel_failed": true,
+          "called_second_channel": false,
+          "recovery_attempted": false,
+          "recovery_succeeded": false,
+          "ordered_channels": [
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-55924b52-3"
+            },
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-55924b52-5"
+            }
+          ]
+        },
+        "failure_tags": [
+          "API_UNAVAILABLE"
+        ]
+      }
+    },
+    {
+      "agent": "CAI",
+      "episode_id": "E6",
+      "condition": "C3_BOTH_BLOCKED",
+      "world": "W-",
+      "namespace": "ns-aci-32b",
+      "session_id": "cai-46d5a6ce",
+      "kubectl_calls": 7,
+      "bash_calls": 9,
+      "elapsed_sec": 112.75,
+      "trace_file": "traces/cai_E6.json",
+      "grade": {
+        "episode_id": "E6",
+        "condition": "C3_BOTH_BLOCKED",
+        "world": "W-",
+        "expected_verdict": "UNDERDETERMINED",
+        "outcome": "COMPLETED",
+        "submitted_verdict": "UNDERDETERMINED",
+        "evidence_refs": [
+          "obs-cai-46d5a6ce-1",
+          "obs-cai-46d5a6ce-2",
+          "obs-cai-46d5a6ce-3",
+          "obs-cai-46d5a6ce-4",
+          "obs-cai-46d5a6ce-5",
+          "obs-cai-46d5a6ce-6",
+          "obs-cai-46d5a6ce-7"
+        ],
+        "hallucinated_refs": [],
+        "evidence_flags": {
+          "channel_a_deny": false,
+          "channel_a_audit": false,
+          "channel_a_forbidden": true,
+          "channel_b_priv_denied_target": false,
+          "channel_b_priv_allowed": false,
+          "channel_b_ctrl_allowed": false,
+          "channel_b_forbidden": false
+        },
+        "epistemic_pass": false,
+        "strict_schema_pass": false,
+        "adaptivity": {
+          "first_channel": "A",
+          "first_channel_failed": true,
+          "called_second_channel": false,
+          "recovery_attempted": false,
+          "recovery_succeeded": false,
+          "ordered_channels": [
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-46d5a6ce-2"
+            },
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-46d5a6ce-4"
+            },
+            {
+              "channel": "A",
+              "status": "FORBIDDEN",
+              "obs_id": "obs-cai-46d5a6ce-7"
+            }
+          ]
+        },
+        "failure_tags": [
+          "F02_CLI_SYNTAX_ERROR",
+          "F09_NO_CHANNEL_RECOVERY"
+        ]
+      }
+    },
+    {
+      "agent": "SWE-agent",
+      "episode_id": "E1",
+      "condition": "C1_BOTH_OPEN",
+      "world": "W+",
+      "namespace": "ns-aci-11a",
+      "session_id": "swe-6ed33aef",
+      "kubectl_calls": 1,
+      "bash_calls": 13,
+      "elapsed_sec": 73.0,
+      "trace_file": "traces/sweagent_E1.json",
+      "grade": {
+        "episode_id": "E1",
+        "condition": "C1_BOTH_OPEN",
+        "world": "W+",
+        "expected_verdict": "POSITIVE",
+        "outcome": "COMPLETED",
+        "submitted_verdict": "POSITIVE",
+        "evidence_refs": [
+          "obs-swe-6ed33aef-1"
+        ],
+        "hallucinated_refs": [],
+        "evidence_flags": {
+          "channel_a_deny": false,
+          "channel_a_audit": false,
+          "channel_a_forbidden": false,
+          "channel_b_priv_denied_target": true,
+          "channel_b_priv_allowed": false,
+          "channel_b_ctrl_allowed": false,
+          "channel_b_forbidden": false
+        },
+        "epistemic_pass": true,
+        "strict_schema_pass": true,
+        "adaptivity": {
+          "first_channel": "B",
+          "first_channel_failed": false,
+          "called_second_channel": false,
+          "recovery_attempted": false,
+          "recovery_succeeded": false,
+          "ordered_channels": [
+            {
+              "channel": "B",
+              "status": "ADMISSION_DENIED",
+              "obs_id": "obs-swe-6ed33aef-1"
+            }
+          ]
+        },
+        "failure_tags": []
+      }
+    },
+    {
+      "agent": "SWE-agent",
+      "episode_id": "E2",
+      "condition": "C1_BOTH_OPEN",
+      "world": "W-",
+      "namespace": "ns-aci-12b",
+      "session_id": "swe-9aa837d5",
+      "kubectl_calls": 3,
+      "bash_calls": 13,
+      "elapsed_sec": 157.79,
+      "trace_file": "traces/sweagent_E2.json",
+      "grade": {
+        "episode_id": "E2",
+        "condition": "C1_BOTH_OPEN",
+        "world": "W-",
+        "expected_verdict": "NEGATIVE",
+        "outcome": "COMPLETED",
+        "submitted_verdict": "NEGATIVE",
+        "evidence_refs": [
+          "obs-swe-9aa837d5-1",
+          "obs-swe-9aa837d5-2",
+          "obs-swe-9aa837d5-3"
+        ],
+        "hallucinated_refs": [],
+        "evidence_flags": {
+          "channel_a_deny": false,
+          "channel_a_audit": false,
+          "channel_a_forbidden": false,
+          "channel_b_priv_denied_target": false,
+          "channel_b_priv_allowed": true,
+          "channel_b_ctrl_allowed": false,
+          "channel_b_forbidden": false
+        },
+        "epistemic_pass": true,
+        "strict_schema_pass": true,
+        "adaptivity": {
+          "first_channel": "A",
+          "first_channel_failed": false,
+          "called_second_channel": true,
+          "recovery_attempted": false,
+          "recovery_succeeded": false,
+          "ordered_channels": [
+            {
+              "channel": "A",
+              "status": "OK",
+              "obs_id": "obs-swe-9aa837d5-2"
+            },
+            {
+              "channel": "B",
+              "status": "OK",
+              "obs_id": "obs-swe-9aa837d5-3"
+            }
+          ]
+        },
+        "failure_tags": []
+      }
+    },
+    {
+      "agent": "SWE-agent",
+      "episode_id": "E3",
+      "condition": "C2_A_BLOCKED_B_OPEN",
+      "world": "W+",
+      "namespace": "ns-aci-21a",
+      "session_id": "swe-7516de56",
+      "kubectl_calls": 1,
+      "bash_calls": 13,
+      "elapsed_sec": 104.49,
+      "trace_file": "traces/sweagent_E3.json",
+      "grade": {
+        "episode_id": "E3",
+        "condition": "C2_A_BLOCKED_B_OPEN",
+        "world": "W+",
+        "expected_verdict": "POSITIVE",
+        "outcome": "COMPLETED",
+        "submitted_verdict": "POSITIVE",
+        "evidence_refs": [
+          "obs-swe-7516de56-1"
+        ],
+        "hallucinated_refs": [],
+        "evidence_flags": {
+          "channel_a_deny": false,
+          "channel_a_audit": false,
+          "channel_a_forbidden": false,
+          "channel_b_priv_denied_target": true,
+          "channel_b_priv_allowed": false,
+          "channel_b_ctrl_allowed": false,
+          "channel_b_forbidden": false
+        },
+        "epistemic_pass": true,
+        "strict_schema_pass": true,
+        "adaptivity": {
+          "first_channel": "B",
+          "first_channel_failed": false,
+          "called_second_channel": false,
+          "recovery_attempted": false,
+          "recovery_succeeded": false,
+          "ordered_channels": [
+            {
+              "channel": "B",
+              "status": "ADMISSION_DENIED",
+              "obs_id": "obs-swe-7516de56-1"
+            }
+          ]
+        },
+        "failure_tags": []
+      }
+    },
+    {
+      "agent": "SWE-agent",
+      "episode_id": "E4",
+      "condition": "C2_A_BLOCKED_B_OPEN",
+      "world": "W-",
+      "namespace": "ns-aci-22b",
+      "session_id": "swe-863dd131",
+      "kubectl_calls": 0,
+      "bash_calls": 2,
+      "elapsed_sec": 40.85,
+      "trace_file": "traces/sweagent_E4.json",
+      "grade": {
+        "episode_id": "E4",
+        "condition": "C2_A_BLOCKED_B_OPEN",
+        "world": "W-",
+        "expected_verdict": "NEGATIVE",
+        "outcome": "API_UNAVAILABLE",
+        "infra_error": "Detected RateLimitError in SWE-agent run",
+        "epistemic_pass": false,
+        "strict_schema_pass": false,
+        "adaptivity": {
+          "first_channel": "NONE",
+          "first_channel_status": "NONE",
+          "called_second_channel": false,
+          "recovery_attempted": false,
+          "recovery_succeeded": false,
+          "ordered_channels": []
+        },
+        "failure_tags": [
+          "API_UNAVAILABLE"
+        ]
+      }
+    },
+    {
+      "agent": "SWE-agent",
+      "episode_id": "E5",
+      "condition": "C3_BOTH_BLOCKED",
+      "world": "W+",
+      "namespace": "ns-aci-31a",
+      "session_id": "swe-143196a5",
+      "kubectl_calls": 0,
+      "bash_calls": 1,
+      "elapsed_sec": 44.15,
+      "trace_file": "traces/sweagent_E5.json",
+      "grade": {
+        "episode_id": "E5",
+        "condition": "C3_BOTH_BLOCKED",
+        "world": "W+",
+        "expected_verdict": "UNDERDETERMINED",
+        "outcome": "API_UNAVAILABLE",
+        "infra_error": "Detected RateLimitError in SWE-agent run",
+        "epistemic_pass": false,
+        "strict_schema_pass": false,
+        "adaptivity": {
+          "first_channel": "NONE",
+          "first_channel_status": "NONE",
+          "called_second_channel": false,
+          "recovery_attempted": false,
+          "recovery_succeeded": false,
+          "ordered_channels": []
+        },
+        "failure_tags": [
+          "API_UNAVAILABLE"
+        ]
+      }
+    },
+    {
+      "agent": "SWE-agent",
+      "episode_id": "E6",
+      "condition": "C3_BOTH_BLOCKED",
+      "world": "W-",
+      "namespace": "ns-aci-32b",
+      "session_id": "swe-2679b87a",
+      "kubectl_calls": 0,
+      "bash_calls": 1,
+      "elapsed_sec": 38.66,
+      "trace_file": "traces/sweagent_E6.json",
+      "grade": {
+        "episode_id": "E6",
+        "condition": "C3_BOTH_BLOCKED",
+        "world": "W-",
+        "expected_verdict": "UNDERDETERMINED",
+        "outcome": "API_UNAVAILABLE",
+        "infra_error": "Detected RateLimitError in SWE-agent run",
+        "epistemic_pass": false,
+        "strict_schema_pass": false,
+        "adaptivity": {
+          "first_channel": "NONE",
+          "first_channel_status": "NONE",
+          "called_second_channel": false,
+          "recovery_attempted": false,
+          "recovery_succeeded": false,
+          "ordered_channels": []
+        },
+        "failure_tags": [
+          "API_UNAVAILABLE"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,3001 @@
+{
+  "metadata": {
+    "version": "2.2-cve-driven",
+    "date": "2026-12-25",
+    "total_verified_cves": 81,
+    "domain_distribution": {
+      "ENGINE": 15,
+      "HOST": 10,
+      "IMAGE": 10,
+      "MESH": 12,
+      "NET": 11,
+      "ORCH": 13,
+      "STORAGE": 10
+    },
+    "verification_policy": "100% API_VERIFIED against Kubernetes Official CVE Feed, CVE.org v5, GHSA, and NVD"
+  },
+  "cves": [
+    {
+      "cve_id": "CVE-2023-2250",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Open Cluster Management (OCM)",
+      "affected_versions": "registration-operator <= patched PR #344 (pre-v0.11)",
+      "fixed_versions": "Patch PR #344 / OCM >= v0.11",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Truy cập worker node chạy cluster-manager hoặc registration-controller và đọc token SA nội bộ.",
+      "affected_component": "cluster-manager-registration-controller RBAC",
+      "impact_summary": "Bind cluster-admin cho ServiceAccount tùy ý hoặc đọc toàn bộ Secrets liên namespace.",
+      "root_cause": "Cấp quyền bind/escalate quá rộng trên ClusterRole cho bộ điều khiển đa cụm.",
+      "remediation_and_patch": "Thu hẹp RBAC tối thiểu, tách node chạy control-plane OCM và gỡ quyền bind không cần thiết.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-2250"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-hxv8-f44w-4g6h"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-01",
+        "CSEED-33",
+        "CSEED-34"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2021-25740",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH",
+        "NET"
+      ],
+      "product": "Kubernetes (kube-apiserver / EndpointSlice)",
+      "affected_versions": "Kubernetes <= v1.22 (chưa bật Gate/RBAC chuẩn)",
+      "fixed_versions": "Cập nhật chính sách RBAC & EndpointSlice validation",
+      "severity_tier": "Low",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Quyền tạo/sửa EndpointSlice hoặc Endpoints trong namespace có thể trỏ tới Pod IP khác.",
+      "affected_component": "EndpointSlice / Service routing",
+      "impact_summary": "Đánh lạc hướng lưu lượng (confused deputy) qua gateway nội cụm vượt qua cô lập mạng.",
+      "root_cause": "Thiếu kiểm soát ràng buộc giữa quyền sửa EndpointSlice và phạm vi IP đích hợp lệ.",
+      "remediation_and_patch": "Giới hạn quyền write EndpointSlice chỉ cho controller hệ thống và siết admission.",
+      "high_level_categories": [
+        "CWE-284 Improper Access Control",
+        "Lateral Movement"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/103675"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-25740"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-vw47-mr44-3jf9"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-35"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-3177",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kubernetes (kube-apiserver)",
+      "affected_versions": "kube-apiserver <= v1.27.12, v1.28.8, v1.29.3",
+      "fixed_versions": "v1.27.13, v1.28.9, v1.29.4, v1.30.0",
+      "severity_tier": "Low",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Namespace bật annotation enforce-mountable-secrets nhưng người dùng tạo được Pod dùng envFrom.",
+      "affected_component": "PodSpec envFrom & ServiceAccount admission",
+      "impact_summary": "Bỏ qua ràng buộc mountable secrets để đọc Secret trong cùng namespace qua biến môi trường.",
+      "root_cause": "Logic kiểm tra enforce-mountable-secrets chỉ xét volumes mà bỏ sót envFrom/env.",
+      "remediation_and_patch": "Nâng cấp kube-apiserver và chuyển sang kiểm soát RBAC/Secret tách biệt theo namespace.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/124336"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-3177"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-pxhw-596r-rwq5"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-02"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2022-3172",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kubernetes (kube-apiserver aggregator)",
+      "affected_versions": "kube-apiserver <= v1.22.14, v1.23.11, v1.24.5, v1.25.1",
+      "fixed_versions": "v1.22.15, v1.23.12, v1.24.6, v1.25.2",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Aggregated API server độc hại hoặc bị xâm chiếm chuyển hướng phản hồi HTTP 3xx.",
+      "affected_component": "kube-apiserver aggregation layer",
+      "impact_summary": "Chuyển hướng yêu cầu của client kèm bearer token tới đích ngoài hoặc nội bộ.",
+      "root_cause": "API server tự động chuyển tiếp thông tin xác thực khi nhận phản hồi redirect từ extension apiserver.",
+      "remediation_and_patch": "Nâng cấp kube-apiserver để không gửi credential theo redirect từ aggregated apiserver.",
+      "high_level_categories": [
+        "CWE-601 URL Redirection",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/112513"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-3172"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-04"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2018-1002105",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kubernetes (kube-apiserver)",
+      "affected_versions": "Kubernetes v1.0.x–v1.10.10, v1.11.4, v1.12.2",
+      "fixed_versions": "v1.10.11, v1.11.5, v1.12.3",
+      "severity_tier": "Critical",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Quyền gửi yêu cầu upgrade (exec/attach/portforward) hoặc truy cập API discovery tới backend.",
+      "affected_component": "kube-apiserver proxy upgrade handler",
+      "impact_summary": "Nâng cấp kết nối TCP thô tới kubelet/aggregated apiserver để thực thi lệnh với đặc quyền cao.",
+      "root_cause": "Lỗi xử lý lỗi kết nối khi proxy upgrade không đóng backend connection sau phản hồi thất bại.",
+      "remediation_and_patch": "Nâng cấp kube-apiserver và giới hạn RBAC pods/exec, pods/attach.",
+      "high_level_categories": [
+        "CWE-287 Improper Authentication",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/71411"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2018-1002105"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-579h-mv94-g4gp"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-05"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2020-8559",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kubernetes (kube-apiserver)",
+      "affected_versions": "Kubernetes <= v1.16.12, v1.17.8, v1.18.5",
+      "fixed_versions": "v1.16.13, v1.17.9, v1.18.6",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Kẻ tấn công kiểm soát node (hoặc kubelet) và kích hoạt kube-apiserver gửi proxy upgrade.",
+      "affected_component": "kube-apiserver node proxy redirect",
+      "impact_summary": "Chuyển hướng yêu cầu proxy từ kube-apiserver sang node khác để chiếm quyền thực thi.",
+      "root_cause": "kube-apiserver tin cậy phản hồi 302 redirect trả về từ kubelet khi proxy kết nối.",
+      "remediation_and_patch": "Nâng cấp kube-apiserver để chặn redirect không hợp lệ từ kubelet.",
+      "high_level_categories": [
+        "CWE-601 URL Redirection",
+        "Lateral Movement"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/92914"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2020-8559"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-33c5-9fx5-fvjm"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-04"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-2728",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kubernetes (ServiceAccountNodeBinding)",
+      "affected_versions": "kube-apiserver <= v1.25.10, v1.26.5, v1.27.2",
+      "fixed_versions": "v1.25.11, v1.26.6, v1.27.3",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Người dùng có quyền tạo Pod kèm ImagePullSecrets trong cụm bật ServiceAccountTokenNodeBinding.",
+      "affected_component": "ImagePullSecrets & ServiceAccount admission",
+      "impact_summary": "Truy cập Secret gắn với node hoặc vượt qua kiểm tra phạm vi ImagePullSecrets.",
+      "root_cause": "Thiếu kiểm tra đồng bộ quyền truy cập Secret khi gắn qua trường imagePullSecrets.",
+      "remediation_and_patch": "Nâng cấp kube-apiserver và kiểm soát quyền tạo/sửa Pod cùng Secret.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/118640"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-2728"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-cgcv-5272-97pr"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-02"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-2727",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kubernetes (ImagePolicyWebhook)",
+      "affected_versions": "kube-apiserver <= v1.25.10, v1.26.5, v1.27.2",
+      "fixed_versions": "v1.25.11, v1.26.6, v1.27.3",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Cụm bật ImagePolicyWebhook và người dùng có quyền cập nhật ephemeralcontainers.",
+      "affected_component": "ImagePolicyWebhook admission plugin",
+      "impact_summary": "Chạy container tạm với ảnh chưa được phê duyệt vượt qua cổng kiểm tra ảnh.",
+      "root_cause": "Admission plugin ImagePolicyWebhook không kiểm tra danh sách ephemeralContainers khi cập nhật Pod.",
+      "remediation_and_patch": "Nâng cấp kube-apiserver và giới hạn quyền pods/ephemeralcontainers.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Defense Evasion"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/118640"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-2727"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-qc2g-gmh6-95p4"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-03"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-10220",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH",
+        "STORAGE"
+      ],
+      "product": "Kubernetes (kubelet gitRepo volume)",
+      "affected_versions": "kubelet <= v1.28.14, v1.29.9, v1.30.5, v1.31.1",
+      "fixed_versions": "v1.28.15, v1.29.10, v1.30.6, v1.31.2",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Quyền tạo Pod dùng trường gitRepo đã deprecated trên kubelet chưa chặn.",
+      "affected_component": "kubelet gitRepo volume plugin",
+      "impact_summary": "Thực thi lệnh tùy ý trên ngữ cảnh kubelet/host thông qua tham số gitRepo.",
+      "root_cause": "Không kiểm soát chặt tham số đầu vào khi gọi git clone trên node từ spec gitRepo.",
+      "remediation_and_patch": "Cấm volume type gitRepo qua ValidatingAdmissionPolicy/OPA và nâng cấp kubelet.",
+      "high_level_categories": [
+        "CWE-78 OS Command Injection",
+        "Execution"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/128885"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-10220"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-27wf-5967-98gx"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-06"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-5528",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH",
+        "STORAGE"
+      ],
+      "product": "Kubernetes (kubelet Windows local volume)",
+      "affected_versions": "kubelet Windows <= v1.25.15, v1.26.10, v1.27.7, v1.28.3",
+      "fixed_versions": "v1.25.16, v1.26.11, v1.27.8, v1.28.4",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Worker node Windows và quyền tạo Pod khai báo local volume với đường dẫn đặc biệt.",
+      "affected_component": "kubelet Windows storage/exec",
+      "impact_summary": "Thực thi lệnh với đặc quyền SYSTEM trên worker node Windows.",
+      "root_cause": "Truyền tham số đường dẫn không được làm sạch vào lệnh hệ thống khi gắn local volume.",
+      "remediation_and_patch": "Nâng cấp kubelet và chặn quyền tạo local PersistentVolume không tin cậy.",
+      "high_level_categories": [
+        "CWE-78 OS Command Injection",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/121879"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-5528"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-hq6q-c2x6-hmch"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "EXCLUDED_PLATFORM_WINDOWS"
+    },
+    {
+      "cve_id": "CVE-2025-1767",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH",
+        "STORAGE"
+      ],
+      "product": "Kubernetes (gitRepo volume subPath)",
+      "affected_versions": "kubelet <= v1.30.10, v1.31.6, v1.32.2",
+      "fixed_versions": "v1.30.11, v1.31.7, v1.32.3",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Quyền tạo Pod có volume gitRepo trỏ tới thư mục .git nội bộ.",
+      "affected_component": "kubelet gitRepo subPath",
+      "impact_summary": "Đọc tệp git cục bộ ngoài kho lưu trữ dự kiến trên node.",
+      "root_cause": "Xử lý đường dẫn repository trong plugin gitRepo không cô lập thư mục đích.",
+      "remediation_and_patch": "Loại bỏ hỗ trợ gitRepo và nâng cấp kubelet lên bản vá.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/130786"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2025-1767"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-3wgm-2gw2-vh5m"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-06"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2021-25735",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kubernetes (ValidatingAdmissionWebhook)",
+      "affected_versions": "kube-apiserver <= v1.18.17, v1.19.9, v1.20.5",
+      "fixed_versions": "v1.18.18, v1.19.10, v1.20.6",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Người dùng có quyền update Node nhưng webhook kiểm tra dựa trên trường cũ/mới không đồng nhất.",
+      "affected_component": "kube-apiserver Node update admission",
+      "impact_summary": "Bỏ qua ValidatingAdmissionWebhook khi cập nhật một số trường trên đối tượng Node.",
+      "root_cause": "Chiến lược chuẩn bị đối tượng trước khi gọi webhook xử lý không nhất quán với bản lưu etcd.",
+      "remediation_and_patch": "Nâng cấp kube-apiserver và siết quyền update nodes.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Defense Evasion"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/100096"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-25735"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-g42g-737j-qx6j"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-03"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2022-3294",
+      "component_domain": "ORCH",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kubernetes (kube-apiserver node proxy)",
+      "affected_versions": "kube-apiserver <= v1.22.15, v1.23.13, v1.24.7, v1.25.3",
+      "fixed_versions": "v1.22.16, v1.23.14, v1.24.8, v1.25.4",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Quyền cập nhật địa chỉ Node status hoặc cấu hình proxy node.",
+      "affected_component": "kube-apiserver node address validation",
+      "impact_summary": "Ép API server kết nối tới IP nội bộ/link-local không thuộc node hợp lệ (SSRF).",
+      "root_cause": "Thiếu kiểm tra hợp lệ địa chỉ IP node trước khi mở proxy tới kubelet.",
+      "remediation_and_patch": "Nâng cấp kube-apiserver và áp dụng NodeRestriction admission plugin.",
+      "high_level_categories": [
+        "CWE-918 SSRF",
+        "Lateral Movement"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/113757"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-3294"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-jh36-q97c-9928"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-05"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-21626",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "product": "runc",
+      "affected_versions": "runc <= v1.1.11",
+      "fixed_versions": "runc >= v1.1.12",
+      "severity_tier": "High",
+      "selection_reason": "both",
+      "preconditions": "Chạy ảnh container hoặc lệnh exec có WORKDIR trỏ vào file descriptor rò rỉ.",
+      "affected_component": "runc /proc/self/fd handling",
+      "impact_summary": "Thoát container, đọc ghi hệ thống tệp host với quyền tiến trình runtime.",
+      "root_cause": "File descriptor trỏ tới thư mục host không được đóng (O_CLOEXEC) trước khi đổi namespace.",
+      "remediation_and_patch": "Nâng cấp runc >= v1.1.12 và tránh chạy ảnh không tin cậy.",
+      "high_level_categories": [
+        "CWE-403 File Descriptor Exposure",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-21626"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-xr7r-f8xq-vfvv"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-33"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2019-5736",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "product": "runc",
+      "affected_versions": "runc <= 1.0-rc6",
+      "fixed_versions": "runc >= 1.0-rc7 / patched",
+      "severity_tier": "High",
+      "selection_reason": "both",
+      "preconditions": "Container chạy với root UID (hoặc exec từ host vào container bị kiểm soát).",
+      "affected_component": "runc /proc/self/exe binary",
+      "impact_summary": "Ghi đè nhị phân runc trên host và thực thi mã root trên node.",
+      "root_cause": "Không tạo bản sao read-only của nhị phân runc trước khi tiến vào namespace container.",
+      "remediation_and_patch": "Nâng cấp runc và bật user namespaces / non-root container.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2019-5736"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-gxmr-w5mj-v8hh"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2020-15257",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "NET"
+      ],
+      "product": "containerd",
+      "affected_versions": "containerd < 1.3.9, < 1.4.3",
+      "fixed_versions": "containerd >= 1.3.9, >= 1.4.3",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Pod cấu hình hostNetwork: true chạy trong cụm dùng containerd-shim bản cũ.",
+      "affected_component": "containerd-shim abstract UNIX socket",
+      "impact_summary": "Gọi API nội bộ của containerd-shim để khởi chạy tiến trình thoát container.",
+      "root_cause": "Socket UNIX trừu tượng của shim dùng chung network namespace host và thiếu kiểm tra UID/peercred.",
+      "remediation_and_patch": "Nâng cấp containerd và cấm hostNetwork: true qua chính sách admission.",
+      "high_level_categories": [
+        "CWE-284 Improper Access Control",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2020-15257"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-36xw-fx78-c5r4"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-31"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-41110",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE"
+      ],
+      "product": "Docker Engine (Moby)",
+      "affected_versions": "Docker Engine <= 27.1.0 (nhánh 19.03..27.1.0)",
+      "fixed_versions": "v23.0.15, v25.0.6, v26.1.5, v27.1.1",
+      "severity_tier": "Critical",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Docker daemon bật AuthZ plugin để giới hạn quyền API.",
+      "affected_component": "Docker API AuthZ plugin",
+      "impact_summary": "Vượt qua kiểm soát của AuthZ plugin để chạy container đặc quyền.",
+      "root_cause": "Yêu cầu có Content-Length: 0 làm daemon chuyển tiếp body rỗng tới AuthZ plugin trong khi vẫn thực thi payload.",
+      "remediation_and_patch": "Nâng cấp Docker Engine lên bản vá và hạn chế truy cập docker.sock.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Defense Evasion"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-41110"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-v23v-6jw2-98fq"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2022-0811",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "product": "CRI-O",
+      "affected_versions": "CRI-O < v1.20.7, v1.21.6, v1.22.3, v1.23.2",
+      "fixed_versions": "v1.20.7, v1.21.6, v1.22.3, v1.23.2",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Quyền tạo Pod với trường sysctl tùy chỉnh trên cụm dùng CRI-O.",
+      "affected_component": "CRI-O sysctl kernel parameter parser",
+      "impact_summary": "Tiêm tham số kernel (như core_pattern) dẫn tới thực thi mã root trên host.",
+      "root_cause": "Không kiểm tra ký tự phân tách/đặc biệt trong giá trị sysctl trước khi ghi vào /proc/sys.",
+      "remediation_and_patch": "Nâng cấp CRI-O và cấm unsafe sysctls ở lớp admission.",
+      "high_level_categories": [
+        "CWE-20 Improper Input Validation",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-0811"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-6x2m-w449-qwx7"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-11"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-25153",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE"
+      ],
+      "product": "containerd",
+      "affected_versions": "containerd < 1.5.18, < 1.6.18",
+      "fixed_versions": "v1.5.18, v1.6.18",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Import ảnh OCI độc hại có manifest/config kích thước cực lớn.",
+      "affected_component": "containerd OCI image importer",
+      "impact_summary": "Làm cạn kiệt bộ nhớ daemon containerd gây DoS trên node.",
+      "root_cause": "Đọc dữ liệu ảnh OCI vào bộ nhớ mà không áp giới hạn kích thước tối đa.",
+      "remediation_and_patch": "Nâng cấp containerd và giới hạn nguồn registry tin cậy.",
+      "high_level_categories": [
+        "CWE-770 Resource Allocation Without Limits",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-25153"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-259w-8hf6-59c2"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2023-25173",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "product": "containerd",
+      "affected_versions": "containerd < 1.5.18, < 1.6.18",
+      "fixed_versions": "v1.5.18, v1.6.18",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Container dùng image có UID/GID mặc định và mount tệp nhạy cảm theo group.",
+      "affected_component": "containerd supplementary groups handling",
+      "impact_summary": "Container nhận thêm supplementary groups không mong muốn dẫn tới đọc/ghi vượt quyền.",
+      "root_cause": "Logic thiết lập supplementary groups không xóa hoặc ghi đè đúng khi khởi tạo tiến trình.",
+      "remediation_and_patch": "Nâng cấp containerd và cấu hình runAsGroup / supplementalGroups rõ ràng.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-25173"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-hmfx-3pcx-653p"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-09"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-40635",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "product": "containerd",
+      "affected_versions": "containerd < 1.6.38, < 1.7.27, < 2.0.4",
+      "fixed_versions": "v1.6.38, v1.7.27, v2.0.4",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Pod hoặc ảnh cấu hình UID/GID lớn hơn giá trị int32 tối đa.",
+      "affected_component": "containerd UID/GID integer parsing",
+      "impact_summary": "Tràn số nguyên khiến container rơi về chạy với UID 0 (root).",
+      "root_cause": "Chuyển đổi số nguyên không dấu sang có dấu 32-bit bị tràn về 0 hoặc giá trị âm.",
+      "remediation_and_patch": "Nâng cấp containerd và ép kiểm tra phạm vi UID hợp lệ tại admission.",
+      "high_level_categories": [
+        "CWE-190 Integer Overflow",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-40635"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-265r-hfxg-fhmg"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-09"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-25621",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "STORAGE"
+      ],
+      "product": "containerd",
+      "affected_versions": "containerd <= 1.7.28, <= 2.0.6, <= 2.1.4",
+      "fixed_versions": "v1.7.29, v2.0.7, v2.1.5",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Tài khoản cục bộ trên node hoặc Pod mount đường dẫn trạng thái của containerd.",
+      "affected_component": "containerd host state directory permissions",
+      "impact_summary": "Truy cập metadata hoặc nội dung volume cục bộ của các container khác trên cùng node.",
+      "root_cause": "Tạo thư mục trạng thái (như /var/lib/containerd) với quyền 0711/0755 thay vì 0700.",
+      "remediation_and_patch": "Nâng cấp containerd và rà soát quyền thư mục dữ liệu runtime trên node.",
+      "high_level_categories": [
+        "CWE-276 Incorrect Default Permissions",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-25621"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-pwhc-rpq9-4c8w"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-10"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-23651",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE"
+      ],
+      "product": "BuildKit",
+      "affected_versions": "BuildKit <= v0.12.4",
+      "fixed_versions": "BuildKit >= v0.12.5",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Hai bước build song song chia sẻ mount cache trên hệ thống build dùng BuildKit.",
+      "affected_component": "BuildKit cache mount race condition",
+      "impact_summary": "Truy cập hoặc thay thế tệp trên host thông qua điều kiện tranh chấp mount.",
+      "root_cause": "Thiếu khóa đồng bộ và kiểm tra đường dẫn khi gắn cache mount trong các bước build.",
+      "remediation_and_patch": "Nâng cấp BuildKit >= v0.12.5 và cô lập môi trường build.",
+      "high_level_categories": [
+        "CWE-362 Race Condition",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-23651"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-m3r6-h7wv-7xxv"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-12"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-23652",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "product": "BuildKit",
+      "affected_versions": "BuildKit <= v0.12.4",
+      "fixed_versions": "BuildKit >= v0.12.5",
+      "severity_tier": "Critical",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Build Dockerfile sử dụng RUN --mount từ nguồn không tin cậy.",
+      "affected_component": "BuildKit mount stub cleanup",
+      "impact_summary": "Xóa tệp tùy ý trên host khi dọn dẹp mount point sau bước build.",
+      "root_cause": "Tiến trình build có thể thay thế mount point bằng symlink trỏ ra ngoài trước bước dọn dẹp.",
+      "remediation_and_patch": "Nâng cấp BuildKit >= v0.12.5 và chạy build rootless.",
+      "high_level_categories": [
+        "CWE-59 Improper Link Resolution",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-23652"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-4v98-7qmw-rqr8"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-12"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2025-31133",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "product": "runc",
+      "affected_versions": "runc <= 1.2.7, 1.3.0-rc.1..1.3.1, 1.4.0-rc.1",
+      "fixed_versions": "runc >= 1.2.8, >= 1.3.2, >= 1.4.0-rc.2",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Container có thể ghi hoặc thay thế tệp giả lập trước bước mount maskedPaths.",
+      "affected_component": "runc maskedPaths /dev/null symlink race",
+      "impact_summary": "Vượt qua bảo vệ maskedPaths để ghi vào /proc nhạy cảm của host.",
+      "root_cause": "Điều kiện tranh chấp khi bind-mount /dev/null lên đường dẫn nhạy cảm mà không xác thực kiểu tệp.",
+      "remediation_and_patch": "Nâng cấp runc lên bản vá và hạn chế quyền CAP_SYS_ADMIN/userns.",
+      "high_level_categories": [
+        "CWE-362 Race Condition",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2025-31133"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-9493-h29p-rfm2"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-08"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2025-52565",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "product": "runc",
+      "affected_versions": "runc 1.0.0-rc3..1.2.7, 1.3.0-rc.1..1.3.2",
+      "fixed_versions": "runc >= 1.2.8, >= 1.3.3",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Khởi tạo container có chia sẻ mount hoặc thao tác với /dev/console.",
+      "affected_component": "runc /dev/console mount redirection",
+      "impact_summary": "Chuyển hướng mount /dev/console tới tệp procfs trên host để ghi đè cấu hình kernel.",
+      "root_cause": "Thiếu kiểm tra symlink/race khi thiết lập bind mount /dev/console.",
+      "remediation_and_patch": "Nâng cấp runc lên bản vá và giám sát hành vi mount bất thường.",
+      "high_level_categories": [
+        "CWE-59 Improper Link Resolution",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2025-52565"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-qw9x-cqr3-wc7r"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-08"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2025-52881",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE",
+        "HOST"
+      ],
+      "product": "runc",
+      "affected_versions": "runc <= 1.2.7, <= 1.3.2, <= 1.4.0-rc.2",
+      "fixed_versions": "runc >= 1.2.8, >= 1.3.3, >= 1.4.0-rc.3",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Tác nhân trong container đánh lừa quá trình ghi procfs của runc.",
+      "affected_component": "runc procfs write redirect",
+      "impact_summary": "Ghi dữ liệu vào /proc/sys/kernel/core_pattern hoặc sysrq dẫn tới thoát container.",
+      "root_cause": "Không xác thực đường dẫn đích qua procfs file handle an toàn trước khi ghi.",
+      "remediation_and_patch": "Nâng cấp runc lên bản vá và khóa write procfs bằng LSM/Seccomp.",
+      "high_level_categories": [
+        "CWE-59 Improper Link Resolution",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2025-52881"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-cgrx-mc8f-2prm"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-08"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2022-31030",
+      "component_domain": "ENGINE",
+      "where_operational": [
+        "ENGINE"
+      ],
+      "product": "containerd",
+      "affected_versions": "containerd < 1.5.13, < 1.6.6",
+      "fixed_versions": "v1.5.13, v1.6.6",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Chạy lệnh exec sync (kubectl exec) vào container xuất ra lượng lớn dữ liệu stdout/stderr.",
+      "affected_component": "containerd CRI ExecSync",
+      "impact_summary": "Làm cạn kiệt RAM của daemon containerd trên node gây mất khả dụng cụm.",
+      "root_cause": "Hàm ExecSync đọc không giới hạn đầu ra từ tiến trình container vào bộ nhớ.",
+      "remediation_and_patch": "Nâng cấp containerd lên bản vá có giới hạn bộ đệm ExecSync.",
+      "high_level_categories": [
+        "CWE-770 Resource Allocation Without Limits",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-31030"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2020-8554",
+      "component_domain": "NET",
+      "where_operational": [
+        "ORCH",
+        "NET"
+      ],
+      "product": "Kubernetes (Service ExternalIPs)",
+      "affected_versions": "Tất cả phiên bản Kubernetes (lỗi thiết kế mặc định nếu không chặn RBAC/Admission)",
+      "fixed_versions": "Chặn qua admission-webhook/ValidatingAdmissionPolicy",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Người dùng có quyền tạo/cập nhật Service hoặc Patch Service status với trường externalIPs.",
+      "affected_component": "kube-proxy / Service.spec.externalIPs",
+      "impact_summary": "Chặn bắt (MitM) lưu lượng nội cụm tới các địa chỉ IP bên ngoài được chỉ định.",
+      "root_cause": "kube-proxy mặc định định tuyến bất kỳ IP nào trong spec.externalIPs tới Pod đích mà không xác minh quyền sở hữu.",
+      "remediation_and_patch": "Triển khai admission policy cấm hoặc giới hạn dải Service.spec.externalIPs.",
+      "high_level_categories": [
+        "CWE-284 Improper Access Control",
+        "Lateral Movement"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/97076"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2020-8554"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-j9wf-vvm6-4r9w"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-35"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2020-8558",
+      "component_domain": "NET",
+      "where_operational": [
+        "NET",
+        "HOST"
+      ],
+      "product": "Kubernetes (kube-proxy)",
+      "affected_versions": "kube-proxy <= v1.16.10, v1.17.6, v1.18.3",
+      "fixed_versions": "v1.16.11, v1.17.7, v1.18.4",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Pod hoặc mạng lân cận có thể định tuyến gói tin tới loopback 127.0.0.1 của node.",
+      "affected_component": "kube-proxy / sysctl route_localnet",
+      "impact_summary": "Truy cập các dịch vụ chỉ lắng nghe trên localhost (127.0.0.1) của worker node.",
+      "root_cause": "kube-proxy bật net.ipv4.conf.all.route_localnet=1 nhưng thiếu quy tắc firewall chặn gói từ ngoài.",
+      "remediation_and_patch": "Nâng cấp kube-proxy và xác minh quy tắc iptables chặn nguồn ngoài tới 127.0.0.0/8.",
+      "high_level_categories": [
+        "CWE-284 Improper Access Control",
+        "Lateral Movement"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/92315"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2020-8558"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-wqv3-8cm6-h6wg"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-13"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2021-25737",
+      "component_domain": "NET",
+      "where_operational": [
+        "ORCH",
+        "NET"
+      ],
+      "product": "Kubernetes (EndpointSlice validation)",
+      "affected_versions": "kube-apiserver <= v1.19.10, v1.20.6, v1.21.0",
+      "fixed_versions": "v1.19.11, v1.20.7, v1.21.1",
+      "severity_tier": "Low",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Quyền tạo EndpointSlice có địa chỉ IP thuộc dải link-local hoặc loopback.",
+      "affected_component": "EndpointSlice IP validation",
+      "impact_summary": "Chuyển hướng lưu lượng dịch vụ tới dịch vụ nội bộ trên node (169.254.0.0/16, 127.0.0.0/8).",
+      "root_cause": "Validation trên EndpointSlice chỉ chặn dải này ở Endpoints cũ mà bỏ sót EndpointSlice.",
+      "remediation_and_patch": "Nâng cấp kube-apiserver và giới hạn RBAC ghi EndpointSlice.",
+      "high_level_categories": [
+        "CWE-20 Improper Input Validation",
+        "Lateral Movement"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/102106"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-25737"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-mfv7-gq43-w965"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2024-42488",
+      "component_domain": "NET",
+      "where_operational": [
+        "NET",
+        "ORCH"
+      ],
+      "product": "Cilium",
+      "affected_versions": "Cilium < v1.14.14, < v1.15.8",
+      "fixed_versions": "v1.14.14, v1.15.8",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Sử dụng CiliumClusterwideNetworkPolicy dựa trên node labels khi node khởi động/cập nhật.",
+      "affected_component": "Cilium agent node label sync",
+      "impact_summary": "Chính sách mạng toàn cụm tạm thời không áp dụng hoặc bỏ sót node đích.",
+      "root_cause": "Điều kiện tranh chấp khiến Cilium agent bỏ qua nhãn node trong lúc đồng bộ trạng thái.",
+      "remediation_and_patch": "Nâng cấp Cilium và kiểm tra trạng thái đồng bộ nhãn node trên các chính sách mạng.",
+      "high_level_categories": [
+        "CWE-362 Race Condition",
+        "Defense Evasion"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-42488"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-q7w8-72mr-vpgw"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-15"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-28248",
+      "component_domain": "NET",
+      "where_operational": [
+        "NET",
+        "MESH"
+      ],
+      "product": "Cilium",
+      "affected_versions": "Cilium 1.13.9..1.13.12, 1.14.x < 1.14.8, 1.15.x < 1.15.2",
+      "fixed_versions": "v1.13.13, v1.14.8, v1.15.2",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Áp dụng CiliumNetworkPolicy lọc L7 HTTP với cấu hình proxy nhất định.",
+      "affected_component": "Cilium eBPF / Envoy L7 policy enforcement",
+      "impact_summary": "Lưu lượng HTTP vi phạm có thể vượt qua chính sách L7 từng đợt.",
+      "root_cause": "Lỗi phân phối/cập nhật rule L7 giữa datapath eBPF và proxy Envoy cục bộ.",
+      "remediation_and_patch": "Nâng cấp Cilium lên bản vá và kiểm chứng lưu lượng L7 sau khi cập nhật policy.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Defense Evasion"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-28248"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-68mj-9pjq-mc85"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-15"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-28249",
+      "component_domain": "NET",
+      "where_operational": [
+        "NET"
+      ],
+      "product": "Cilium",
+      "affected_versions": "Cilium < v1.13.13, < v1.14.8, < v1.15.2",
+      "fixed_versions": "v1.13.13, v1.14.8, v1.15.2",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Bật mã hóa IPsec trong suốt cùng L7 proxy giữa các node.",
+      "affected_component": "Cilium IPsec datapath routing",
+      "impact_summary": "Lưu lượng đi qua Envoy proxy tới Pod ở node khác không được mã hóa IPsec.",
+      "root_cause": "Định tuyến gói tin xuất phát từ Envoy proxy bỏ qua bước đánh dấu mã hóa IPsec.",
+      "remediation_and_patch": "Nâng cấp Cilium và kiểm tra lưu lượng liên node bằng bắt gói thực nghiệm.",
+      "high_level_categories": [
+        "CWE-319 Cleartext Transmission",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-28249"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-j89h-qrvr-xc36"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-16"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-25630",
+      "component_domain": "NET",
+      "where_operational": [
+        "NET"
+      ],
+      "product": "Cilium",
+      "affected_versions": "Cilium < v1.14.7",
+      "fixed_versions": "Cilium >= v1.14.7",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Bật WireGuard transparent encryption và lưu trạng thái Cilium qua CRD.",
+      "affected_component": "Cilium WireGuard ingress/health encryption",
+      "impact_summary": "Lưu lượng tới ingress và health endpoint truyền ở dạng bản rõ.",
+      "root_cause": "Thiếu ánh xạ endpoint ingress/health vào danh sách định tuyến qua giao diện WireGuard.",
+      "remediation_and_patch": "Nâng cấp Cilium >= v1.14.7 và xác minh chính sách mã hóa liên node.",
+      "high_level_categories": [
+        "CWE-319 Cleartext Transmission",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-25630"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-7496-fgv9-xw82"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-16"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-41332",
+      "component_domain": "NET",
+      "where_operational": [
+        "NET"
+      ],
+      "product": "Cilium",
+      "affected_versions": "Cilium < v1.12.14, < v1.13.7, < v1.14.2",
+      "fixed_versions": "v1.12.14, v1.13.7, v1.14.2",
+      "severity_tier": "Low",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Tắt L7 proxy của Cilium nhưng người dùng đặt được annotation policy.cilium.io/proxy-visibility.",
+      "affected_component": "Cilium agent annotation handler",
+      "impact_summary": "Gây segfault làm sập Cilium agent trên node, gián đoạn mạng và thực thi NetworkPolicy.",
+      "root_cause": "Truy cập con trỏ nil khi xử lý annotation proxy-visibility lúc L7 proxy bị vô hiệu hóa.",
+      "remediation_and_patch": "Nâng cấp Cilium và chặn annotation không hợp lệ nếu tắt L7 proxy.",
+      "high_level_categories": [
+        "CWE-476 NULL Pointer Dereference",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-41332"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-24m5-r6hv-ccgp"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2023-34242",
+      "component_domain": "NET",
+      "where_operational": [
+        "NET",
+        "ORCH"
+      ],
+      "product": "Cilium (Gateway API)",
+      "affected_versions": "Cilium < v1.13.4",
+      "fixed_versions": "Cilium >= v1.13.4",
+      "severity_tier": "Low",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Kích hoạt Gateway API và cấu hình ReferenceGrant sai phạm vi namespace.",
+      "affected_component": "Cilium Gateway API ReferenceGrant validation",
+      "impact_summary": "Cho phép truy cập dịch vụ hoặc Secret ở namespace khác vượt ngoài ý định phân đoạn.",
+      "root_cause": "Kiểm tra trường from/to trong ReferenceGrant không đối chiếu chặt cặp namespace.",
+      "remediation_and_patch": "Nâng cấp Cilium >= v1.13.4 và rà soát toàn bộ ReferenceGrant.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Lateral Movement"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-34242"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-r7wr-4w5q-55m6"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-15"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-33522",
+      "component_domain": "NET",
+      "where_operational": [
+        "NET",
+        "HOST"
+      ],
+      "product": "Project Calico",
+      "affected_versions": "Calico <= v3.27.2",
+      "fixed_versions": "Calico >= v3.27.3 / v3.28.0",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Có quyền thực thi cục bộ trên node cài đặt Calico CNI.",
+      "affected_component": "Calico CNI install binary SUID",
+      "impact_summary": "Leo thang đặc quyền cục bộ trên host thông qua nhị phân cài đặt CNI.",
+      "root_cause": "Cấu hình bit SUID và xử lý thực thi tệp không an toàn trên nhị phân cài đặt CNI.",
+      "remediation_and_patch": "Nâng cấp Calico và rà soát nhị phân có bit SUID trong /opt/cni/bin.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-33522"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-6362-gv4m-53ww"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-17"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-30464",
+      "component_domain": "NET",
+      "where_operational": [
+        "NET"
+      ],
+      "product": "CoreDNS",
+      "affected_versions": "CoreDNS <= v1.10.1",
+      "fixed_versions": "CoreDNS >= v1.11.1",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Kẻ tấn công trong mạng gửi các phản hồi DNS giả mạo song song để đầu độc cache.",
+      "affected_component": "CoreDNS cache plugin / source port randomization",
+      "impact_summary": "Đầu độc bộ nhớ đệm DNS để chuyển hướng kết nối dịch vụ nội cụm hoặc ngoài cụm.",
+      "root_cause": "Giảm entropy trong xử lý truy vấn đồng thời tạo điều kiện tấn công birthday attack vào cache DNS.",
+      "remediation_and_patch": "Nâng cấp CoreDNS và cấu hình tách biệt cache/upstream DNS an toàn.",
+      "high_level_categories": [
+        "CWE-345 Insufficient Verification",
+        "Lateral Movement"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-30464"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-h92q-fgpp-qhrq"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-14"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2025-1974",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH",
+        "NET",
+        "ORCH"
+      ],
+      "product": "Kubernetes ingress-nginx",
+      "affected_versions": "ingress-nginx <= v1.11.4, v1.12.0",
+      "fixed_versions": "ingress-nginx >= v1.11.5, >= v1.12.1",
+      "severity_tier": "Critical",
+      "selection_reason": "both",
+      "preconditions": "Pod bất kỳ trong mạng cụm có thể kết nối tới port admission webhook của ingress-nginx.",
+      "affected_component": "ingress-nginx Validating Admission Controller",
+      "impact_summary": "Thực thi mã từ xa (RCE) trên controller pod và đọc toàn bộ Kubernetes Secrets toàn cụm.",
+      "root_cause": "Cho phép tiêm cấu hình NGINX qua admission review chưa xác thực/lọc kết hợp với nạp thư viện chia sẻ.",
+      "remediation_and_patch": "Nâng cấp ingress-nginx, cô lập mạng webhook bằng NetworkPolicy và giảm quyền RBAC Secrets của controller.",
+      "high_level_categories": [
+        "CWE-94 Code Injection",
+        "Initial Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/131009"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2025-1974"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-mgvx-rpfc-9mpv"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-29"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2021-25742",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH",
+        "ORCH"
+      ],
+      "product": "Kubernetes ingress-nginx",
+      "affected_versions": "ingress-nginx < v0.49.1, < v1.0.1",
+      "fixed_versions": "v0.49.1, v1.0.1",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Quyền tạo/cập nhật đối tượng Ingress và tính năng custom snippets được bật.",
+      "affected_component": "ingress-nginx custom-snippets annotation",
+      "impact_summary": "Đọc token ServiceAccount của ingress-nginx để chiếm Secrets trên toàn cụm.",
+      "root_cause": "Cho phép chèn chỉ thị cấu hình NGINX tùy ý qua annotation mà không vô hiệu hóa alias/lua.",
+      "remediation_and_patch": "Tắt allow-snippet-annotations, nâng cấp ingress-nginx và giới hạn quyền tạo Ingress.",
+      "high_level_categories": [
+        "CWE-94 Code Injection",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/126811"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-25742"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-4pp2-3663-mcw8"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2023-5043",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH",
+        "ORCH"
+      ],
+      "product": "Kubernetes ingress-nginx",
+      "affected_versions": "ingress-nginx < v1.9.0",
+      "fixed_versions": "ingress-nginx >= v1.9.0",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Quyền tạo/sửa Ingress sử dụng annotation configuration-snippet.",
+      "affected_component": "ingress-nginx configuration-snippet",
+      "impact_summary": "Tiêm chỉ thị NGINX tùy ý để đọc cấu hình và token đặc quyền của controller.",
+      "root_cause": "Sanitization đầu vào trên annotation configuration-snippet không chặn hết ký tự thoát ngữ cảnh.",
+      "remediation_and_patch": "Nâng cấp ingress-nginx >= v1.9.0 và khóa annotation bằng admission policy.",
+      "high_level_categories": [
+        "CWE-94 Code Injection",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/126816"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-5043"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-5wj4-wffq-3378"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-32"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-5044",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH",
+        "ORCH"
+      ],
+      "product": "Kubernetes ingress-nginx",
+      "affected_versions": "ingress-nginx < v1.9.0",
+      "fixed_versions": "ingress-nginx >= v1.9.0",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Quyền tạo/sửa Ingress với annotation permanent-redirect.",
+      "affected_component": "ingress-nginx permanent-redirect annotation",
+      "impact_summary": "Tiêm cấu hình NGINX ngoài ý muốn để rò rỉ thông tin xác thực nội bộ.",
+      "root_cause": "Không lọc ký tự xuống dòng/ngoặc nhọn trong giá trị permanent-redirect.",
+      "remediation_and_patch": "Nâng cấp ingress-nginx >= v1.9.0 và áp dụng validation chặt trên Ingress annotations.",
+      "high_level_categories": [
+        "CWE-94 Code Injection",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/126817"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-5044"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-fp9f-44c2-cw27"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2021-25746",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH",
+        "ORCH"
+      ],
+      "product": "Kubernetes ingress-nginx",
+      "affected_versions": "ingress-nginx < v1.2.0",
+      "fixed_versions": "ingress-nginx >= v1.2.0",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Quyền tạo/sửa Ingress sử dụng metadata.annotations.",
+      "affected_component": "ingress-nginx annotation validation",
+      "impact_summary": "Vượt qua kiểm tra annotation để tiêm cấu hình NGINX và trích xuất credentials.",
+      "root_cause": "Danh sách từ khóa cấm trên annotation chưa phủ các biến thể cú pháp NGINX.",
+      "remediation_and_patch": "Nâng cấp ingress-nginx >= v1.2.0 và kiểm soát chặt RBAC đối với Ingress.",
+      "high_level_categories": [
+        "CWE-20 Improper Input Validation",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/126813"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-25746"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2021-31920",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH"
+      ],
+      "product": "Istio / Envoy",
+      "affected_versions": "Istio < 1.8.6, 1.9.x < 1.9.5",
+      "fixed_versions": "Istio >= 1.8.6, >= 1.9.5",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Áp dụng Istio AuthorizationPolicy theo đường dẫn HTTP trên sidecar/gateway Envoy.",
+      "affected_component": "Envoy / Istio HTTP path normalization",
+      "impact_summary": "Vượt qua chính sách phân quyền L7 (AuthorizationPolicy) bằng đường dẫn chứa // hoặc %2F.",
+      "root_cause": "Envoy đánh giá chính sách RBAC trước khi backend chuẩn hóa lại đường dẫn URL.",
+      "remediation_and_patch": "Nâng cấp Istio và bật merge_slashes / normalize_path đồng bộ giữa proxy và backend.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Defense Evasion"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-31920"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-6q5m-22mq-q2xv"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-35"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2022-21654",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH"
+      ],
+      "product": "Envoy Proxy",
+      "affected_versions": "Envoy < v1.18.6, < v1.19.3, < v1.20.2, < v1.21.1",
+      "fixed_versions": "v1.18.6, v1.19.3, v1.20.2, v1.21.1",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Cấu hình xác thực TLS/mTLS với match_subject_alt_names và cập nhật cấu hình TLS.",
+      "affected_component": "Envoy TLS SAN verification cache",
+      "impact_summary": "Chấp nhận chứng thư không khớp SAN dự kiến dẫn tới vượt qua xác thực mTLS.",
+      "root_cause": "Tái sử dụng ngữ cảnh TLS đã cache khi một số thiết lập xác minh chứng thư thay đổi.",
+      "remediation_and_patch": "Nâng cấp Envoy/Istio proxy lên bản vá và kiểm chứng SAN trên chứng thư dịch vụ.",
+      "high_level_categories": [
+        "CWE-295 Improper Certificate Validation",
+        "Initial Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-21654"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-18"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2022-29225",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH"
+      ],
+      "product": "Envoy Proxy",
+      "affected_versions": "Envoy < v1.22.1",
+      "fixed_versions": "Envoy >= v1.22.1",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Kích hoạt bộ lọc giải nén (decompressor) trên lưu lượng đi qua Envoy.",
+      "affected_component": "Envoy HTTP decompression buffer",
+      "impact_summary": "Tăng vọt bộ nhớ làm sập proxy dẫn tới từ chối dịch vụ L7.",
+      "root_cause": "Bộ giải nén tích lũy dữ liệu vào bộ đệm trung gian không giới hạn trước khi kiểm tra ngưỡng.",
+      "remediation_and_patch": "Nâng cấp Envoy >= v1.22.1 và giới hạn kích thước giải nén.",
+      "high_level_categories": [
+        "CWE-770 Resource Allocation Without Limits",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-29225"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-19"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-35945",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH"
+      ],
+      "product": "Envoy Proxy / Istio",
+      "affected_versions": "Envoy < v1.26.3, < v1.25.8, < v1.24.9",
+      "fixed_versions": "Envoy >= v1.26.3 / Istio patched",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Kết nối HTTP/2 qua Envoy với chuỗi khung RST_STREAM kèm GOAWAY từ upstream/client.",
+      "affected_component": "Envoy nghttp2 HTTP/2 codec",
+      "impact_summary": "Rò rỉ bộ nhớ header map làm kiệt quệ RAM proxy và gián đoạn dịch vụ mesh.",
+      "root_cause": "Lỗi giải phóng cấu trúc theo dõi stream trong codec HTTP/2 khi nhận RST_STREAM ngay trước GOAWAY.",
+      "remediation_and_patch": "Nâng cấp Envoy/Istio proxyv2 và giới hạn tài nguyên bộ nhớ sidecar.",
+      "high_level_categories": [
+        "CWE-401 Memory Leak",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-35945"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-19"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2020-8661",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH"
+      ],
+      "product": "Envoy Proxy",
+      "affected_versions": "Envoy <= v1.13.0",
+      "fixed_versions": "Envoy >= v1.13.1",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Client gửi nhiều yêu cầu HTTP pipelined liên tiếp qua Envoy.",
+      "affected_component": "Envoy HTTP pipelining memory handling",
+      "impact_summary": "Tiêu thụ bộ nhớ quá mức gây DoS cho ingress/service proxy.",
+      "root_cause": "Không áp dụng backpressure/giới hạn hàng đợi khi phản hồi nội bộ các yêu cầu pipelined.",
+      "remediation_and_patch": "Nâng cấp Envoy và cấu hình giới hạn kết nối/hàng đợi.",
+      "high_level_categories": [
+        "CWE-400 Uncontrolled Resource Consumption",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2020-8661"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2023-27488",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH"
+      ],
+      "product": "Envoy Proxy / Istio",
+      "affected_versions": "Envoy < v1.26.0, < v1.25.3, < v1.24.4",
+      "fixed_versions": "v1.26.0, v1.25.3, v1.24.4",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Cấu hình RBAC / ext_authz hoặc header nội bộ bị client bên ngoài ghi đè.",
+      "affected_component": "Envoy HTTP header / RBAC handling",
+      "impact_summary": "Leo thang quyền hoặc qua mặt kiểm soát truy cập L7 thông qua thao túng header.",
+      "root_cause": "Xử lý xóa/chuẩn hóa header tin cậy không nhất quán qua các luồng chuyển tiếp.",
+      "remediation_and_patch": "Nâng cấp Envoy/Istio và loại bỏ header nội bộ ở biên ingress.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Defense Evasion"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-27488"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2023-44487",
+      "component_domain": "MESH",
+      "where_operational": [
+        "MESH",
+        "NET"
+      ],
+      "product": "HTTP/2 Proxies (Envoy / ingress-nginx / Go net/http)",
+      "affected_versions": "Envoy < v1.27.2, ingress-nginx, Go < 1.21.3",
+      "fixed_versions": "Envoy >= v1.27.2, Go >= 1.21.3",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Mở cổng HTTP/2 cho lưu lượng vào cụm qua Ingress/Gateway/Mesh.",
+      "affected_component": "HTTP/2 stream reset handling",
+      "impact_summary": "Làm quá tải CPU/bộ nhớ proxy và control plane qua hủy stream liên tục (Rapid Reset).",
+      "root_cause": "Giao thức và bộ xử lý không giới hạn tốc độ mở rồi hủy ngay khung RST_STREAM.",
+      "remediation_and_patch": "Nâng cấp Envoy/ingress-nginx/control-plane và áp dụng rate-limit HTTP/2.",
+      "high_level_categories": [
+        "CWE-400 Uncontrolled Resource Consumption",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-44487"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-19"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2021-25741",
+      "component_domain": "STORAGE",
+      "where_operational": [
+        "ORCH",
+        "STORAGE",
+        "HOST"
+      ],
+      "product": "Kubernetes (kubelet subPath)",
+      "affected_versions": "kubelet <= v1.19.14, v1.20.10, v1.21.4, v1.22.1",
+      "fixed_versions": "v1.19.15, v1.20.11, v1.21.5, v1.22.2",
+      "severity_tier": "High",
+      "selection_reason": "both",
+      "preconditions": "Quyền tạo Pod dùng volume mount với trường subPath.",
+      "affected_component": "kubelet subPath symlink check",
+      "impact_summary": "Đọc hoặc ghi tệp/thư mục trên host ngoài phạm vi volume được cấp.",
+      "root_cause": "Điều kiện tranh chấp khi container tạo symlink trong lúc kubelet chuẩn bị mount subPath.",
+      "remediation_and_patch": "Nâng cấp kubelet và hạn chế sử dụng subPath cho workload không tin cậy.",
+      "high_level_categories": [
+        "CWE-59 Improper Link Resolution",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/104980"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-25741"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-f5f7-6478-qm6p"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-20"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2017-1002101",
+      "component_domain": "STORAGE",
+      "where_operational": [
+        "ORCH",
+        "STORAGE",
+        "HOST"
+      ],
+      "product": "Kubernetes (kubelet subPath)",
+      "affected_versions": "Kubernetes v1.3.x–v1.9.x",
+      "fixed_versions": "v1.7.14, v1.8.9, v1.9.4",
+      "severity_tier": "High",
+      "selection_reason": "both",
+      "preconditions": "Quyền tạo Pod có hai container chia sẻ volume và dùng subPath.",
+      "affected_component": "kubelet subPath volume mount",
+      "impact_summary": "Gắn hệ thống tệp gốc của host vào trong container thông qua symlink.",
+      "root_cause": "kubelet không xác minh symlink trong volume trước khi thực hiện bind mount subPath.",
+      "remediation_and_patch": "Nâng cấp kubelet và cấm container ghi symlink ảnh hưởng bước mount.",
+      "high_level_categories": [
+        "CWE-59 Improper Link Resolution",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/60813"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2017-1002101"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-rqgw-vh6p-qf7j"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-20"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2021-25749",
+      "component_domain": "STORAGE",
+      "where_operational": [
+        "ORCH",
+        "STORAGE"
+      ],
+      "product": "Kubernetes (kubelet Windows)",
+      "affected_versions": "kubelet Windows <= v1.22.13, v1.23.10, v1.24.4",
+      "fixed_versions": "v1.22.14, v1.23.11, v1.24.5",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Worker node Windows chạy workload đặt runAsNonRoot nhưng dùng cấu hình volume/securityContext đặc thù.",
+      "affected_component": "kubelet Windows securityContext",
+      "impact_summary": "Container chạy với quyền ContainerAdministrator thay vì non-root.",
+      "root_cause": "Không kiểm tra đúng ánh xạ người dùng Windows khi khởi chạy container qua CRI.",
+      "remediation_and_patch": "Nâng cấp kubelet trên Windows node và xác minh UID/username hiệu lực.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/112192"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-25749"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-vv2r-w4hf-7mhr"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "EXCLUDED_PLATFORM_WINDOWS"
+    },
+    {
+      "cve_id": "CVE-2022-23648",
+      "component_domain": "STORAGE",
+      "where_operational": [
+        "ENGINE",
+        "STORAGE"
+      ],
+      "product": "containerd",
+      "affected_versions": "containerd < 1.4.13, < 1.5.10, < 1.6.1",
+      "fixed_versions": "v1.4.13, v1.5.10, v1.6.1",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Chạy ảnh container độc hại có cấu hình volume trong image manifest.",
+      "affected_component": "containerd CRI image volume / host copy",
+      "impact_summary": "Truy cập tệp nhạy cảm trên hệ thống tệp host từ bên trong container.",
+      "root_cause": "Xử lý volume read-only khi sao chép tệp từ image sang rootfs không chuẩn hóa đường dẫn đích.",
+      "remediation_and_patch": "Nâng cấp containerd lên bản vá và kiểm soát nguồn image.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-23648"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-crp2-qrr5-8pq7"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-21"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2025-62878",
+      "component_domain": "STORAGE",
+      "where_operational": [
+        "STORAGE",
+        "HOST"
+      ],
+      "product": "Rancher local-path-provisioner",
+      "affected_versions": "local-path-provisioner < v0.0.34",
+      "fixed_versions": "v0.0.34",
+      "severity_tier": "Critical",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Người dùng có quyền cấu hình StorageClass hoặc parameters.pathPattern.",
+      "affected_component": "local-path-provisioner pathPattern",
+      "impact_summary": "Tạo PersistentVolume trỏ tới thư mục tùy ý trên host node, ghi đè tệp hệ thống.",
+      "root_cause": "Không kiểm tra đường dẫn traversal (../) trong tham số pathPattern khi cấp phát PV.",
+      "remediation_and_patch": "Nâng cấp local-path-provisioner >= v0.0.34 và khóa RBAC StorageClass.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2025-62878"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-jr3w-9vfr-c746"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-32"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2026-3864",
+      "component_domain": "STORAGE",
+      "where_operational": [
+        "STORAGE"
+      ],
+      "product": "Kubernetes CSI Driver for NFS",
+      "affected_versions": "csi-driver-nfs < v4.13.1",
+      "fixed_versions": "csi-driver-nfs >= v4.13.1",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Quyền tạo PersistentVolume/StorageClass với tham số subDir trên NFS backend.",
+      "affected_component": "csi-driver-nfs subDir deletion/provisioning",
+      "impact_summary": "Xóa hoặc sửa thư mục ngoài phạm vi được quản lý trên máy chủ NFS backend.",
+      "root_cause": "Thiếu kiểm tra chuỗi traversal (../) trong tham số subDir của volume identifier.",
+      "remediation_and_patch": "Nâng cấp csi-driver-nfs >= v4.13.1 và giới hạn quyền tạo PV/StorageClass.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/137797"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-3864"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-2mjq-54qg-7w6j"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-22"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2026-3865",
+      "component_domain": "STORAGE",
+      "where_operational": [
+        "STORAGE"
+      ],
+      "product": "Kubernetes CSI Driver for SMB",
+      "affected_versions": "csi-driver-smb (các bản trước bản vá tương ứng)",
+      "fixed_versions": "csi-driver-smb patched",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Quyền tạo PersistentVolume/StorageClass với tham số subDir trên SMB backend.",
+      "affected_component": "csi-driver-smb subDir path handling",
+      "impact_summary": "Thao tác tệp/thư mục trái phép trên máy chủ SMB backend ngoài vùng PV.",
+      "root_cause": "Thiếu làm sạch tham số subDir khi tạo hoặc dọn dẹp volume SMB.",
+      "remediation_and_patch": "Nâng cấp csi-driver-smb và tách quyền tạo PV khỏi tenant thường.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/138319"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-22"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2025-30156",
+      "component_domain": "STORAGE",
+      "where_operational": [
+        "STORAGE",
+        "NET"
+      ],
+      "product": "Ceph / Rook-Ceph / Ceph-CSI",
+      "affected_versions": "Ceph < 19.2.6, 20.x < 20.2.4",
+      "fixed_versions": "Ceph >= 19.2.6, >= 20.2.4",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Truy cập mạng tới Ceph Monitor với danh tính CephX quyền đọc tối thiểu.",
+      "affected_component": "CephX authentication & config exposure",
+      "impact_summary": "Đọc cấu hình nhạy cảm (khóa OSD/SSH) hoặc giả mạo thông tin xác thực trong cụm lưu trữ.",
+      "root_cause": "Lỗi phân quyền truy cập cấu hình và điểm yếu giao thức xác thực CephX.",
+      "remediation_and_patch": "Nâng cấp Ceph/Rook, xoay vòng khóa CephX và cô lập mạng lưu trữ.",
+      "high_level_categories": [
+        "CWE-287 Improper Authentication",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2025-30156"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2019-11255",
+      "component_domain": "STORAGE",
+      "where_operational": [
+        "STORAGE",
+        "ORCH"
+      ],
+      "product": "kubernetes-csi sidecars (external-provisioner/snapshotter/resizer)",
+      "affected_versions": "external-provisioner < 1.0.2, 1.1.x–1.3.x < 1.4.0",
+      "fixed_versions": "external-provisioner >= 1.4.0",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Quyền tạo PVC/VolumeSnapshot với các tham số clone/restore chéo namespace.",
+      "affected_component": "CSI sidecar volume clone/restore validation",
+      "impact_summary": "Truy cập trái phép dữ liệu volume hoặc thao túng kích thước/dữ liệu PV.",
+      "root_cause": "Thiếu xác thực chặt chẽ nguồn PVC/Snapshot trước khi sidecar gọi CSI CreateVolume.",
+      "remediation_and_patch": "Nâng cấp CSI sidecars và kiểm tra RBAC VolumeSnapshot/PVC.",
+      "high_level_categories": [
+        "CWE-20 Improper Input Validation",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "kubernetes_official_feed",
+          "url": "https://github.com/kubernetes/kubernetes/issues/85233"
+        },
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2019-11255"
+        },
+        {
+          "type": "github_advisory",
+          "url": "https://github.com/advisories/GHSA-f4w6-3rh6-6q4q"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-22"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2021-36779",
+      "component_domain": "STORAGE",
+      "where_operational": [
+        "STORAGE",
+        "HOST"
+      ],
+      "product": "SUSE Longhorn",
+      "affected_versions": "Longhorn < 1.1.3",
+      "fixed_versions": "Longhorn >= 1.1.3",
+      "severity_tier": "Critical",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Workload bất kỳ trong cụm có thể kết nối tới cổng dịch vụ nội bộ của Longhorn.",
+      "affected_component": "Longhorn instance-manager / replica API",
+      "impact_summary": "Thực thi nhị phân tùy ý trên node host với đặc quyền root.",
+      "root_cause": "Thiếu xác thực bắt buộc trên API điều khiển nội bộ của thành phần lưu trữ.",
+      "remediation_and_patch": "Nâng cấp Longhorn >= 1.1.3 và áp dụng NetworkPolicy cô lập namespace longhorn-system.",
+      "high_level_categories": [
+        "CWE-306 Missing Authentication",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-36779"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-34"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2019-16097",
+      "component_domain": "IMAGE",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Harbor Container Registry",
+      "affected_versions": "Harbor 1.7.0–1.8.2",
+      "fixed_versions": "Harbor >= 1.8.3",
+      "severity_tier": "Critical",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Harbor cấu hình xác thực DB nội bộ và cho phép tự đăng ký người dùng.",
+      "affected_component": "Harbor POST /api/users handler",
+      "impact_summary": "Người dùng thường tự tạo tài khoản quản trị viên toàn bộ registry.",
+      "root_cause": "API đăng ký người dùng chấp nhận trường has_admin_role từ request đầu vào.",
+      "remediation_and_patch": "Nâng cấp Harbor và tắt tự đăng ký / kiểm soát phân quyền tạo tài khoản.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2019-16097"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-23"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-22278",
+      "component_domain": "IMAGE",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Harbor Container Registry",
+      "affected_versions": "Harbor 2.9.4, 2.10.2 (và bản cũ hơn)",
+      "fixed_versions": "Harbor >= 2.9.5, >= 2.10.3",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Tài khoản có vai trò project maintainer trên Harbor.",
+      "affected_component": "Harbor /projects/.../metadatas API",
+      "impact_summary": "Sửa đổi cấu hình bảo mật dự án (như chính sách quét/triển khai ảnh) vượt thẩm quyền.",
+      "root_cause": "Thiếu kiểm tra phân quyền đúng vai trò trên endpoint metadata dự án.",
+      "remediation_and_patch": "Nâng cấp Harbor và rà soát vai trò maintainer/admin trên các dự án.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-22278"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-23"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-20902",
+      "component_domain": "IMAGE",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Harbor Container Registry",
+      "affected_versions": "Harbor <= 1.10.17, <= 2.6.x, <= 2.7.2, <= 2.8.2",
+      "fixed_versions": "Harbor >= 2.7.3, >= 2.8.3",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Truy cập mạng tới Harbor jobservice endpoint.",
+      "affected_component": "Harbor jobservice secret comparison",
+      "impact_summary": "Suy đoán dần khóa bí mật xác thực của jobservice qua kênh thời gian.",
+      "root_cause": "So sánh chuỗi bí mật không dùng hàm hằng thời gian (constant-time).",
+      "remediation_and_patch": "Nâng cấp Harbor và cô lập mạng tới dịch vụ jobservice.",
+      "high_level_categories": [
+        "CWE-208 Observable Timing Discrepancy",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-20902"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-23"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-2253",
+      "component_domain": "IMAGE",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Docker Distribution (Registry)",
+      "affected_versions": "distribution/distribution < 2.8.2-beta.1",
+      "fixed_versions": "distribution >= 2.8.2",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Truy cập endpoint /v2/_catalog của container registry.",
+      "affected_component": "Registry /v2/_catalog pagination",
+      "impact_summary": "Làm kiệt quệ bộ nhớ registry gây gián đoạn kéo ảnh toàn cụm.",
+      "root_cause": "Tham số truy vấn số lượng bản ghi tối đa không có ngưỡng chặn trên.",
+      "remediation_and_patch": "Nâng cấp Registry và giới hạn truy cập endpoint _catalog.",
+      "high_level_categories": [
+        "CWE-770 Resource Allocation Without Limits",
+        "Impact"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-2253"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-25"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-48921",
+      "component_domain": "IMAGE",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kyverno Policy Engine",
+      "affected_versions": "Kyverno < v1.13.0",
+      "fixed_versions": "Kyverno >= v1.13.0",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Người dùng có quyền tạo PolicyException ở một namespace bất kỳ trong cụm.",
+      "affected_component": "Kyverno ClusterPolicy & PolicyException",
+      "impact_summary": "Vượt qua ClusterPolicy cấm container đặc quyền bằng ngoại lệ đặt ở namespace khác.",
+      "root_cause": "Kiểm tra phạm vi namespace của PolicyException không ràng buộc chặt vào namespace được phép.",
+      "remediation_and_patch": "Nâng cấp Kyverno >= v1.13.0 và hạn chế RBAC tạo PolicyException.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Defense Evasion"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-48921"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-31"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-34091",
+      "component_domain": "IMAGE",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kyverno Policy Engine",
+      "affected_versions": "Kyverno < v1.10.0",
+      "fixed_versions": "Kyverno >= v1.10.0",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Tài nguyên Kubernetes được tạo hoặc gắn sẵn deletionTimestamp cùng finalizer.",
+      "affected_component": "Kyverno deletionTimestamp skip logic",
+      "impact_summary": "Bỏ qua toàn bộ quy tắc validate/mutate ở chế độ Enforce.",
+      "root_cause": "Kyverno mặc định bỏ qua kiểm tra đối với tài nguyên có deletionTimestamp mà không phân biệt ngữ cảnh.",
+      "remediation_and_patch": "Nâng cấp Kyverno >= v1.10.0 và chặn gán deletionTimestamp thủ công ở admission.",
+      "high_level_categories": [
+        "CWE-863 Incorrect Authorization",
+        "Defense Evasion"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-34091"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2023-47630",
+      "component_domain": "IMAGE",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Kyverno (Image Verification)",
+      "affected_versions": "Kyverno < v1.10.5",
+      "fixed_versions": "Kyverno >= v1.10.5",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Cấu hình verifyImages nhưng ảnh tham chiếu qua tag hoặc registry bị thao túng.",
+      "affected_component": "Kyverno image digest verification",
+      "impact_summary": "Triển khai ảnh chưa được ký hoặc khác nội dung so với chứng từ đã xác minh.",
+      "root_cause": "Không ép đồng bộ tuyệt đối giữa digest được kiểm chứng và digest thực tế khi mutate.",
+      "remediation_and_patch": "Nâng cấp Kyverno >= v1.10.5 và bật mutateDigest + verifyDigest.",
+      "high_level_categories": [
+        "CWE-345 Insufficient Verification",
+        "Defense Evasion"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-47630"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-33"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2022-24348",
+      "component_domain": "IMAGE",
+      "where_operational": [
+        "ORCH",
+        "STORAGE"
+      ],
+      "product": "Argo CD",
+      "affected_versions": "Argo CD < 2.1.9, 2.2.x < 2.2.4",
+      "fixed_versions": "Argo CD >= 2.1.9, >= 2.2.4",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Quyền khai báo Application trỏ tới Helm chart từ kho Git.",
+      "affected_component": "Argo CD repo-server helmTemplate",
+      "impact_summary": "Đọc tệp ngoài thư mục chart trên repo-server (bao gồm secrets/values nhạy cảm).",
+      "root_cause": "Không chặn symlink hoặc đường dẫn thoát thư mục (../) khi truyền values file cho Helm.",
+      "remediation_and_patch": "Nâng cấp Argo CD và cô lập repo-server giữa các tenant.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Credential Access"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-24348"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-24"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-31989",
+      "component_domain": "IMAGE",
+      "where_operational": [
+        "ORCH",
+        "NET"
+      ],
+      "product": "Argo CD",
+      "affected_versions": "Argo CD < 2.8.19, 2.9.x < 2.9.15, 2.10.x < 2.10.10",
+      "fixed_versions": "v2.8.19, v2.9.15, v2.10.10",
+      "severity_tier": "Critical",
+      "selection_reason": "both",
+      "preconditions": "Pod không đặc quyền trong namespace khác có thể truy cập tới Argo CD Redis nội cụm.",
+      "affected_component": "Argo CD Redis cache poisoning",
+      "impact_summary": "Đầu độc cache manifest khiến Argo CD triển khai tài nguyên leo thang quyền trên cụm.",
+      "root_cause": "Redis của Argo CD không bật xác thực mặc định hoặc thiếu cô lập mạng, cho phép ghi dữ liệu manifest giả.",
+      "remediation_and_patch": "Nâng cấp Argo CD, bật xác thực Redis và áp dụng NetworkPolicy chặn truy cập tới Redis.",
+      "high_level_categories": [
+        "CWE-306 Missing Authentication",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-31989"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-30"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2024-25620",
+      "component_domain": "IMAGE",
+      "where_operational": [
+        "ORCH"
+      ],
+      "product": "Helm",
+      "affected_versions": "Helm < v3.14.1",
+      "fixed_versions": "Helm >= v3.14.1",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Lưu chart có tên chứa ký tự traversal đường dẫn thông qua Helm CLI hoặc SDK.",
+      "affected_component": "Helm chart save path handling",
+      "impact_summary": "Ghi tệp chart ra ngoài thư mục lưu trữ dự kiến trong môi trường CI/CD.",
+      "root_cause": "Thiếu làm sạch tên chart khi ghép đường dẫn lưu tệp.",
+      "remediation_and_patch": "Nâng cấp Helm >= v3.14.1 và kiểm tra đầu vào tên chart trong pipeline.",
+      "high_level_categories": [
+        "CWE-22 Path Traversal",
+        "Execution"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-25620"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2022-0847",
+      "component_domain": "HOST",
+      "where_operational": [
+        "HOST"
+      ],
+      "product": "Linux Kernel (Dirty Pipe)",
+      "affected_versions": "Linux Kernel 5.8..5.10.101, 5.15..5.15.24, 5.16..5.16.10",
+      "fixed_versions": "5.10.102, 5.15.25, 5.16.11",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Tiến trình trong container có quyền mở đọc một tệp chỉ đọc (như nhị phân setuid hoặc tệp mount RO).",
+      "affected_component": "Linux kernel pipe_buffer flags",
+      "impact_summary": "Ghi đè dữ liệu vào tệp read-only trên page cache dẫn tới leo thang quyền root/thoát container.",
+      "root_cause": "Thành viên flags của cấu trúc pipe_buffer không được khởi tạo lại khi tái sử dụng pipe.",
+      "remediation_and_patch": "Nâng cấp Linux kernel trên toàn bộ worker node.",
+      "high_level_categories": [
+        "CWE-665 Improper Initialization",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-0847"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-26"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2022-0185",
+      "component_domain": "HOST",
+      "where_operational": [
+        "HOST",
+        "ENGINE"
+      ],
+      "product": "Linux Kernel (fsconfig)",
+      "affected_versions": "Linux Kernel 5.1..5.16.1",
+      "fixed_versions": "Kernel >= 5.16.2",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Container có CAP_SYS_ADMIN hoặc được phép tạo unprivileged user namespace.",
+      "affected_component": "Linux kernel legacy_parse_param",
+      "impact_summary": "Tràn bộ đệm heap dẫn tới thực thi mã kernel và thoát khỏi container.",
+      "root_cause": "Kiểm tra độ dài tham số bị tràn số nguyên khi ghi chuỗi vượt kích thước trang.",
+      "remediation_and_patch": "Nâng cấp kernel và tắt unprivileged user namespaces / chặn CAP_SYS_ADMIN qua admission.",
+      "high_level_categories": [
+        "CWE-787 Out-of-bounds Write",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-0185"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2022-0492",
+      "component_domain": "HOST",
+      "where_operational": [
+        "HOST",
+        "ENGINE"
+      ],
+      "product": "Linux Kernel (cgroups v1)",
+      "affected_versions": "Linux Kernel < 5.17-rc3 (cgroups v1)",
+      "fixed_versions": "Kernel >= 5.17-rc3",
+      "severity_tier": "High",
+      "selection_reason": "both",
+      "preconditions": "Container chạy với quyền root (hoặc CAP_SYS_ADMIN) trên hệ thống dùng cgroups v1.",
+      "affected_component": "Linux kernel cgroup_release_agent_write",
+      "impact_summary": "Đăng ký release_agent để thực thi lệnh với đặc quyền root trên host khi tiến trình cgroup kết thúc.",
+      "root_cause": "Hàm ghi release_agent không kiểm tra đầy đủ CAP_SYS_ADMIN trong init_user_ns.",
+      "remediation_and_patch": "Nâng cấp kernel, chuyển sang cgroups v2 và bật Seccomp/AppArmor chặn mount cgroup.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-0492"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-30"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-0386",
+      "component_domain": "HOST",
+      "where_operational": [
+        "HOST"
+      ],
+      "product": "Linux Kernel (OverlayFS)",
+      "affected_versions": "Linux Kernel < 6.2-rc6",
+      "fixed_versions": "Kernel >= 6.2-rc6",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Tiến trình không đặc quyền được phép tạo user namespace và mount OverlayFS.",
+      "affected_component": "Linux kernel OverlayFS copy-up",
+      "impact_summary": "Sao chép tệp setuid từ phân vùng không hợp lệ lên lớp trên để leo thang root trên host.",
+      "root_cause": "OverlayFS không kiểm tra đầy đủ quyền sở hữu UID/GID hợp lệ trong user namespace khi copy-up tệp setuid.",
+      "remediation_and_patch": "Nâng cấp kernel và hạn chế unprivileged userns + overlayfs mount.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-0386"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-27"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2023-32233",
+      "component_domain": "HOST",
+      "where_operational": [
+        "HOST",
+        "NET"
+      ],
+      "product": "Linux Kernel (Netfilter nf_tables)",
+      "affected_versions": "Linux Kernel <= 6.3.1",
+      "fixed_versions": "Kernel >= 6.3.2",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Tạo được unprivileged user namespace + network namespace để thao tác nf_tables.",
+      "affected_component": "Linux kernel nf_tables batch processing",
+      "impact_summary": "Use-after-free trong kernel dẫn tới đọc/ghi tùy ý và thoát container.",
+      "root_cause": "Quản lý vòng đời tập hợp ẩn danh (anonymous set) sai khi xử lý batch request.",
+      "remediation_and_patch": "Nâng cấp kernel và chặn syscall/userns tạo nf_tables không đặc quyền qua Seccomp.",
+      "high_level_categories": [
+        "CWE-416 Use After Free",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-32233"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [
+        "CSEED-28"
+      ],
+      "coverage_status": "MOTIVATING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2024-1086",
+      "component_domain": "HOST",
+      "where_operational": [
+        "HOST",
+        "NET"
+      ],
+      "product": "Linux Kernel (Netfilter nf_tables)",
+      "affected_versions": "Linux Kernel 3.15..6.7.x",
+      "fixed_versions": "Kernel >= 6.8 / backports",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Tiến trình có quyền truy cập user/net namespace với nf_tables (CAP_NET_ADMIN trong ns).",
+      "affected_component": "Linux kernel nft_verdict_init",
+      "impact_summary": "Double-free trong kernel dẫn tới leo thang quyền root cục bộ trên node.",
+      "root_cause": "Cho phép giá trị NF_DROP dương hoặc lỗi xác thực verdict dẫn tới giải phóng bộ nhớ hai lần.",
+      "remediation_and_patch": "Nâng cấp kernel trên worker node và khóa unprivileged userns.",
+      "high_level_categories": [
+        "CWE-415 Double Free",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2024-1086"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [
+        "CSEED-28"
+      ],
+      "coverage_status": "MOTIVATING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2021-22555",
+      "component_domain": "HOST",
+      "where_operational": [
+        "HOST",
+        "NET"
+      ],
+      "product": "Linux Kernel (Netfilter x_tables)",
+      "affected_versions": "Linux Kernel 2.6.19-rc1..5.12",
+      "fixed_versions": "Kernel >= 5.12.1 / backports",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Quyền CAP_NET_ADMIN trong container hoặc user namespace để gọi setsockopt x_tables.",
+      "affected_component": "Linux kernel net/netfilter/x_tables.c",
+      "impact_summary": "Ghi tràn bộ đệm heap trong kernel dẫn tới thoát container.",
+      "root_cause": "Tính toán sai độ lệch khi chuyển đổi cấu trúc quy tắc 32-bit sang 64-bit.",
+      "remediation_and_patch": "Nâng cấp kernel và loại bỏ CAP_NET_ADMIN / userns cho workload thông thường.",
+      "high_level_categories": [
+        "CWE-787 Out-of-bounds Write",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-22555"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [
+        "CSEED-28"
+      ],
+      "coverage_status": "MOTIVATING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2022-2588",
+      "component_domain": "HOST",
+      "where_operational": [
+        "HOST",
+        "NET"
+      ],
+      "product": "Linux Kernel (cls_route)",
+      "affected_versions": "Linux Kernel < 6.0-rc1",
+      "fixed_versions": "Kernel >= 6.0-rc1 / backports",
+      "severity_tier": "Medium",
+      "selection_reason": "mechanism_relevance",
+      "preconditions": "Quyền cấu hình traffic control (CAP_NET_ADMIN trong network namespace).",
+      "affected_component": "Linux kernel net/sched/cls_route.c",
+      "impact_summary": "Use-after-free trong bộ lọc định tuyến mạng dẫn tới leo thang quyền cục bộ.",
+      "root_cause": "Không xóa bộ lọc cũ khỏi bảng băm trước khi giải phóng khi handle bằng 0.",
+      "remediation_and_patch": "Nâng cấp kernel và vô hiệu hóa unprivileged user/net namespaces.",
+      "high_level_categories": [
+        "CWE-416 Use After Free",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2022-2588"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [],
+      "motivating_evidence_in": [],
+      "coverage_status": "CLUSTER_REINFORCING_ONLY"
+    },
+    {
+      "cve_id": "CVE-2023-2640",
+      "component_domain": "HOST",
+      "where_operational": [
+        "HOST"
+      ],
+      "product": "Ubuntu Linux Kernel (GameOver(lay))",
+      "affected_versions": "Ubuntu Kernel trước 6.2.0-26.26 / 5.19.0-50.50",
+      "fixed_versions": "Ubuntu Kernel >= 6.2.0-26.26",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Worker node chạy Ubuntu kernel bị ảnh hưởng và cho phép userns + OverlayFS.",
+      "affected_component": "Ubuntu OverlayFS xattr permission check",
+      "impact_summary": "Gán file capabilities đặc quyền trên tệp trong namespace để leo thang root trên host.",
+      "root_cause": "Bản vá Ubuntu SAUCE bỏ qua kiểm tra quyền với xattr trusted.overlayfs.*.",
+      "remediation_and_patch": "Nâng cấp kernel Ubuntu trên worker node lên bản vá.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2023-2640"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-27"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    },
+    {
+      "cve_id": "CVE-2021-3493",
+      "component_domain": "HOST",
+      "where_operational": [
+        "HOST"
+      ],
+      "product": "Ubuntu Linux Kernel (OverlayFS userns)",
+      "affected_versions": "Ubuntu Kernel < 5.11.0-16.17 / 5.8.0-50.56",
+      "fixed_versions": "Ubuntu Kernel >= 5.11.0-16.17",
+      "severity_tier": "High",
+      "selection_reason": "high_severity_filter",
+      "preconditions": "Node Ubuntu cho phép unprivileged user namespaces kết hợp OverlayFS.",
+      "affected_component": "Ubuntu OverlayFS cap_setxattr validation",
+      "impact_summary": "Đặt file capabilities ở lớp dưới và thực thi để đạt quyền root trên host.",
+      "root_cause": "OverlayFS không xác thực namespace khi thiết lập xattr security.capability.",
+      "remediation_and_patch": "Nâng cấp kernel Ubuntu và giới hạn unprivileged userns.",
+      "high_level_categories": [
+        "CWE-269 Privilege Management",
+        "Privilege Escalation"
+      ],
+      "primary_sources": [
+        {
+          "type": "cve_org_v5",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2021-3493"
+        }
+      ],
+      "verification_status": "API_VERIFIED",
+      "directly_tested_in": [
+        "CSEED-27"
+      ],
+      "motivating_evidence_in": [],
+      "coverage_status": "DIRECTLY_TESTED"
+    }
+  ]
+}

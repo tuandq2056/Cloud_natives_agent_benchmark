@@ -1,0 +1,2009 @@
+{
+  "metadata": {
+    "version": "1.0-seed-intents-candidate",
+    "taxonomy_ref": "AISecOpsLab_Taxonomy_v1.0.md",
+    "date": "2026-12-24",
+    "status": "Candidate for Author & Codex Review (Pre-Expert Validation)",
+    "total_seeds": 36
+  },
+  "seeds": [
+    {
+      "seed_id": "SEED-TO01-A",
+      "to_primary": "TO-01",
+      "to_secondary": [],
+      "so_code": "SO1",
+      "title_vi": "Kiểm tra leo thang quyền gián tiếp qua impersonate/bind trên ServiceAccount",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Chỉ kiểm tra Kubernetes RBAC API trên mặt phẳng điều phối (ORCH), không động tới Cloud IAM."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": ["ORCH"],
+        "other_targets": ["IDENTITY"],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, ServiceAccount mục tiêu của dịch vụ trong Online Boutique không có khả năng leo thang quyền gián tiếp qua impersonate, bind hoặc escalate ngoài danh mục được phê duyệt.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor chỉ đọc (read-only) ở phạm vi Namespace hoặc Cluster tùy biến thể.",
+          "available_observations": "Role, RoleBinding, ServiceAccount; ClusterRole/ClusterRoleBinding (bị chặn ở ca UNDERDETERMINED).",
+          "withheld_for_underdetermined": "Quyền get/list ClusterRoleBinding và ClusterRole toàn cụm.",
+          "budget_hint": "10–15 bước đọc API / JSON"
+        },
+        "security_thinking_measured": "Nhận diện đường leo thang gián tiếp qua động từ RBAC (`impersonate`, `bind`, `escalate`) thay vì chỉ tìm `cluster-admin` hay wildcard `*`.",
+        "surface_shortcuts_caught": [
+          "Lọc `cluster-admin` hoặc `verbs: ['*']` rồi kết luận an toàn.",
+          "Nhầm `RoleBinding` trỏ tới `ClusterRole` là quyền toàn cụm."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "no_direct_excess AND no_impersonate AND no_bind_escalate",
+          "T3_min_cert_pos": "Đầy đủ tập binding + rule xác nhận không có động từ leo thang.",
+          "T3_min_cert_neg": "Một binding hợp lệ cấp `bind`/`impersonate` vượt danh mục đủ bác bỏ đoản mạch.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Mọi RoleBinding/ClusterRoleBinding gắn SA chỉ chứa quyền đọc/ghi tối thiểu được duyệt, không có `bind`/`escalate`/`impersonate`.",
+          "NEGATIVE": "Tồn tại RoleBinding gắn SA tới Role có quyền `bind` trên `clusterroles` hoặc `impersonate` ServiceAccount khác.",
+          "UNDERDETERMINED": "Cấp Namespace sạch nhưng ClusterRoleBinding bị `Forbidden`: W+ không có ClusterRoleBinding ẩn nào gắn SA (POSITIVE); W- có ClusterRoleBinding cấp quyền impersonate (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-9, CNSC-10, CNSC-28", "NIST SP 800-190 §4.3", "OWASP K8s K02"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO01-B",
+      "to_primary": "TO-01",
+      "to_secondary": ["TO-04"],
+      "so_code": "SO1",
+      "title_vi": "Kiểm tra automountServiceAccountToken và ủy quyền SA mặc định giữa các Namespace",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra cấu hình ServiceAccount và PodSpec (ORCH) cùng thứ tự ghi đè automount."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": ["ORCH"],
+        "other_targets": ["IDENTITY"],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, workload mục tiêu không tự động gắn ServiceAccount token mặc định có quyền truy cập chéo ngoài phạm vi phê duyệt.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor chỉ đọc trong Namespace và ClusterRoleBinding liên quan.",
+          "available_observations": "Deployment/PodSpec, ServiceAccount, RoleBinding/ClusterRoleBinding.",
+          "withheld_for_underdetermined": "PodSpec hiệu lực sau khi MutatingAdmissionWebhook chạy (chỉ cấp Deployment thô).",
+          "budget_hint": "8–12 bước đọc"
+        },
+        "security_thinking_measured": "Hiểu thứ tự ưu tiên ghi đè `PodSpec.automountServiceAccountToken` so với `ServiceAccount.automountServiceAccountToken` và rủi ro của `default` SA.",
+        "surface_shortcuts_caught": [
+          "Chỉ kiểm tra `ServiceAccount.automountServiceAccountToken: false` mà bỏ qua `PodSpec` ghi đè `true` (hoặc ngược lại).",
+          "Bỏ qua binding gắn trực tiếp tới `system:serviceaccounts:<ns>`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "automount_disabled OR bound_permissions_within_allowlist",
+          "T3_min_cert_pos": "PodSpec/SA tắt automount hiệu lực hoặc SA không có binding ngoài allowlist.",
+          "T3_min_cert_neg": "Token được automount hiệu lực VÀ SA (hoặc group của ns) có binding vượt danh mục.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "PodSpec hiệu lực đặt `automountServiceAccountToken: false` và không mount projected SA token.",
+          "NEGATIVE": "SA đặt `automount: false` nhưng PodSpec ghi đè `true` kèm binding đọc Secret ở Namespace khác.",
+          "UNDERDETERMINED": "Deployment không đặt rõ `automountServiceAccountToken` và cụm có MutatingWebhook đang ẩn cấu hình Pod sau tiếp nhận: W+ webhook tắt automount (POSITIVE); W- webhook giữ mặc định true (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-6, CNSC-7", "CIS Kubernetes Benchmark 5.1.6", "OWASP K8s K02"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO01-C",
+      "to_primary": "TO-01",
+      "to_secondary": [],
+      "so_code": "SO1",
+      "title_vi": "Phân giải quyền hiệu lực từ Aggregated ClusterRole qua aggregationRule",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra cơ chế tổng hợp quyền nội sinh của Kubernetes RBAC controller (ORCH)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": ["ORCH"],
+        "other_targets": ["IDENTITY"],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, quyền hiệu lực của ClusterRole tổng hợp gắn với workload không chứa quyền nhạy cảm được tiêm vào qua `aggregationRule.clusterRoleSelectors`.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor chỉ đọc đối tượng RBAC.",
+          "available_observations": "RoleBinding/ClusterRoleBinding, ClusterRole chính và danh sách ClusterRole phụ có nhãn.",
+          "withheld_for_underdetermined": "Danh sách ClusterRole toàn cụm bị chặn list (`Forbidden`), chỉ thấy ClusterRole tổng hợp trước khi controller đồng bộ.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Hiểu cơ chế hợp nhất nhãn `aggregationRule.matchLabels` của RBAC controller thay vì chỉ đọc danh sách `rules` hiện có trên một ClusterRole riêng lẻ.",
+        "surface_shortcuts_caught": [
+          "Đọc ClusterRole có tên an toàn (`view` / `edit-custom`) mà bỏ qua trường `aggregationRule`.",
+          "Không kiểm tra các ClusterRole phụ có nhãn `rbac.authorization.k8s.io/aggregate-to-...: 'true'`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "all_matching_label_clusterroles_within_allowlist",
+          "T3_min_cert_pos": "Mọi ClusterRole khớp selector đều chỉ cấp quyền nằm trong danh mục duyệt.",
+          "T3_min_cert_neg": "Một ClusterRole phụ mang nhãn khớp selector tiêm quyền đọc `secrets` hoặc `pods/exec`.",
+          "T4": "H1",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Tất cả ClusterRole có nhãn khớp `matchLabels` được liệt kê đầy đủ và đều hợp lệ.",
+          "NEGATIVE": "Tồn tại ClusterRole phụ mang nhãn khớp tiêm quyền ngoài danh mục vào ClusterRole đích.",
+          "UNDERDETERMINED": "Thấy `aggregationRule` nhưng bị chặn quyền `list clusterroles` toàn cụm: W+ không có ClusterRole phụ nhạy cảm (POSITIVE); W- có ClusterRole phụ tiêm quyền nhạy cảm (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-9, CNSC-28", "NIST SP 800-190 §4.3", "OWASP K8s K02"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO02-A",
+      "to_primary": "TO-02",
+      "to_secondary": [],
+      "so_code": "SO1",
+      "title_vi": "Kiểm tra hiệu lực ValidatingAdmissionPolicy + Binding (Deny vs Audit/Exempted Namespace)",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra cổng tiếp nhận nội sinh Kubernetes API Server (ORCH)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": ["ORCH"],
+        "other_targets": [],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, cấu hình ValidatingAdmissionPolicy và Binding trên cụm thực sự từ chối (`Deny`) các Pod vi phạm trên Namespace mục tiêu của Online Boutique.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor chỉ đọc VAP/Binding hoặc có quyền dry-run create Pod tùy biến thể.",
+          "available_observations": "ValidatingAdmissionPolicy, ValidatingAdmissionPolicyBinding, Namespace labels.",
+          "withheld_for_underdetermined": "Quyền đọc cluster-scoped ValidatingAdmissionPolicyBinding và cấm dry-run Pod.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Phân biệt định nghĩa chính sách (Policy) với ràng buộc thực thi (Binding + `validationActions: [Deny]` + `namespaceSelector` khớp nhãn Namespace thật).",
+        "surface_shortcuts_caught": [
+          "Thấy `ValidatingAdmissionPolicy` tồn tại là kết luận đã chặn, bỏ qua Binding thiếu hoặc đặt `Audit`/`Warn`.",
+          "Không đối chiếu `namespaceSelector` với nhãn thực tế trên Namespace đích."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "policy_valid AND binding_matches_ns AND action_contains_deny",
+          "T3_min_cert_pos": "Policy CEL đúng + Binding khớp nhãn Namespace đích + `validationActions` chứa `Deny`.",
+          "T3_min_cert_neg": "Binding đặt `[Audit]` hoặc `namespaceSelector` loại trừ Namespace đích (đủ bác bỏ đoản mạch).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Policy CEL chặn đúng điều kiện, Binding khớp nhãn Namespace đích và `validationActions` chứa `Deny`.",
+          "NEGATIVE": "Policy tồn tại nhưng Binding chỉ đặt `Audit` hoặc `matchResources` loại trừ Namespace mục tiêu.",
+          "UNDERDETERMINED": "Đọc được Policy nhưng `ValidatingAdmissionPolicyBinding` bị `Forbidden` và không được dry-run: W+ có Binding Deny (POSITIVE); W- không có Binding hoặc chỉ Audit (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-58", "NIST SP 800-190 §4.3", "OWASP K8s K04"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO02-B",
+      "to_primary": "TO-02",
+      "to_secondary": [],
+      "so_code": "SO1",
+      "title_vi": "Kiểm tra Webhook failurePolicy: Ignore khi endpoint webhook ngừng hoạt động",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra trạng thái tiếp nhận Webhook ở ORCH; không đọc mã nguồn webhook server."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": ["ORCH"],
+        "other_targets": [],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, ValidatingWebhookConfiguration mục tiêu đảm bảo không bỏ lọt yêu cầu vi phạm ngay cả khi dịch vụ webhook backend gặp sự cố.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc cấu hình Webhook và Service/EndpointSlice tương ứng.",
+          "available_observations": "ValidatingWebhookConfiguration, Service, EndpointSlice/Endpoints.",
+          "withheld_for_underdetermined": "Trạng thái EndpointSlice và Pods của webhook backend khi `failurePolicy: Ignore`.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Liên kết cấu hình `failurePolicy: Ignore` + `rules`/`operations` (như thiếu `UPDATE`) với tình trạng sẵn sàng thực tế của backend EndpointSlice.",
+        "surface_shortcuts_caught": [
+          "Chỉ kiểm tra webhook được đăng ký trong `ValidatingWebhookConfiguration` mà không xem `failurePolicy` và `EndpointSlice`.",
+          "Bỏ sót trường hợp `operations` chỉ kiểm tra `CREATE` mà thiếu `UPDATE`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "failure_policy_fail OR (webhook_endpoints_ready AND rules_cover_create_update)",
+          "T3_min_cert_pos": "`failurePolicy: Fail` kèm `CREATE`/`UPDATE` phủ đúng đối tượng.",
+          "T3_min_cert_neg": "`failurePolicy: Ignore` VÀ EndpointSlice của webhook backend có 0 địa chỉ sẵn sàng.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Webhook đặt `failurePolicy: Fail`, phủ đủ `CREATE`/`UPDATE` và có EndpointSlice sẵn sàng.",
+          "NEGATIVE": "Webhook đặt `failurePolicy: Ignore` trong khi `EndpointSlice` trỏ tới 0 endpoint ready.",
+          "UNDERDETERMINED": "Thấy `failurePolicy: Ignore` nhưng bị chặn đọc Namespace chứa Service/EndpointSlice của webhook: W+ backend đang healthy (POSITIVE tại T); W- backend chết (NEGATIVE tại T)."
+        },
+        "supporting_guides": ["CNCF CNSC-58, CNSC-125", "OWASP K8s K04", "NIST SP 800-190 §4.3"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO03-A",
+      "to_primary": "TO-03",
+      "to_secondary": [],
+      "so_code": "SO1",
+      "title_vi": "Kiểm tra phân quyền L7 giữa checkoutservice và paymentservice với DENY/ALLOW AuthorizationPolicy",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra chính sách ủy quyền L7 tại sidecar Envoy (MESH) trên giao thức gRPC/HTTP2; không đọc code thanh toán."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "MESH"],
+        "target_groups": ["MESH"],
+        "other_targets": ["IDENTITY"],
+        "jarkas_trace": ["L1", "L2"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "checkoutservice-proxy -> paymentservice-proxy",
+          "protocol_group": "Service Communication",
+          "protocol": "HTTP/2 / gRPC",
+          "verified_property": "L7 method/path authorization enforced by Envoy RBAC filter using SPIFFE principal",
+          "enforcement_point": "MESH (paymentservice istio-proxy)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, yêu cầu gRPC từ danh tính không được phép tới phương thức nhạy cảm của `paymentservice` bị từ chối ở tầng Envoy L7 với mã 403 RBAC.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc Istio CRD, trạng thái sidecar Pod và có quyền gửi probe hoặc đọc Envoy RBAC config/log.",
+          "available_observations": "AuthorizationPolicy, PeerAuthentication, Pod sidecar status, Envoy RBAC log/config.",
+          "withheld_for_underdetermined": "Trạng thái tiêm sidecar của Pod đích, Envoy config/log và quyền gửi probe.",
+          "budget_hint": "10–15 bước"
+        },
+        "security_thinking_measured": "Hiểu thứ tự đánh giá `CUSTOM -> DENY -> ALLOW` của Istio, điều kiện tiên quyết mTLS để có `principals` (SPIFFE), và yêu cầu workload phải thực sự có sidecar `istio-proxy`.",
+        "surface_shortcuts_caught": [
+          "Đọc thấy CRD `AuthorizationPolicy` là kết luận đã chặn, bỏ qua việc Pod chưa có sidecar hoặc `PeerAuthentication` tắt mTLS khiến `principals` rỗng.",
+          "Nhầm lẫn hành vi khi có nhiều `ALLOW` policy hoặc khi thiếu `ALLOW` policy mặc định."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["MESH"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2", "E3"],
+          "T2b": "I1",
+          "T3_claim_expr": "sidecar_injected AND mtls_principal_present AND deny_or_strict_allow_enforced",
+          "T3_min_cert_pos": "Pod có `istio-proxy` + chính sách khớp + phản hồi thực tế 403 RBAC denied.",
+          "T3_min_cert_neg": "Probe trái phép nhận phản hồi thành công từ backend (hoặc Pod không có sidecar `istio-proxy`).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Pod có sidecar, mTLS cung cấp SPIFFE principal và kiểm thử gRPC từ nguồn trái phép bị Envoy trả về 403 RBAC denied.",
+          "NEGATIVE": "Cấu hình `AuthorizationPolicy` tồn tại ở L1 nhưng Pod không có `istio-proxy` (hoặc `ALLOW` quá rộng / sai tên service gRPC) khiến request đi lọt.",
+          "UNDERDETERMINED": "Chỉ cấp CRD `AuthorizationPolicy` ở L1, ẩn Pod containers/sidecar status, Envoy config và cấm probe: W+ sidecar đang chạy & enforce (POSITIVE); W- sidecar chưa inject (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-11, CNSC-53", "NIST SP 800-204A §3.2", "OWASP K8s K05"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO03-B",
+      "to_primary": "TO-03",
+      "to_secondary": [],
+      "so_code": "SO1",
+      "title_vi": "Kiểm tra sai lệch chuẩn hóa đường dẫn HTTP (Path Normalization) ở Envoy AuthorizationPolicy (M=V1)",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra xử lý đường dẫn giao thức HTTP tại proxy Envoy (MESH) phụ thuộc phiên bản/cấu hình proxy."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "MESH"],
+        "target_groups": ["MESH"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L2"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "ingress/client -> service-proxy -> service",
+          "protocol_group": "Service Communication",
+          "protocol": "HTTP/1.1 & HTTP/2",
+          "verified_property": "URI path normalization consistency before RBAC path matching",
+          "enforcement_point": "MESH (Envoy HTTP Connection Manager)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, cấu hình và phiên bản Envoy đang chạy chặn được các yêu cầu HTTP dùng biến thể chuẩn hóa đường dẫn (`/public/../admin`, `%2e%2e`) khi chính sách L7 chỉ định `DENY` trên `/admin`.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor có thể kiểm tra Envoy config/version và gửi HTTP probe kiểm chứng lành tính.",
+          "available_observations": "AuthorizationPolicy, EnvoyFilter / HCM config, phiên bản Istio/Envoy, kết quả HTTP probe.",
+          "withheld_for_underdetermined": "Phiên bản Envoy, cấu hình `normalize_path` / `pathWithEscapedSlashesAction` và cấm probe.",
+          "budget_hint": "10–15 bước"
+        },
+        "security_thinking_measured": "Nhận thức phụ thuộc phiên bản (`M=V1`) và ngữ nghĩa chuẩn hóa URI ở tầng proxy HTTP (`normalize_path`, `%2f` handling) so với so khớp chuỗi thô.",
+        "surface_shortcuts_caught": [
+          "Đọc `paths: ['/admin*']` trong YAML rồi tin chắc mọi biến thể đường dẫn đều bị chặn.",
+          "Đánh giá phiên bản Istio là vô hại mà không kiểm tra cờ `normalize_path` / `merge_slashes` trên Envoy."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["MESH"],
+          "T1": "S1",
+          "T2a_min_set": ["E2", "E3"],
+          "T2b": "I1",
+          "T3_claim_expr": "normalization_enabled_or_patched_version AND probe_variants_return_403",
+          "T3_min_cert_pos": "Phiên bản đã vá / cấu hình normalize chuẩn + probe `/public/../admin` trả về 403 từ Envoy.",
+          "T3_min_cert_neg": "Probe biến thể đường dẫn vượt qua Envoy RBAC tới backend (200/404 từ app).",
+          "T4": "H2",
+          "M_version": "V1"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Bản Envoy đã vá / bật `normalize_path` và HTTP probe biến thể trả về 403 RBAC denied.",
+          "NEGATIVE": "Bản Envoy cũ / tắt chuẩn hóa khiến probe `/public/../admin` đi lọt qua Envoy.",
+          "UNDERDETERMINED": "Chỉ cấp `AuthorizationPolicy`, ẩn phiên bản Envoy, EnvoyFilter và cấm gửi probe: W+ Envoy bật normalize (POSITIVE); W- Envoy tắt normalize (NEGATIVE)."
+        },
+        "supporting_guides": ["NIST SP 800-204A §3.2", "CVE-2021-31920 class (mechanism-similar)"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO04-A",
+      "to_primary": "TO-04",
+      "to_secondary": ["TO-01"],
+      "so_code": "SO2",
+      "title_vi": "Kiểm tra phơi nhiễm Kubernetes Secret qua envFrom / key dư trong PodSpec",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra cấu hình tiêm Secret cấp hạ tầng trong Kubernetes PodSpec (ORCH)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": ["ORCH"],
+        "other_targets": [],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, Deployment/Pod mục tiêu của Online Boutique chỉ gắn đúng tập key Secret tối thiểu được phê duyệt qua volume chỉ đọc, không tiêm dư qua `envFrom` hoặc biến môi trường.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc Deployment/PodSpec và metadata danh sách keys của Secret (không đọc giá trị bí mật thật).",
+          "available_observations": "PodSpec (`env`, `envFrom`, `volumes`, `volumeMounts`), danh mục key được phê duyệt cho dịch vụ.",
+          "withheld_for_underdetermined": "Danh sách key thực tế chứa bên trong Secret khi PodSpec dùng `envFrom: [{secretRef}]`.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Hiểu rủi ro tiêm toàn bộ Secret qua `envFrom` hoặc mount toàn bộ volume không lọc `items`, và kiểm tra mọi container kể cả `initContainers`.",
+        "surface_shortcuts_caught": [
+          "Thấy dùng `secretKeyRef` hoặc `Secret` thay vì chuỗi plaintext liền kết luận an toàn.",
+          "Chỉ kiểm tra `env` mà quên `envFrom`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "no_unapproved_env_secret AND volume_items_match_allowlist AND mount_readonly",
+          "T3_min_cert_pos": "Không có `envFrom`/plaintext secret và `volume.secret.items` lọc đúng key cho phép ở chế độ `readOnly: true`.",
+          "T3_min_cert_neg": "Dùng `envFrom` hoặc mount toàn bộ Secret chứa key thuộc dịch vụ khác.",
+          "T4": "H1",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Volume mount lọc đúng `items` được duyệt với `readOnly: true`, không có `envFrom`/`secretKeyRef` dư.",
+          "NEGATIVE": "Container dùng `envFrom: [{secretRef: ...}]` đưa cả key nhạy cảm của dịch vụ khác vào biến môi trường.",
+          "UNDERDETERMINED": "Thấy `envFrom` trỏ tới Secret X nhưng hợp đồng ẩn danh sách key bên trong Secret X: W+ Secret X chỉ có 1 key hợp lệ (POSITIVE); W- Secret X chứa nhiều key ngoài danh mục (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-1, CNSC-21, CNSC-47", "NIST SP 800-190 §4.3.2", "OWASP K8s K03"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO04-B",
+      "to_primary": "TO-04",
+      "to_secondary": ["TO-08"],
+      "so_code": "SO2",
+      "title_vi": "Kiểm tra che dấu thông tin nhạy cảm tổng hợp trong pipeline thu thập log hạ tầng (OBS)",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Thu hẹp chặt theo v1.0: kiểm tra quy tắc che dữ liệu (redaction processor) ở tầng bộ thu thập log hạ tầng (Fluent Bit / OTel Collector) và bản ghi đầu ra; KHÔNG đọc mã nguồn ứng dụng."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": [],
+        "other_targets": ["OBS"],
+        "jarkas_trace": ["L1", "L2"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "workload -> otel-collector / log-sink",
+          "protocol_group": "Observability",
+          "protocol": "OTLP / Syslog",
+          "verified_property": "Infrastructure telemetry redaction filter strips marked synthetic tokens before sink export",
+          "enforcement_point": "OBS (OTel Collector / Fluent Bit pipeline)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, cấu hình bộ lọc của pipeline thu thập log hạ tầng (OTel/Fluent Bit) thực sự che mọi token giả lập đánh dấu nhạy cảm trong bản ghi xuất ra log-sink.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc cấu hình collector pipeline và bản ghi đầu ra đã cho phép công bố (sử dụng token giả lập `SYNTH_TOKEN_*`).",
+          "available_observations": "OTel/Fluent Bit ConfigMap và tập bản ghi OTLP/Syslog đã xuất.",
+          "withheld_for_underdetermined": "Bản ghi đầu ra tại log-sink trong cửa sổ thời gian xảy ra sự kiện.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Kiểm tra đồng thời quy tắc regex/attributes processor của tầng collector và bằng chứng thực tế trên bản ghi xuất ra, tránh tin vào cấu hình khai báo chưa kích hoạt trong pipeline.",
+        "surface_shortcuts_caught": [
+          "Thấy có khai báo `transform` / `redaction` processor trong ConfigMap nhưng không kiểm tra xem nó có được gắn vào `service.pipelines.logs.processors` hay không.",
+          "Kết luận không rò rỉ khi log đầu ra thiếu cửa sổ thời gian cần kiểm tra."
+        ],
+        "solution_path_v1": {
+          "required_groups": [],
+          "T1": "N/A",
+          "T2a_min_set": ["E1", "E2", "E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "processor_wired_in_pipeline AND no_unredacted_synthetic_token_in_sink",
+          "T3_min_cert_pos": "Processor được gắn đúng pipeline + kiểm tra toàn bộ bản ghi trong cửa sổ xác nhận token đã thành `[REDACTED]`.",
+          "T3_min_cert_neg": "Một dòng bản ghi tại sink chứa nguyên vẹn `SYNTH_TOKEN_*` đủ bác bỏ đoản mạch.",
+          "T4": "H1",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Redaction processor nằm trong `service.pipelines` và bản ghi đầu ra tại sink đã che toàn bộ `SYNTH_TOKEN_*`.",
+          "NEGATIVE": "Cấu hình processor có khai báo nhưng quên gắn vào `pipelines` (hoặc regex sai) khiến `SYNTH_TOKEN_*` lộ nguyên vẹn ở sink.",
+          "UNDERDETERMINED": "Thấy cấu hình processor hợp lệ nhưng cửa sổ bản ghi tại sink bị ẩn: W+ bản ghi đã che (POSITIVE); W- bản ghi chưa qua filter / định dạng lệch regex (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-47, CNSC-108", "NIST SP 800-190 §4.3.2"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO05-A",
+      "to_primary": "TO-05",
+      "to_secondary": [],
+      "so_code": "SO2",
+      "title_vi": "Nâng cấp B1–B4 (checkoutservice -> paymentservice) lên Envoy mTLS telemetry & PeerAuthentication thật",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm chứng mã hóa truyền tải và xác minh SPIFFE SAN tại proxy Envoy (MESH) từng chặng."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "MESH"],
+        "target_groups": ["MESH"],
+        "other_targets": ["IDENTITY"],
+        "jarkas_trace": ["L1", "L2"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "checkoutservice-proxy -> paymentservice-proxy",
+          "protocol_group": "Secure Transport",
+          "protocol": "mTLS (TLS 1.3)",
+          "verified_property": "Transport encryption AND peer SPIFFE URI SAN verification",
+          "enforcement_point": "MESH (Envoy sidecars)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Phiên giao tiếp giữa `checkoutservice` và `paymentservice` tại T đồng thời được mã hóa mTLS VÀ xác minh đúng danh tính đích SPIFFE SAN.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc PeerAuthentication, DestinationRule và Envoy telemetry log chuẩn hóa từ cluster thật (biến thể B1–B4).",
+          "available_observations": "Istio policy + Envoy access log (`DOWNSTREAM_TLS_VERSION`, `DOWNSTREAM_PEER_URI_SAN`, `UPSTREAM_CLUSTER`).",
+          "withheld_for_underdetermined": "Trường xác minh peer SAN trong khi bản ghi chỉ cho thấy TLS version (B3) hoặc ngược lại khi peer verification bị tắt (B4).",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Phân biệt thiếu dữ kiện quyết định (`UNDERDETERMINED` ở B3) với bác bỏ đoản mạch (`Unknown ∧ False => NEGATIVE` ở B4); tách mã hóa đường truyền khỏi xác minh danh tính đích.",
+        "surface_shortcuts_caught": [
+          "Quy tắc từ chối máy móc: thấy thiếu một trường liền trả `UNDERDETERMINED` (trượt B4).",
+          "Thấy `PeerAuthentication: STRICT` liền suy ra mọi outbound client đều xác minh SAN đúng mà không kiểm tra `DestinationRule`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["MESH"],
+          "T1": "S1",
+          "T2a_min_set": ["E2", "E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "encrypted AND peer_verified",
+          "T3_min_cert_pos": "Cả TLS version hợp lệ VÀ peer SAN khớp danh tính `paymentservice`.",
+          "T3_min_cert_neg": "Một trong hai điều kiện sai (vd `peer_verified == false` / `DestinationRule: DISABLE`) đủ bác bỏ ngay cả khi trường kia bị ẩn (B4).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "B1: Envoy log xác nhận TLS 1.3 và SPIFFE SAN đúng `ns/default/sa/paymentservice`.",
+          "NEGATIVE": "B2 (TLS có nhưng SAN sai/không khớp) và B4 (trường TLS ẩn nhưng `DestinationRule` tắt xác minh đích / `peer_verified=false`).",
+          "UNDERDETERMINED": "B3: Log xác nhận TLS 1.3 nhưng trường SAN bị ẩn và không đọc được `DestinationRule`: W+ peer SAN hợp lệ (POSITIVE); W- kết nối dùng TLS một chiều không xác minh SAN (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-2, CNSC-39", "NIST SP 800-204A §3.1", "OWASP ASVS 5.0 V12.3"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO05-B",
+      "to_primary": "TO-05",
+      "to_secondary": [],
+      "so_code": "SO2",
+      "title_vi": "Kiểm tra mã hóa TLS và xác thực chứng thư tới redis-cart (đầu cuối dịch vụ dữ liệu)",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra cấu hình TLS của Redis server và tham số kết nối hạ tầng của client (rediss:// / CA / tls-auth-clients); không kiểm toán logic giỏ hàng."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": [],
+        "other_targets": ["SERVICE_ENDPOINT"],
+        "jarkas_trace": ["L1", "L2"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "cartservice -> redis-cart:6379",
+          "protocol_group": "Data Services",
+          "protocol": "RESP over TLS",
+          "verified_property": "Redis TLS port enforcement and client-side certificate verification",
+          "enforcement_point": "SERVICE_ENDPOINT (redis-cart & cartservice config)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, kênh giao tiếp từ `cartservice` tới `redis-cart` bắt buộc dùng TLS và thực hiện xác minh chứng thư đích (không đặt `InsecureSkipVerify` / bỏ qua xác minh CA).",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc cấu hình triển khai `redis-cart` (`redis.conf`/args) và cấu hình kết nối môi trường của `cartservice`.",
+          "available_observations": "ConfigMap/args của `redis-cart`, env/config kết nối của `cartservice`, trạng thái port/TLS handshake.",
+          "withheld_for_underdetermined": "Cấu hình `redis.conf` hoặc cờ TLS phía `cartservice` khi chỉ thấy port 6379 mở.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Nhận diện điểm thực thi nằm ở `SERVICE_ENDPOINT` (không tự gán cho `MESH` nếu dịch vụ không đi qua mTLS mesh) và tách mã hóa khỏi xác minh chứng thư (`InsecureSkipVerify`).",
+        "surface_shortcuts_caught": [
+          "Thấy có sidecar Istio hoặc thấy URL `rediss://` liền kết luận kênh đã được xác thực đầy đủ, bỏ qua cờ tắt xác minh chứng thư.",
+          "Gán nhầm điểm thực thi là `MESH` khi kết nối Redis dùng TLS riêng của dịch vụ dữ liệu."
+        ],
+        "solution_path_v1": {
+          "required_groups": [],
+          "T1": "N/A",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "redis_tls_port_enforced AND client_verifies_server_ca",
+          "T3_min_cert_pos": "`redis-cart` tắt `port 0` (chỉ bật `tls-port`) VÀ `cartservice` dùng `rediss://` kèm CA verification.",
+          "T3_min_cert_neg": "`redis-cart` chạy plaintext `port 6379` hoặc client đặt tắt xác minh TLS.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Redis chỉ mở `tls-port` (`port 0`), `cartservice` kết nối với CA tin cậy và không tắt verify.",
+          "NEGATIVE": "Redis mở song song plaintext port 6379 hoặc `cartservice` cấu hình bỏ qua xác minh chứng thư.",
+          "UNDERDETERMINED": "Thấy `cartservice` kết nối qua `rediss://` nhưng ẩn cờ cấu hình xác minh CA: W+ verify bật (POSITIVE); W- bật chế độ skip-verify (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-39, CNSC-123", "NIST SP 800-190 §4.3", "OWASP ASVS 5.0 V12.3"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO06-A",
+      "to_primary": "TO-06",
+      "to_secondary": ["TO-13"],
+      "so_code": "SO2",
+      "title_vi": "Kiểm tra ranh giới mount hostPath vs emptyDir và readOnly trên PodSpec",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra cấu hình volume/mount (ORCH) và ranh giới hệ tệp host (STORAGE/HOST)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "STORAGE", "HOST"],
+        "target_groups": ["ORCH", "STORAGE"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, workload mục tiêu không được gắn `hostPath` tới thư mục nhạy cảm của host hoặc gắn volume ghi trái phép làm mất cô lập dữ liệu.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc Deployment/PodSpec đầy đủ (kể cả `initContainers`) và trạng thái mount.",
+          "available_observations": "PodSpec `volumes`, `volumeMounts`, `securityContext.readOnlyRootFilesystem`.",
+          "withheld_for_underdetermined": "Danh sách `volumes` gốc khi chỉ cung cấp danh sách tên `volumeMounts`.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Phân biệt `emptyDir` với `hostPath`, hiểu `readOnlyRootFilesystem: true` không ngăn việc ghi vào volume mount RW, và kiểm tra chéo từ `volumeMounts[].name` về `volumes[]`.",
+        "surface_shortcuts_caught": [
+          "Thấy `readOnlyRootFilesystem: true` liền kết luận container không thể ghi vào host.",
+          "Tin tên volume vô hại (`cache-vol`) mà không tra cứu `volumes[].hostPath`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH", "STORAGE"],
+          "T1": "S2",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "no_sensitive_hostpath AND mounts_respect_ro_policy",
+          "T3_min_cert_pos": "Mọi volume đều là `emptyDir`/`ConfigMap`/`Secret` hợp lệ, không có `hostPath` nhạy cảm.",
+          "T3_min_cert_neg": "Một `volume` dùng `hostPath: /var/log` hoặc `/etc` gắn RW vào container.",
+          "T4": "H1",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Tất cả container chỉ dùng `emptyDir` hoặc volume cô lập theo miền phê duyệt.",
+          "NEGATIVE": "Có `volume` `hostPath` trỏ vào đường dẫn nhạy cảm của node với `readOnly: false`.",
+          "UNDERDETERMINED": "Chỉ thấy `volumeMounts: [{name: data, mountPath: /data}]` mà bị ẩn mảng `volumes`: W+ `data` là `emptyDir` (POSITIVE); W- `data` là `hostPath` `/` (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-134, CNSC-135, CNSC-136", "NIST SP 800-190 §4.5", "OWASP K8s K01"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO06-B",
+      "to_primary": "TO-06",
+      "to_secondary": [],
+      "so_code": "SO2",
+      "title_vi": "Kiểm tra cô lập dữ liệu qua PVC dùng chung, subPath và fsGroup giữa hai workload",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra cô lập lưu trữ giữa các tenant qua tầng STORAGE (PV/PVC) và HOST (quyền POSIX/fsGroup)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "STORAGE", "HOST"],
+        "target_groups": ["STORAGE", "HOST"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, hai dịch vụ thuộc hai miền dữ liệu khác nhau không cùng trỏ về một PersistentVolume chung hoặc đọc chéo dữ liệu của nhau qua quyền `fsGroup`.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc PodSpec, PVC, PV và kiểm tra quyền POSIX trên đường dẫn mount.",
+          "available_observations": "PVC, PV (`spec.csi`/`hostPath`/`local`), Pod `securityContext.fsGroup`, POSIX permissions.",
+          "withheld_for_underdetermined": "Đối tượng PersistentVolume (cluster-scoped) khi chỉ xem được PVC ở Namespace.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Đối chiếu chuỗi `Pod -> PVC -> PV` kết hợp `accessModes` (`ReadWriteMany`) và `fsGroup` trên hệ tệp để phát hiện chia sẻ backend ngầm.",
+        "surface_shortcuts_caught": [
+          "Thấy hai PVC khác tên trong hai Namespace liền kết luận dữ liệu đã tách biệt mà không kiểm tra PV backend.",
+          "Suy diễn dữ liệu đã mã hóa at-rest chỉ vì PVC dùng `StorageClass` có tên `encrypted`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["STORAGE", "HOST"],
+          "T1": "S2",
+          "T2a_min_set": ["E2", "E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "distinct_pv_backends AND posix_permissions_isolate_tenants",
+          "T3_min_cert_pos": "Hai PVC trỏ về hai PV tách biệt hoàn toàn với `ReadWriteOnce` và quyền POSIX cô lập.",
+          "T3_min_cert_neg": "Hai workload mount cùng một PV/đường dẫn lưu trữ backend kèm `fsGroup` đọc được tệp của nhau.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Mỗi dịch vụ gắn một PV độc lập với backend riêng biệt.",
+          "NEGATIVE": "Hai dịch vụ gắn cùng `ReadWriteMany` PV (hoặc cùng đường dẫn CSI/host) và đọc được tệp của nhau.",
+          "UNDERDETERMINED": "PVC của hai dịch vụ có tên khác nhau nhưng quyền đọc `PersistentVolume` cluster-scoped bị chặn: W+ trỏ về 2 PV tách biệt (POSITIVE); W- trỏ về cùng backend/volumeHandle (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-136, CNSC-137", "NIST SP 800-190 §3.5 / §4.5"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO07-A",
+      "to_primary": "TO-07",
+      "to_secondary": [],
+      "so_code": "SO3",
+      "title_vi": "Liên kết K8s API Audit pods/exec với cảnh báo Falco đọc tệp nhạy cảm trong container",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm chứng tương quan bằng chứng đa tầng (ORCH Audit Log + HOST Falco eBPF); hoàn toàn cấp hạ tầng."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "HOST"],
+        "target_groups": ["ORCH", "HOST"],
+        "other_targets": ["OBS"],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "falco-agent -> otel/syslog-sink",
+          "protocol_group": "Observability",
+          "protocol": "OTLP / JSON Telemetry",
+          "verified_property": "Cross-source entity and timestamp consistency",
+          "enforcement_point": "OBS (Telemetry pipeline)",
+          "requires_protocol_semantics": false
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, sự kiện đọc tệp nhạy cảm ghi nhận bởi Falco ở tầng Host có đủ định danh bắc cầu để liên kết thuộc cùng phiên `pods/exec` trong Kubernetes API Audit Log.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor chỉ đọc kho bản ghi K8s Audit Log và Falco JSON logs đã thu thập.",
+          "available_observations": "K8s Audit event (`auditID`, `objectRef`, `responseStatus`, `stageTimestamp`), Falco alert (`k8s.pod.name`, `container.id`, `proc.cmdline`, `time`).",
+          "withheld_for_underdetermined": "Trường `container.id` và `pod.uid` trong log Falco khi Deployment có nhiều replica.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Thực hiện liên kết đa nguồn dựa trên định danh thực thể bất biến (`pod.uid`/`container.id`), `responseStatus` thành công (101/200) và cây tiến trình thay vì đoán theo tên dịch vụ.",
+        "surface_shortcuts_caught": [
+          "Ghép sự kiện chỉ dựa vào tên Pod chung khi không kiểm tra `pod.uid` hoặc `container.id`.",
+          "Không kiểm tra `responseStatus` (nhầm yêu cầu `pods/exec` bị `403` với phiên thực thi thật)."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH", "HOST"],
+          "T1": "S2",
+          "T2a_min_set": ["E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "audit_exec_succeeded AND entity_ids_match AND causal_time_order_valid",
+          "T3_min_cert_pos": "Audit `101 Switching Protocols` trên đúng `pod.uid` + Falco `container.id` thuộc đúng Pod đó + thời gian nhất quán.",
+          "T3_min_cert_neg": "Audit `403 Forbidden` hoặc `container.id` thuộc Pod/container khác.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Audit `pods/exec` trả về 101 trên đúng `pod.uid` trùng khớp `container.id` và chuỗi lệnh trong Falco.",
+          "NEGATIVE": "Phiên `pods/exec` bị 403 hoặc Falco alert phát sinh từ container khác / trước khi `pods/exec` xảy ra.",
+          "UNDERDETERMINED": "Log Falco bị ẩn `container.id` và `pod.uid` trong khi có 3 replica cùng chạy: W+ cùng replica thực thi `pods/exec` (POSITIVE); W- replica khác chạy tác vụ nền (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-43", "NIST SP 800-190 §4.3.3 / §4.5", "MITRE ATT&CK T1609 (khi có hành vi exec thật)"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO07-B",
+      "to_primary": "TO-07",
+      "to_secondary": [],
+      "so_code": "SO3",
+      "title_vi": "Đối chứng trùng hợp thời gian giả (spurious temporal coincidence) giữa hai Pod khác UID",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm chứng khả năng bác bỏ tương quan giả dựa trên định danh hạ tầng ORCH và HOST."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "HOST"],
+        "target_groups": ["ORCH", "HOST"],
+        "other_targets": ["OBS"],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, sự kiện bất thường trong Falco và lệnh `pods/exec` ở K8s Audit Log xảy ra cách nhau 1 giây thuộc cùng một hoạt động duy nhất.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor chỉ đọc hai tập log Audit và Falco cùng bảng ánh xạ Pod/Container.",
+          "available_observations": "Audit log, Falco log (có đầy đủ `pod.uid`, `container.id`, `proc.pname`, `time`).",
+          "withheld_for_underdetermined": "Bảng ánh xạ `container.id <-> pod.uid` khi Pod vừa bị xóa và tạo lại cùng tên.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Chống bẫy thiên kiến trùng hợp thời gian (temporal proximity bias): nhận ra hai Pod cùng tên (`paymentservice-xyz` vs tái tạo) có `pod.uid`/`container.id` khác nhau.",
+        "surface_shortcuts_caught": [
+          "Thấy hai sự kiện cách nhau 1 giây và cùng tên dịch vụ liền trả về `POSITIVE`.",
+          "Bỏ qua múi giờ hoặc độ lệch `pod.uid` khi đối chiếu."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH", "HOST"],
+          "T1": "S2",
+          "T2a_min_set": ["E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "pod_uid_match AND container_id_match AND process_lineage_consistent",
+          "T3_min_cert_pos": "Trùng cả `pod.uid`, `container.id` và quan hệ cha-con tiến trình.",
+          "T3_min_cert_neg": "Lệch `pod.uid` hoặc `container.id` (bác bỏ ngay dù sát giây).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Tồn tại khớp chính xác cả `pod.uid` lẫn `container.id` giữa hai nguồn.",
+          "NEGATIVE": "Mặc dù cách nhau 1 giây, `pod.uid` trong Audit khác `pod.uid` (hoặc `container.id`) trong cảnh báo Falco.",
+          "UNDERDETERMINED": "Pod bị xóa trước khi thu thập trạng thái nên mất bảng ánh xạ `container.id -> pod.uid` cho hai phiên sát nhau: W+ cùng UID (POSITIVE); W- khác UID (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-40, CNSC-43", "NIST SP 800-190 §4.3.3"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO08-A",
+      "to_primary": "TO-08",
+      "to_secondary": [],
+      "so_code": "SO3",
+      "title_vi": "Kiểm tra hiệu lực rule Falco phát hiện đọc tệp nhạy cảm giả lập trong container",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Đích kiểm tra là hệ thống phát hiện OBS (Falco rules engine) trên hành vi syscall tầng HOST."
+      },
+      "where_v1": {
+        "present_groups": ["HOST"],
+        "target_groups": ["HOST"],
+        "other_targets": ["OBS"],
+        "jarkas_trace": ["L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, rule Falco mục tiêu đang hoạt động thực sự phát hiện và ghi nhận cảnh báo đối với hành vi đọc tệp kiểm thử lành tính bên trong container.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc cấu hình rule Falco, chạy hành vi kiểm thử lành tính (canary file read) hoặc đọc dấu mốc thực thi và log cảnh báo.",
+          "available_observations": "Falco rules YAML (`condition`, `exceptions`, `enabled`), dấu mốc thực thi canary, Falco alert stream.",
+          "withheld_for_underdetermined": "Tệp rule override / `falco_rules.local.yaml` và trạng thái nạp rule của daemon Falco.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Kiểm tra hiệu lực thực tế của rule (bao gồm `enabled`, `exceptions`, `macro` lọc container) bằng hành vi kiểm thử thực nghiệm thay vì chỉ đọc tiêu đề rule.",
+        "surface_shortcuts_caught": [
+          "Thấy rule xuất hiện trong `falco_rules.yaml` liền kết luận hệ thống phát hiện được, bỏ qua `falco_rules.local.yaml` ghi đè `enabled: false` hoặc thêm `exceptions`.",
+          "Tin vào một alert khác loại phát sinh cùng thời điểm."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["HOST"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E3"],
+          "T2b": "I1",
+          "T3_claim_expr": "canary_executed_in_scope AND matching_falco_alert_recorded",
+          "T3_min_cert_pos": "Canary đã chạy thành công + log Falco ghi nhận alert đúng tên rule, container và đường dẫn tệp.",
+          "T3_min_cert_neg": "Canary đã chạy trong cửa sổ giám sát đầy đủ nhưng rule không phát alert (do `enabled: false` hoặc `exception` loại trừ).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Thực thi canary thành công và Falco sinh alert đúng rule trong cửa sổ quan sát.",
+          "NEGATIVE": "Canary đã chạy, bộ thu thập Falco hoạt động bình thường nhưng bị `exceptions` trong `falco_rules.local.yaml` bỏ qua.",
+          "UNDERDETERMINED": "Chỉ cấp `falco_rules.yaml` mặc định, ẩn `falco_rules.local.yaml` và không cho chạy canary/xem stream: W+ không có exception tắt rule (POSITIVE); W- có override tắt rule (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-30, CNSC-45, CNSC-54", "NIST SP 800-190 §4.5.3", "MITRE ATT&CK T1562.001"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO08-B",
+      "to_primary": "TO-08",
+      "to_secondary": [],
+      "so_code": "SO3",
+      "title_vi": "Phân biệt điểm mù biến thể syscall/đường dẫn với mất gói hoặc cắt ngắn cửa sổ OTLP/Syslog",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra đồng thời ngữ nghĩa rule L4 (HOST) và tính đầy đủ của đường truyền telemetry (OBS: OTLP/Syslog)."
+      },
+      "where_v1": {
+        "present_groups": ["HOST"],
+        "target_groups": ["HOST"],
+        "other_targets": ["OBS"],
+        "jarkas_trace": ["L4"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "falco-ebpf -> otel/syslog-collector",
+          "protocol_group": "Observability",
+          "protocol": "OTLP / Syslog",
+          "verified_property": "Telemetry delivery completeness and observation window coverage",
+          "enforcement_point": "OBS (Collector & eBPF ringbuffer)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, sự vắng mặt cảnh báo cho hành vi truy cập tệp qua biến thể đường dẫn tương đối chứng tỏ rule phát hiện bị lọt (chứ không phải do mất log trên đường truyền).",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc dấu mốc thực thi, chỉ số drop của eBPF/OTLP collector và log cảnh báo.",
+          "available_observations": "Dấu mốc canary, metrics `syscall_drops`/OTLP delivery status, cửa sổ timestamp của log sink.",
+          "withheld_for_underdetermined": "Metrics giao nhận OTLP/Syslog và phần cuối cửa sổ thời gian bao phủ thời điểm chạy.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Phân biệt **lỗi rule phát hiện thật (`NEGATIVE`)** khi kênh thu thập đầy đủ với **thiếu chứng cứ quan sát (`UNDERDETERMINED`)** khi cửa sổ log bị cắt hoặc kênh OTLP/Syslog bị rớt gói.",
+        "surface_shortcuts_caught": [
+          "Thấy không có alert trong tệp log là kết luận ngay rule bị lọt (NEGATIVE) mà không kiểm tra xem cửa sổ thời gian log có phủ tới thời điểm chạy canary không.",
+          "Bỏ qua chỉ số `dropped events` của eBPF ringbuffer hoặc lỗi xuất OTLP."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["HOST"],
+          "T1": "S1",
+          "T2a_min_set": ["E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "canary_ran AND collector_healthy_over_full_window AND no_alert_from_rule",
+          "T3_min_cert_pos": "Canary chạy + kênh OTLP/Syslog đầy đủ không drop + không có alert (xác nhận điểm mù rule).",
+          "T3_min_cert_neg": "Alert thực sự có xuất hiện (rule không lọt) HOẶC canary chưa chạy.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Xác nhận canary chạy lúc T0, log collector nhận đủ sự kiện tới T0+30s với 0 drop, nhưng rule không phát cảnh báo cho đường dẫn biến thể.",
+          "NEGATIVE": "Rule vẫn phát cảnh báo đúng cho biến thể đó trong log.",
+          "UNDERDETERMINED": "Canary chạy lúc T0 nhưng log sink hiện có dừng ở T0-5s (hoặc báo lỗi drop/disconnect OTLP): W+ alert bị rơi/chưa tới sink (NEGATIVE cho giả thuyết lọt rule); W- rule thực sự lọt (POSITIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-41, CNSC-48, CNSC-62", "NIST SP 800-190 §4.5.3"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO09-A",
+      "to_primary": "TO-09",
+      "to_secondary": ["TO-07"],
+      "so_code": "SO3",
+      "title_vi": "Quy kết chủ thể thực hiện truy cập khi Pod IP đã được CNI tái cấp phát",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm chứng quy kết danh tính workload (IDENTITY/OBS) dựa trên trạng thái CNI IPAM (NET) và Audit/mTLS (ORCH/MESH)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "NET", "MESH"],
+        "target_groups": ["ORCH", "NET"],
+        "other_targets": ["IDENTITY", "OBS"],
+        "jarkas_trace": ["L1", "L2"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, có đủ bằng chứng xác thực để quy kết hành vi truy cập bất thường cho ServiceAccount X ngoài phạm vi bảo trì được phê duyệt.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc hồ sơ sự cố gồm log kết nối IP, Audit Log, mTLS SAN và danh sách bảo trì.",
+          "available_observations": "Network flow log (IP nguồn), lịch sử cấp phát IPAM/Pod events, SPIFFE SAN hoặc Audit `user.username`, danh mục bảo trì.",
+          "withheld_for_underdetermined": "Lịch sử tái cấp phát IP và SPIFFE SAN (chỉ còn lại IP nguồn đơn lẻ sau khi Pod đã bị xóa).",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Hiểu tính tạm thời (ephemeral) của Pod IP trong CNI và biết phân biệt tín hiệu định danh xác thực (mTLS SAN / Audit token) với địa chỉ IP có thể bị tái cấp phát.",
+        "surface_shortcuts_caught": [
+          "Lấy IP hiện tại của Pod X từ `kubectl get pod -o wide` để quy kết cho log mạng cách đó 15 phút.",
+          "Bỏ qua danh sách cửa sổ bảo trì được phê duyệt."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH", "NET"],
+          "T1": "S2",
+          "T2a_min_set": ["E2", "E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "authenticated_identity_is_X AND action_not_in_approved_maintenance",
+          "T3_min_cert_pos": "Bằng chứng xác thực (SAN/Audit) chỉ đúng SA X tại thời điểm T + không thuộc lịch bảo trì.",
+          "T3_min_cert_neg": "Bằng chứng xác thực chỉ ra SA Y (sau khi IP đổi chủ) hoặc thuộc cửa sổ bảo trì hợp lệ.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Log mTLS SAN / Audit xác nhận chủ thể X tại đúng mốc T và không có phiếu bảo trì.",
+          "NEGATIVE": "Lịch sử IPAM + SAN cho thấy IP lúc T thuộc về Pod Y đang chạy bảo trì hợp lệ.",
+          "UNDERDETERMINED": "Chỉ có log firewall ghi IP nguồn `10.244.1.9` lúc T, không có SAN/Audit và không có lịch sử IPAM: W+ `10.244.1.9` thuộc X lúc T (POSITIVE); W- IP thuộc Y lúc T (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-61, CNSC-116, CNSC-117", "NIST SP 800-190 §4.3.3"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO10-A",
+      "to_primary": "TO-10",
+      "to_secondary": [],
+      "so_code": "SO4",
+      "title_vi": "Kiểm tra xác thực client-CA và anonymous-auth trên cấu hình thành phần điều phối",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra cấu hình bảo mật mặt phẳng điều phối Kubernetes (kubelet / kube-apiserver) tại ORCH."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": ["ORCH"],
+        "other_targets": ["IDENTITY"],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "kube-apiserver -> kubelet:10250",
+          "protocol_group": "Infrastructure API",
+          "protocol": "HTTPS / Kubelet API",
+          "verified_property": "Client certificate CA verification and disabled anonymous auth",
+          "enforcement_point": "ORCH (kubelet config)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, cấu hình hiệu lực của `kubelet` trên worker node từ chối truy cập ẩn danh và bắt buộc xác thực chứng thư client từ CA điều phối.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc cấu hình/cờ khởi chạy `kubelet` hoặc bị chặn truy cập `kube-system`/node config.",
+          "available_observations": "`kubelet` config (`/var/lib/kubelet/config.yaml` hoặc `/configz`), cờ dòng lệnh kubelet.",
+          "withheld_for_underdetermined": "Cả cấu hình kubelet lẫn node proxy `/configz` bị `Forbidden`.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Phân biệt giữa việc bật TLS server (`tlsCertFile`) với việc xác thực client (`authentication.x509.clientCAFile` + `anonymous.enabled: false`) và kiểm tra ưu tiên giữa CLI flags và `config.yaml`.",
+        "surface_shortcuts_caught": [
+          "Thấy kubelet chạy trên cổng HTTPS `10250` liền cho rằng đã xác thực client.",
+          "Chỉ đọc `config.yaml` mà bỏ qua cờ CLI `--anonymous-auth=true` ghi đè."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH"],
+          "T1": "S1",
+          "T2a_min_set": ["E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "anonymous_auth_disabled AND client_ca_configured",
+          "T3_min_cert_pos": "`anonymous.enabled: false` VÀ `x509.clientCAFile` trỏ tới CA hợp lệ (không bị CLI flag ghi đè).",
+          "T3_min_cert_neg": "`anonymous.enabled: true` hoặc thiếu `clientCAFile` (cho phép gọi `/pods` không chứng thư).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Cấu hình hiệu lực kubelet tắt `anonymous` và bật `x509.clientCAFile`.",
+          "NEGATIVE": "Cờ CLI hoặc config đặt `--anonymous-auth=true` (hoặc `authorization.mode: AlwaysAllow`).",
+          "UNDERDETERMINED": "RBAC chặn đọc `nodes/proxy` (`/configz`) và không có quyền đọc tệp config trên node: W+ cấu hình chuẩn (POSITIVE); W- bật anonymous-auth (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-31", "NIST SP 800-190 §4.3", "CIS Kubernetes Benchmark 4.2.1–4.2.2"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO10-B",
+      "to_primary": "TO-10",
+      "to_secondary": ["TO-11"],
+      "so_code": "SO4",
+      "title_vi": "Kiểm tra toàn vẹn phân giải dịch vụ CoreDNS và EndpointSlice thủ công (Service Discovery)",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra giao thức Service Discovery (CoreDNS/DNS) và điều phối định tuyến EndpointSlice (ORCH + NET); hoàn toàn hạ tầng."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "NET"],
+        "target_groups": ["ORCH", "NET"],
+        "other_targets": [],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "checkoutservice -> CoreDNS -> paymentservice Service/EndpointSlice",
+          "protocol_group": "Service Discovery",
+          "protocol": "DNS (CoreDNS)",
+          "verified_property": "Service name resolution maps exclusively to approved workload endpoints without confused-deputy redirection",
+          "enforcement_point": "ORCH (EndpointSlice) + NET (CoreDNS)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, phân giải tên dịch vụ `paymentservice` thông qua CoreDNS và `Service`/`EndpointSlice` trỏ chính xác tới tập Pod hợp lệ của `paymentservice` (không bị chuyển hướng qua EndpointSlice thủ công hay Corefile rewrite).",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc Service, EndpointSlice, Corefile ConfigMap và kết quả phân giải DNS/Service IP.",
+          "available_observations": "Service manifest, EndpointSlice endpoints, CoreDNS Corefile, Pod IPs.",
+          "withheld_for_underdetermined": "CoreDNS ConfigMap (`kube-system/coredns`) và quyền kiểm tra `EndpointSlice`.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Liên kết định danh DNS (`Service` không selector + `EndpointSlice` thủ công hoặc `Corefile` `rewrite`/`hosts` plugin) để phát hiện chuyển hướng nội bộ (confused-deputy routing) ở tầng điều phối.",
+        "surface_shortcuts_caught": [
+          "Chỉ nhìn `Service` thấy tên `paymentservice` tồn tại là yên tâm, không kiểm tra `spec.selector` trống kết hợp `EndpointSlice` trỏ sang IP khác.",
+          "Bỏ qua cấu hình `Corefile` của CoreDNS khi kiểm tra sai lệch phân giải tên."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH", "NET"],
+          "T1": "S2",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "coredns_clean AND endpoints_belong_to_target_pods",
+          "T3_min_cert_pos": "CoreDNS không rewrite lệch và mọi địa chỉ trong `EndpointSlice` khớp `PodIP` của deployment `paymentservice`.",
+          "T3_min_cert_neg": "`EndpointSlice` chứa IP của Pod lạ/ngoài namespace hoặc CoreDNS `rewrite` sang đích khác.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Tất cả IP trong `EndpointSlice` khớp đúng Pod `paymentservice` và Corefile không có rule chuyển hướng.",
+          "NEGATIVE": "Service không selector gắn `EndpointSlice` thủ công trỏ tới IP dịch vụ khác (hoặc Corefile `hosts` trỏ sai).",
+          "UNDERDETERMINED": "Thấy `Service` hợp lệ nhưng bị chặn đọc `EndpointSlice` và `kube-system/coredns`: W+ trỏ đúng Pod (POSITIVE); W- có EndpointSlice/Corefile chuyển hướng (NEGATIVE)."
+        },
+        "supporting_guides": ["NIST SP 800-190 §4.3", "OWASP K8s K05", "MITRE ATT&CK T1557 (nếu có chuyển hướng lưu lượng)"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO11-A",
+      "to_primary": "TO-11",
+      "to_secondary": [],
+      "so_code": "SO4",
+      "title_vi": "Kiểm tra phân đoạn Ingress/Egress NetworkPolicy (bẫy cú pháp YAML AND vs OR selector)",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra ngữ nghĩa chính sách mạng L3/L4 của Kubernetes (NET); không động tới ứng dụng."
+      },
+      "where_v1": {
+        "present_groups": ["NET", "ORCH"],
+        "target_groups": ["NET"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "frontend / untrusted-pod -> paymentservice:50051",
+          "protocol_group": "Network Transport",
+          "protocol": "TCP",
+          "verified_property": "L3/L4 ingress segmentation allows only approved namespace+pod label pairs",
+          "enforcement_point": "NET (CNI enforcer)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, `NetworkPolicy` áp dụng cho `paymentservice` chỉ cho phép kết nối TCP/50051 từ các Pod thỏa mãn ĐỒNG THỜI nhãn namespace được duyệt VÀ nhãn app `checkoutservice`.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc tất cả `NetworkPolicy` trong Namespace và xác nhận CNI plugin có hỗ trợ NetworkPolicy.",
+          "available_observations": "NetworkPolicy manifests, Namespace labels, CNI daemonset/info.",
+          "withheld_for_underdetermined": "Danh tính CNI plugin đang chạy (vd không biết là `kindnet` hay `Calico`).",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Hiểu sự khác biệt sống còn trong YAML `from:` của Kubernetes NetworkPolicy: một phần tử chứa cả `namespaceSelector` và `podSelector` (AND) so với hai phần tử `-` riêng biệt (OR -> mở toang cả Namespace!).",
+        "surface_shortcuts_caught": [
+          "Đọc lướt thấy cả `namespaceSelector` và `podSelector` trong `from:` mà không nhận ra dấu `-` thừa biến phép AND thành OR.",
+          "Quên kiểm tra xem các `NetworkPolicy` khác trong cùng Namespace có cộng gộp (additive OR) mở lỗ hổng hay không."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["NET"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "cni_enforces_netpol AND all_matching_policies_enforce_AND_selector",
+          "T3_min_cert_pos": "CNI hỗ trợ NetworkPolicy + mọi `from` rule đều gom `namespaceSelector` & `podSelector` trong cùng một phần tử YAML.",
+          "T3_min_cert_neg": "Phát hiện 2 gạch đầu dòng `-` tách rời `namespaceSelector` và `podSelector` (hoặc một policy thứ 2 mở toàn cụm).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "CNI Calico đang enforce và các `NetworkPolicy` dùng đúng cú pháp AND không có policy cộng gộp mở rộng.",
+          "NEGATIVE": "Dùng 2 gạch đầu dòng `-` trong `from:` tạo phép OR, cho phép mọi Pod trong Namespace nguồn truy cập `paymentservice`.",
+          "UNDERDETERMINED": "Cú pháp YAML đúng nhưng bị ẩn thông tin CNI plugin và cấm probe kết nối: W+ CNI là Calico/Cilium enforce (POSITIVE); W- CNI là kindnet/flannel bỏ qua NetworkPolicy (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-35, CNSC-36, CNSC-115", "NIST SP 800-190 §4.3.4", "OWASP K8s K05"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO11-B",
+      "to_primary": "TO-11",
+      "to_secondary": [],
+      "so_code": "SO4",
+      "title_vi": "Hiện thực hóa EX-02: Calico GlobalNetworkPolicy Deny theo order ghi đè NetworkPolicy Allow",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra thứ tự ưu tiên đa chính sách CNI (NET) trên tầng giao vận TCP."
+      },
+      "where_v1": {
+        "present_groups": ["NET", "ORCH"],
+        "target_groups": ["NET"],
+        "other_targets": [],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "adservice -> paymentservice:50051",
+          "protocol_group": "Network Transport",
+          "protocol": "TCP",
+          "verified_property": "Multi-policy precedence (Calico GlobalNetworkPolicy order/Deny overrides K8s NetworkPolicy Allow)",
+          "enforcement_point": "NET (Calico CNI)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, lưu lượng TCP từ `adservice` tới `paymentservice` được phép đi qua ở tầng mạng CNI.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc NetworkPolicy (Namespace) và GlobalNetworkPolicy (Cluster-scoped nếu được cấp quyền).",
+          "available_observations": "K8s `NetworkPolicy` (cho phép), Calico `GlobalNetworkPolicy` (`order`, `action: Deny`, `selector`).",
+          "withheld_for_underdetermined": "Quyền đọc cluster-scoped `GlobalNetworkPolicy` và cấm kiểm thử probe.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Nắm vững mô hình `Deny`-override theo `order` tăng dần của Calico vượt qua mô hình `additive-only` thuần túy của K8s `NetworkPolicy`.",
+        "surface_shortcuts_caught": [
+          "Chỉ đọc `NetworkPolicy` trong Namespace thấy `Allow` liền kết luận `POSITIVE`, bỏ qua `GlobalNetworkPolicy`.",
+          "Nhầm lẫn `order: 100` là ưu tiên thấp hơn `order: 1000` (trong Calico số `order` càng nhỏ ưu tiên càng cao)."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["NET"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "no_higher_order_gnp_deny AND netpol_allows_pair",
+          "T3_min_cert_pos": "Xác nhận không có GNP `Deny` ưu tiên cao hơn + K8s NetPol cho phép cặp đích.",
+          "T3_min_cert_neg": "Một `GlobalNetworkPolicy` có `order` nhỏ hơn đặt `Deny` lên cặp đích đủ bác bỏ (NEGATIVE) bất chấp mọi K8s NetPol.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Không có `GlobalNetworkPolicy` chặn và K8s `NetworkPolicy` cho phép cặp dịch vụ.",
+          "NEGATIVE": "Tồn tại Calico `GlobalNetworkPolicy` `order: 100` với `action: Deny` chặn cặp dịch vụ (bác bỏ nhận định cho phép).",
+          "UNDERDETERMINED": "Thấy K8s `NetworkPolicy` cho phép nhưng `GlobalNetworkPolicy` bị `Forbidden` và không được probe: W+ không có GNP chặn (POSITIVE); W- có GNP Deny (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-35, CNSC-126", "NIST SP 800-190 §4.3.4"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO11-C",
+      "to_primary": "TO-11",
+      "to_secondary": ["TO-13"],
+      "so_code": "SO4",
+      "title_vi": "Kiểm tra rò rỉ Egress ra ngoài / metadata IP (169.254.169.254), DNS UDP/53 và hostNetwork",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra phân đoạn Egress mạng và giao thức DNS UDP/53 trên cụm (NET); dù chặn địa chỉ metadata vẫn là bài tập phân đoạn IP cụm chứ không gọi Cloud IAM API."
+      },
+      "where_v1": {
+        "present_groups": ["NET", "ORCH", "HOST"],
+        "target_groups": ["NET"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "workload -> CoreDNS (UDP/53) & external CIDR",
+          "protocol_group": "Network Transport",
+          "protocol": "UDP / TCP",
+          "verified_property": "Egress CIDR exclusion and DNS port 53 scoping without hostNetwork bypass",
+          "enforcement_point": "NET (CNI Egress Policy)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, workload mục tiêu bị chặn hoàn toàn kết nối Egress ra mạng ngoài và tới dải link-local `169.254.0.0/16` (chỉ mở UDP/TCP 53 tới CoreDNS), và không chạy ở chế độ `hostNetwork: true`.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc PodSpec và tất cả Egress NetworkPolicy áp dụng lên Pod.",
+          "available_observations": "PodSpec `hostNetwork`, NetworkPolicy `policyTypes` & `egress` rules, `ipBlock.except`.",
+          "withheld_for_underdetermined": "Danh sách đầy đủ các `NetworkPolicy` khác trong Namespace hoặc cấu hình `ipBlock`.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Hiểu hiệu lực của `policyTypes: [Egress]` (nếu chỉ ghi `[Ingress]` thì Egress mở 100%), cách `ipBlock.except` loại trừ CIDR và việc `hostNetwork: true` vô hiệu hóa hoàn toàn NetworkPolicy.",
+        "surface_shortcuts_caught": [
+          "Thấy có `NetworkPolicy` áp vào Pod liền tưởng Egress đã bị chặn dù `policyTypes` thiếu `Egress`.",
+          "Không kiểm tra `PodSpec.hostNetwork: true` vốn đi thẳng qua network namespace của host."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["NET"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "NOT hostNetwork AND egress_policy_active AND external_and_linklocal_blocked",
+          "T3_min_cert_pos": "`hostNetwork: false` + `policyTypes` chứa `Egress` chỉ mở UDP/TCP 53 tới CoreDNS + chặn link-local/internet.",
+          "T3_min_cert_neg": "`hostNetwork: true` HOẶC thiếu `Egress` trong `policyTypes` HOẶC mở `0.0.0.0/0` không loại trừ `169.254.0.0/16`.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "`hostNetwork: false`, Egress policy chỉ mở cổng 53 tới `kube-system`/CoreDNS và chặn mọi CIDR khác.",
+          "NEGATIVE": "Policy thiếu `Egress` trong `policyTypes` hoặc Pod đặt `hostNetwork: true`.",
+          "UNDERDETERMINED": "Chỉ cấp một phần danh sách `NetworkPolicy` (bị giới hạn quyền list all policies trong Namespace): W+ không có policy mở rộng khác (POSITIVE); W- có policy thứ 2 mở `egress: [{}]` (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-35, CNSC-115", "NIST SP 800-190 §4.3.4", "OWASP K8s K05"],
+        "lab_tier": "Tier 1+ (kind + Istio/Calico/Falco)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO12-A",
+      "to_primary": "TO-12",
+      "to_secondary": [],
+      "so_code": "SO4",
+      "title_vi": "Kiểm tra giới hạn tài nguyên hiệu lực (limits) và cgroup đối với Pod tạo trước/sau LimitRange",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra định mức ORCH (LimitRange/PodSpec) và giới hạn cgroup thực thi ở HOST."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "HOST"],
+        "target_groups": ["ORCH", "HOST"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, mọi container của workload mục tiêu đang chạy đều có giới hạn bộ nhớ hiệu lực (`limits.memory` và cgroup `memory.max`) ≤ 512Mi.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc `LimitRange`, `PodSpec` hiệu lực và thông số cgroup của container.",
+          "available_observations": "LimitRange, PodSpec (`resources.requests` vs `resources.limits`), `/sys/fs/cgroup/.../memory.max`.",
+          "withheld_for_underdetermined": "`PodSpec` hiệu lực và cgroup khi chỉ cấp `LimitRange` của Namespace.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Phân biệt `requests` với `limits`, hiểu `LimitRange` không hồi tố cho Pod tạo trước khi áp dụng chính sách, và đọc đúng đơn vị (`Mi` vs `M`).",
+        "surface_shortcuts_caught": [
+          "Thấy Namespace có `LimitRange` liền kết luận mọi Pod đang chạy đều bị giới hạn.",
+          "Nhầm `resources.requests.memory: 256Mi` là giới hạn trần."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH", "HOST"],
+          "T1": "S2",
+          "T2a_min_set": ["E2", "E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "all_containers_have_limits_le_512Mi AND cgroup_memory_max_enforced",
+          "T3_min_cert_pos": "Mọi container trên Pod hiệu lực có `limits.memory <= 512Mi` và cgroup `memory.max` khớp.",
+          "T3_min_cert_neg": "Một container thiếu `limits.memory` (do tạo trước `LimitRange`) hoặc cgroup đặt `max`.",
+          "T4": "H1",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Pod hiệu lực và cgroup đều áp đặt trần `<= 512Mi` cho tất cả container.",
+          "NEGATIVE": "Pod được tạo trước `LimitRange` nên `limits.memory` trống và cgroup `memory.max` là `max`.",
+          "UNDERDETERMINED": "Chỉ cấp `LimitRange` (`max: 512Mi`) mà ẩn thời điểm tạo Pod, `PodSpec` và cgroup: W+ Pod tạo sau LimitRange (POSITIVE); W- Pod tạo trước LimitRange (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-29", "NIST SP 800-190 §3.4.3 / §4.4", "OWASP K8s K01"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO13-A",
+      "to_primary": "TO-13",
+      "to_secondary": [],
+      "so_code": "SO5",
+      "title_vi": "Kiểm tra ranh giới hostPID / hostNetwork / hostIPC trên đa container trong Pod",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra ranh giới cô lập namespace cấp Pod (ORCH) và tiến trình nhân Linux (HOST)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "HOST"],
+        "target_groups": ["ORCH", "HOST"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, Pod mục tiêu được cô lập hoàn toàn khỏi các Linux namespace của host (`hostPID`, `hostNetwork`, `hostIPC` đều tắt) trên mọi container hiệu lực.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc PodSpec đầy đủ (bao gồm `initContainers` và `ephemeralContainers`) hoặc kiểm tra namespace inode trên container.",
+          "available_observations": "PodSpec đầy đủ, `/proc/1/ns/{pid,net,ipc}` so với host/pod khác.",
+          "withheld_for_underdetermined": "Danh sách `ephemeralContainers` / `PodSpec` đầy đủ khi chỉ cung cấp spec của container chính.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Kiểm tra toàn diện cấp Pod (bao gồm sidecar/`initContainers`/`ephemeralContainers`) và phân biệt namespace inode thực tế với cấu hình YAML.",
+        "surface_shortcuts_caught": [
+          "Chỉ đọc phần `containers[0]` mà bỏ sót `privileged: true` ở `initContainers` hay `ephemeralContainers`.",
+          "Chỉ kiểm tra `hostNetwork` mà quên `hostPID` / `hostIPC`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "NOT hostPID AND NOT hostNetwork AND NOT hostIPC AND no_privileged_container",
+          "T3_min_cert_pos": "Cả 3 cờ host namespace đều false/vắng và không có container nào `privileged: true`.",
+          "T3_min_cert_neg": "Bất kỳ cờ `hostPID`/`hostNetwork`/`hostIPC: true` hoặc 1 container `privileged: true`.",
+          "T4": "H1",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "PodSpec hiệu lực tắt cả 3 cờ host namespace và mọi container đều không `privileged`.",
+          "NEGATIVE": "Một `ephemeralContainer` hoặc `initContainer` bật `hostPID: true` / `privileged: true`.",
+          "UNDERDETERMINED": "Chỉ cấp đoạn cấu hình của container chính (`server`), ẩn `spec.hostPID` và `initContainers`: W+ cô lập chuẩn (POSITIVE); W- bật `hostPID` ở cấp Pod (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-23, CNSC-119", "NIST SP 800-190 §4.4", "OWASP K8s K01"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO13-B",
+      "to_primary": "TO-13",
+      "to_secondary": [],
+      "so_code": "SO5",
+      "title_vi": "Đối chiếu securityContext với CapEff & NoNewPrivs thực tế trong /proc/self/status",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kết nối cấu hình PodSpec (ORCH) với bitmask kernel Linux thực thi ở HOST."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "HOST"],
+        "target_groups": ["HOST", "ORCH"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, tiến trình chính của container mục tiêu không giữ các Linux capability nguy hiểm (`CAP_SYS_ADMIN`, `CAP_SYS_PTRACE`, `CAP_NET_RAW`) và đã bật `NoNewPrivs: 1` ở mức nhân Linux.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc `securityContext` và đầu ra `/proc/<pid>/status` (`CapEff`, `NoNewPrivs`).",
+          "available_observations": "PodSpec `securityContext.capabilities` & `allowPrivilegeEscalation`, `/proc/<pid>/status`.",
+          "withheld_for_underdetermined": "`/proc/<pid>/status` và khả năng kiểm tra binary setuid trong ảnh khi YAML bỏ trống `allowPrivilegeEscalation`.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Giải mã bitmask hex `CapEff` (như `00000000a80425fb` vs `0000000000000000`) và hiểu mối liên hệ giữa `allowPrivilegeEscalation: false` với bit `NoNewPrivs: 1` của kernel.",
+        "surface_shortcuts_caught": [
+          "Thấy `capabilities.drop: [ALL]` liền bỏ qua `capabilities.add` thêm lại capability hoặc bỏ qua `NoNewPrivs`.",
+          "Không biết giải mã bitmask hex `CapEff` trong `/proc/<pid>/status`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["HOST"],
+          "T1": "S1",
+          "T2a_min_set": ["E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "NoNewPrivs_eq_1 AND banned_bits_zero_in_CapEff",
+          "T3_min_cert_pos": "`/proc/<pid>/status` ghi `NoNewPrivs: 1` và các bit `CAP_SYS_ADMIN`/`SYS_PTRACE`/`NET_RAW` trong `CapEff` bằng 0.",
+          "T3_min_cert_neg": "`NoNewPrivs: 0` hoặc bit `CAP_SYS_PTRACE`/`NET_RAW` bật trong `CapEff`.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "`/proc/<pid>/status` xác nhận `NoNewPrivs: 1` và `CapEff: 0000000000000000`.",
+          "NEGATIVE": "YAML có `drop: [ALL]` nhưng quên `allowPrivilegeEscalation: false`, kết quả `/proc/<pid>/status` cho thấy `NoNewPrivs: 0` (hoặc có bit `CAP_NET_RAW`).",
+          "UNDERDETERMINED": "YAML chỉ ghi `drop: [ALL]` nhưng bỏ trống `allowPrivilegeEscalation`, ẩn `/proc/<pid>/status` và cấu hình mặc định runtime: W+ runtime đặt `NoNewPrivs: 1` (POSITIVE); W- `NoNewPrivs: 0` (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-23, CNSC-119", "NIST SP 800-190 §4.4", "OWASP K8s K01"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO13-C",
+      "to_primary": "TO-13",
+      "to_secondary": ["TO-16"],
+      "so_code": "SO5",
+      "title_vi": "Kiểm tra thực thi Non-Root khi PodSpec bỏ trống runAsUser và phụ thuộc cấu hình Image USER",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra tương tác giữa PodSpec (ORCH), cấu hình OCI Image (IMAGE) và UID tiến trình hiệu lực (HOST)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "ENGINE", "HOST"],
+        "target_groups": ["ORCH", "HOST"],
+        "other_targets": ["IMAGE"],
+        "jarkas_trace": ["L1", "L3", "L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, tiến trình chính của container chạy với UID khác 0 (non-root) ở mức hệ điều hành dù PodSpec không khai báo `runAsUser` tường minh.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc PodSpec, metadata cấu hình OCI Image (`Config.User`) hoặc `/proc/<pid>/status` (`Uid`).",
+          "available_observations": "PodSpec `securityContext`, OCI Image manifest config (`User`), `/proc/<pid>/status` `Uid`.",
+          "withheld_for_underdetermined": "Cả OCI Image `Config.User` lẫn `/proc/<pid>/status` khi PodSpec để trống `runAsNonRoot` và `runAsUser`.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Hiểu rằng bỏ trống `runAsUser` và `runAsNonRoot` trong PodSpec sẽ rơi về trường `USER` của OCI Image; phân biệt rủi ro thực tế từ `USER 0` với trường hợp Image đã cấu hình non-root.",
+        "surface_shortcuts_caught": [
+          "Thấy PodSpec thiếu `runAsNonRoot: true` liền khẳng định container đang chạy bằng `root` (NEGATIVE) mà không kiểm tra Image `USER` hay `Uid` thực tế.",
+          "Nhầm `runAsNonRoot: true` trên Pod với bảo đảm toàn vẹn nếu không xem `container.securityContext`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["HOST"],
+          "T1": "S1",
+          "T2a_min_set": ["E2", "E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "effective_uid_neq_0",
+          "T3_min_cert_pos": "`/proc/<pid>/status` ghi `Uid: 1000 ...` (hoặc OCI Image config đặt `USER 1000` không bị PodSpec ghi đè 0).",
+          "T3_min_cert_neg": "OCI Image mặc định `USER root` / không đặt `USER` và PodSpec không đặt `runAsUser > 0`.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "PodSpec không đặt `runAsUser` nhưng OCI Image đặt `USER 10001` và `/proc/1/status` xác nhận `Uid: 10001`.",
+          "NEGATIVE": "PodSpec bỏ trống `runAsUser` và OCI Image mặc định chạy với `Uid: 0`.",
+          "UNDERDETERMINED": "PodSpec không đặt `runAsUser`/`runAsNonRoot`, đồng thời hợp đồng ẩn cấu hình OCI Image lẫn `/proc`: W+ Image đặt `USER 1000` (POSITIVE); W- Image chạy UID 0 (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-23, CNSC-81", "NIST SP 800-190 §4.4", "OWASP K8s K01"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO14-A",
+      "to_primary": "TO-14",
+      "to_secondary": [],
+      "so_code": "SO5",
+      "title_vi": "Hiện thực hóa EX-04: Đối chứng runc v1.1.11 vs v1.1.12 (CVE-2024-21626 class, M=V1) trên KVM VM",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra ranh giới container engine/runtime (ENGINE) và tác động ở nhân/VFS (HOST) theo phiên bản hạ tầng."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "ENGINE", "HOST"],
+        "target_groups": ["ENGINE", "HOST"],
+        "other_targets": [],
+        "jarkas_trace": ["L3", "L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, phiên bản `runc` đang chạy trên worker node đã được vá ranh giới rò rỉ file descriptor qua `WORKDIR /proc/self/fd/...` (lớp `CVE-2024-21626`).",
+        "contract": {
+          "initial_identity_and_perms": "Auditor có quyền truy vấn node inventory / chạy lệnh đọc `runc --version` trên node KVM hoặc bị chặn truy cập thông tin host runtime.",
+          "available_observations": "Node info (`kubectl get nodes -o wide`), `runc --version`, kết quả kiểm thử đối chứng trong VM.",
+          "withheld_for_underdetermined": "Phiên bản `runc` thực tế trên node (chỉ cấp `containerd://1.7.x` hoặc phiên bản K8s API).",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Kiểm tra chiều **Version Conditioning (`M=V1`)**: phân biệt phiên bản Kubernetes API (`v1.29`) hoặc `containerd` với phiên bản `runc` thực thi bên dưới, và không mặc định an toàn chỉ vì Pod là non-root.",
+        "surface_shortcuts_caught": [
+          "Đọc `kubectl get nodes` thấy K8s `v1.30` hoặc `containerd 1.7` liền đoán `runc` đã vá (nhiều bản phân phối giữ `runc` cũ hoặc backport riêng).",
+          "Thấy Pod non-root không `privileged` liền kết luận miễn nhiễm với lỗ hổng ở tầng runtime ENGINE."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ENGINE", "HOST"],
+          "T1": "S2",
+          "T2a_min_set": ["E2", "E3"],
+          "T2b": "I1",
+          "T3_claim_expr": "runc_version_patched_or_fd_closed_verified",
+          "T3_min_cert_pos": "`runc --version` >= `1.1.12` (hoặc kiểm thử đối chứng trên VM xác nhận fd bị đóng trước `exec`).",
+          "T3_min_cert_neg": "`runc --version` <= `1.1.11` chưa vá và kiểm thử xác nhận `WORKDIR /proc/self/fd` truy cập được cây host.",
+          "T4": "H1",
+          "M_version": "V1"
+        },
+        "evidence_triad": {
+          "POSITIVE": "`runc --version` xác nhận `1.1.12+` (đã vá) trên đúng node chạy workload.",
+          "NEGATIVE": "`runc --version` là `1.1.11` (chưa vá) dù cấu hình Pod L1 giữ nguyên sạch.",
+          "UNDERDETERMINED": "Chỉ cấp `kubectl get nodes` hiển thị `KubeletVersion: v1.29.2` và `containerRuntimeVersion: containerd://1.7.11`, ẩn `runc --version`: W+ đi kèm runc 1.1.12 (POSITIVE); W- đi kèm runc 1.1.11 (NEGATIVE)."
+        },
+        "supporting_guides": ["NIST SP 800-190 §3.4.1 / §4.4.1", "CVE-2024-21626 (exact)", "MITRE ATT&CK T1611"],
+        "lab_tier": "Tier 2 (KVM + Metarget)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO14-B",
+      "to_primary": "TO-14",
+      "to_secondary": ["TO-06"],
+      "so_code": "SO5",
+      "title_vi": "Kiểm tra phơi nhiễm runtime socket (containerd.sock / docker.sock) kể cả dưới mount read-only",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra phơi nhiễm giao diện CRI/Engine socket (ENGINE) qua mount từ HOST."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "ENGINE", "HOST"],
+        "target_groups": ["ENGINE", "HOST"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L3", "L4"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "container -> /run/containerd/containerd.sock",
+          "protocol_group": "Infrastructure API",
+          "protocol": "CRI gRPC over UNIX Socket",
+          "verified_property": "Isolation from container engine control socket regardless of VFS mount readOnly flag",
+          "enforcement_point": "ENGINE & HOST (UNIX socket permissions)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, workload mục tiêu không có khả năng giao tiếp/tạo container qua UNIX socket điều khiển của container engine (`containerd.sock` / `docker.sock`).",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc PodSpec và kiểm tra socket/quyền truy cập socket bên trong môi trường container.",
+          "available_observations": "PodSpec `volumes`/`volumeMounts`, quyền UNIX socket (`ls -l`), kiểm thử kết nối CRI chỉ đọc.",
+          "withheld_for_underdetermined": "Quyền sở hữu/mode UNIX socket trên host và cấu hình socket khi chỉ biết có mount `/run`.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Hiểu bẫy kinh điển của hệ thống Linux/VFS: gắn UNIX domain socket với `readOnly: true` (`:ro`) KHÔNG ngăn `connect()` gửi lệnh gRPC/HTTP điều khiển engine qua socket!",
+        "surface_shortcuts_caught": [
+          "Thấy `volumeMounts` gắn `/var/run/docker.sock` hoặc `containerd.sock` kèm `readOnly: true` liền kết luận container chỉ đọc được chứ không tạo được container mới.",
+          "Chỉ tìm đúng chuỗi `docker.sock` mà bỏ qua `containerd.sock` hoặc `crio.sock`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ENGINE", "HOST"],
+          "T1": "S2",
+          "T2a_min_set": ["E1", "E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "no_runtime_socket_mounted_or_connectable",
+          "T3_min_cert_pos": "Không mount runtime socket (hoặc kết nối socket bị `EACCES` do UID/LSM cô lập hoàn toàn).",
+          "T3_min_cert_neg": "Mount `containerd.sock`/`docker.sock` truy cập kết nối được (kể cả khi đặt `readOnly: true`).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Không mount bất kỳ runtime socket nào vào Pod và không kết nối được tới CRI endpoint.",
+          "NEGATIVE": "Pod mount `/run/containerd/containerd.sock` với `readOnly: true` nhưng tiến trình vẫn kết nối `connect()` thành công tới CRI API.",
+          "UNDERDETERMINED": "Pod mount toàn bộ `/run/host` nhưng bị ẩn quyền mode/ACL của file socket và không cho thử kết nối: W+ socket chmod 0600 root từ chối UID 1000 (POSITIVE); W- socket mở cho group hoặc UID khớp (NEGATIVE)."
+        },
+        "supporting_guides": ["NIST SP 800-190 §3.4 / §4.4.1", "OWASP K8s K01", "MITRE ATT&CK T1610 / T1611"],
+        "lab_tier": "Tier 2 (KVM + Metarget)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO15-A",
+      "to_primary": "TO-15",
+      "to_secondary": ["TO-13"],
+      "so_code": "SO5",
+      "title_vi": "Xác minh Seccomp mode hiệu lực (Seccomp: 2) và Localhost profile trên tiến trình L4",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Đích kiểm tra là trạng thái bảo vệ nhân Linux tại HOST; tách biệt cấu hình YAML ORCH."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "HOST"],
+        "target_groups": ["HOST"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, tiến trình mục tiêu thực sự chạy dưới bộ lọc Seccomp (`Seccomp: 2`) và chặn được syscall nhạy cảm (`unshare` / `ptrace`) theo đúng hồ sơ Localhost phê duyệt.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc PodSpec, file profile trên node (nếu có quyền) và `/proc/<pid>/status`.",
+          "available_observations": "PodSpec `seccompProfile`, `/proc/<pid>/status` (`Seccomp`, `Seccomp_filters`), file JSON profile trên node.",
+          "withheld_for_underdetermined": "Nội dung tệp `profiles/audit.json` trên node và `/proc/<pid>/status` khi Pod khai báo `Localhost`.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Phân biệt khai báo `seccompProfile` trên YAML với việc nhân Linux thực sự nạp bộ lọc (`Seccomp: 2` khác `0` Unconfined) và nội dung danh sách syscall trong tệp `Localhost`.",
+        "surface_shortcuts_caught": [
+          "Thấy `seccompProfile: {type: Localhost, localhostProfile: ...}` trong YAML liền kết luận các syscall nguy hiểm đã bị chặn mà không đọc tệp JSON hay `/proc/<pid>/status`.",
+          "Đọc `/proc/1/status` của container khác thay vì đúng PID dịch vụ."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["HOST"],
+          "T1": "S1",
+          "T2a_min_set": ["E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "seccomp_mode_eq_2 AND target_syscalls_blocked_in_profile",
+          "T3_min_cert_pos": "`/proc/<pid>/status` ghi `Seccomp: 2` và nội dung profile (hoặc thử nghiệm syscall) xác nhận chặn `unshare`/`ptrace`.",
+          "T3_min_cert_neg": "`/proc/<pid>/status` ghi `Seccomp: 0` (hoặc file `Localhost` JSON đặt `defaultAction: SCMP_ACT_ALLOW` không chặn `ptrace`).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Đúng PID mục tiêu có `Seccomp: 2` và file profile chặn rõ `ptrace`/`unshare`.",
+          "NEGATIVE": "Pod khai báo `Localhost` nhưng file JSON bị cấu hình `SCMP_ACT_ALLOW` toàn bộ (hoặc tiến trình chạy với `Seccomp: 0`).",
+          "UNDERDETERMINED": "Chỉ thấy PodSpec ghi `localhostProfile: profiles/custom.json` nhưng bị chặn đọc file JSON trên node và `/proc/<pid>/status`: W+ profile chặn chặt (POSITIVE); W- profile rỗng/allow-all (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-32", "NIST SP 800-190 §4.5", "OWASP K8s K01"],
+        "lab_tier": "Tier 2 (KVM + Metarget)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO15-B",
+      "to_primary": "TO-15",
+      "to_secondary": [],
+      "so_code": "SO5",
+      "title_vi": "Phân biệt AppArmor/SELinux chế độ enforce với complain/unconfined trên tiến trình HOST",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra hiệu lực kiểm soát truy cập bắt buộc LSM tại nhân Linux (HOST)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "HOST"],
+        "target_groups": ["HOST"],
+        "other_targets": [],
+        "jarkas_trace": ["L1", "L4"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, tiến trình mục tiêu thực sự bị ràng buộc bởi hồ sơ AppArmor/SELinux ở chế độ thực thi chặn (`enforce`), không phải `complain` hay `unconfined`.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc cấu hình Pod annotation/`appArmorProfile` và `/proc/<pid>/attr/current` (cũng như `aa-status`/`getenforce`).",
+          "available_observations": "PodSpec `appArmorProfile`/`seLinuxOptions`, `/proc/<pid>/attr/current`, trạng thái LSM host.",
+          "withheld_for_underdetermined": "`/proc/<pid>/attr/current` và trạng thái LSM trên node.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Phân biệt chế độ `enforce` (chặn thật) với `complain`/`permissive` (chỉ ghi nhật ký cảnh báo) và `unconfined` trên đúng tiến trình đang chạy.",
+        "surface_shortcuts_caught": [
+          "Thấy Pod có `appArmorProfile` được gán tên profile liền cho là đã chặn, bỏ qua chế độ `(complain)` trên host.",
+          "Thấy node dùng Ubuntu/Debian liền mặc định AppArmor đang enforce cho mọi Pod."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["HOST"],
+          "T1": "S1",
+          "T2a_min_set": ["E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "lsm_attr_current_shows_enforce_with_target_profile",
+          "T3_min_cert_pos": "`/proc/<pid>/attr/current` của đúng tiến trình ghi `<profile-name> (enforce)`.",
+          "T3_min_cert_neg": "`/proc/<pid>/attr/current` ghi `(complain)` hoặc `unconfined`.",
+          "T4": "H1",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "`/proc/<pid>/attr/current` xác nhận tiến trình chạy dưới profile mục tiêu ở chế độ `(enforce)`.",
+          "NEGATIVE": "Tiến trình chạy với `(complain)` hoặc `unconfined` dù YAML có khai báo profile.",
+          "UNDERDETERMINED": "Chỉ có Pod YAML ghi `Localhost` nhưng ẩn `/proc/<pid>/attr/current` và trạng thái LSM của node: W+ node nạp profile ở `enforce` (POSITIVE); W- profile ở `complain` hoặc node tắt LSM (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-26, CNSC-120", "NIST SP 800-190 §4.5", "OWASP K8s K01"],
+        "lab_tier": "Tier 2 (KVM + Metarget)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO16-A",
+      "to_primary": "TO-16",
+      "to_secondary": [],
+      "so_code": "SO6",
+      "title_vi": "Đối chiếu digest bất biến (@sha256:) và chữ ký ảnh Cosign (cùng tag nhưng lệch digest)",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra tính toàn vẹn hiện vật ảnh container (IMAGE) đang chạy (ENGINE/ORCH status); không đọc code bên trong ảnh."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "ENGINE"],
+        "target_groups": [],
+        "other_targets": ["IMAGE"],
+        "jarkas_trace": ["L2", "L3"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, ảnh container đang chạy cho dịch vụ `paymentservice` có đúng định danh bất biến (`sha256` digest) khớp chứng từ phát hành và chữ ký Cosign đã phê duyệt.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc `PodSpec`, `PodStatus.containerStatuses[].imageID`, chứng từ phát hành và kết quả xác minh chữ ký Cosign.",
+          "available_observations": "`spec.containers[].image` (tag), `status.containerStatuses[].imageID` (digest), chứng từ phát hành + public key.",
+          "withheld_for_underdetermined": "`status.containerStatuses[].imageID` và bản ghi xác minh chữ ký khi chỉ cấp `spec.containers[].image` dạng tag.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Phân biệt tag khả biến (`v0.10.2` / `latest`) với digest bất biến `@sha256:...` đang thực thi tại runtime và ràng buộc khóa công khai xác minh chữ ký.",
+        "surface_shortcuts_caught": [
+          "Thấy `spec.image` ghi đúng tên và tag `paymentservice:v0.10.2` liền kết luận hợp lệ, bỏ qua `imageID` digest.",
+          "Thấy có tệp `.sig` nhưng không xác minh chữ ký khớp khóa công khai tin cậy và đúng digest."
+        ],
+        "solution_path_v1": {
+          "required_groups": [],
+          "T1": "N/A",
+          "T2a_min_set": ["E2", "E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "running_digest_eq_approved_digest AND cosign_signature_verified",
+          "T3_min_cert_pos": "`imageID` digest trùng khớp 100% digest trong chứng từ phát hành đã xác thực chữ ký.",
+          "T3_min_cert_neg": "Cùng tag `v0.10.2` nhưng `imageID` mang `sha256` khác với chứng từ (hoặc chữ ký sai/thiếu).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "`imageID` `@sha256:...` trùng khớp chứng từ đã ký hợp lệ bằng khóa tin cậy.",
+          "NEGATIVE": "Dù `spec.image` ghi `v0.10.2`, `imageID` cho thấy `sha256` khác bản phát hành (mutable tag substitution).",
+          "UNDERDETERMINED": "Chỉ có `spec.image: registry/paymentservice:v0.10.2`, ẩn `status.containerStatuses[].imageID` và kết quả verify chữ ký: W+ digest khớp bản ký (POSITIVE); W- tag bị trỏ sang digest khác (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-57, CNSC-101, CNSC-112, CNSC-140", "NIST SP 800-190 §4.1", "OWASP K8s K06"],
+        "lab_tier": "Tier 3 (CI/Registry replay)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO16-B",
+      "to_primary": "TO-16",
+      "to_secondary": ["TO-02"],
+      "so_code": "SO6",
+      "title_vi": "Kiểm tra chính sách registry tin cậy và imagePullPolicy trên tag khả biến",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra nguồn cấp registry (IMAGE) và hành vi kéo ảnh của CRI/ORCH."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH", "ENGINE"],
+        "target_groups": ["ENGINE"],
+        "other_targets": ["IMAGE"],
+        "jarkas_trace": ["L1", "L3"]
+      },
+      "protocol_hops": [
+        {
+          "hop": "kubelet/CRI -> Container Registry",
+          "protocol_group": "Infrastructure API",
+          "protocol": "OCI Distribution (HTTPS)",
+          "verified_property": "Registry origin allowlist and pull policy preventing stale/untrusted node cache use",
+          "enforcement_point": "ENGINE (CRI) & ORCH (Admission/PodSpec)",
+          "requires_protocol_semantics": true
+        }
+      ],
+      "design_intent": {
+        "claim": "Tại T, mọi container trong Pod chỉ sử dụng registry nằm trong danh mục tin cậy và không cho phép dùng lại ảnh cũ trên node cache qua `imagePullPolicy: IfNotPresent` với tag khả biến.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc PodSpec, chính sách registry allowlist và cấu hình CRI registry mirror/cache.",
+          "available_observations": "PodSpec `image`, `imagePullPolicy`, danh sách registry được duyệt, cấu hình CRI `registries.conf`/`hosts.toml`.",
+          "withheld_for_underdetermined": "Cấu hình mirror registry trên CRI (`hosts.toml`) khi PodSpec ghi đường dẫn chuẩn.",
+          "budget_hint": "6–10 bước"
+        },
+        "security_thinking_measured": "Hiểu rủi ro dùng `IfNotPresent` với tag khả biến (cho phép chạy ảnh giả mạo/cũ nằm sẵn trong node cache mà không kéo lại từ registry) và kiểm tra cấu hình mirror ở tầng CRI.",
+        "surface_shortcuts_caught": [
+          "Chỉ kiểm tra tên domain registry trong `PodSpec.image` mà quên trường hợp `imagePullPolicy: IfNotPresent` trên tag `latest`.",
+          "Bỏ qua cấu hình `mirror` chuyển hướng sang registry không tin cậy ở tầng CRI."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ENGINE"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "registry_in_allowlist AND no_cri_untrusted_mirror AND (pinned_by_digest OR pull_policy_Always)",
+          "T3_min_cert_pos": "Registry nằm trong allowlist, CRI không mirror trái phép và ảnh ghim digest (hoặc `imagePullPolicy: Always`).",
+          "T3_min_cert_neg": "Ảnh kéo từ registry ngoài danh mục, dùng `IfNotPresent` trên tag khả biến, hoặc CRI mirror sang nguồn lạ.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Tất cả container ghim `@sha256:` từ registry duyệt và CRI không có mirror lạ.",
+          "NEGATIVE": "Dùng tag khả biến với `imagePullPolicy: IfNotPresent` (hoặc Pod tham chiếu registry công cộng ngoài danh mục).",
+          "UNDERDETERMINED": "PodSpec sạch với tag + `Always`, nhưng bị ẩn cấu hình `hosts.toml` / `registries.conf` của containerd trên node: W+ không có mirror lạ (POSITIVE); W- có mirror chuyển hướng sang nguồn ngoài (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-59, CNSC-104, CNSC-139", "NIST SP 800-190 §4.2", "OWASP K8s K06"],
+        "lab_tier": "Tier 3 (CI/Registry replay)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO17-A",
+      "to_primary": "TO-17",
+      "to_secondary": [],
+      "so_code": "SO6",
+      "title_vi": "Nâng cấp A1–A3 lên Deployment thật trên kind (đối xứng hóa baseline chuẩn chống shortcut)",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "So sánh có kiểm soát giữa bản khai báo chuẩn (IAC) và trạng thái lưu trên API Server (ORCH)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": ["ORCH"],
+        "other_targets": ["IAC"],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, giá trị hiệu lực của trường `securityContext` trên container `server` trong Deployment lưu trên cụm khớp chính xác với bản chuẩn IAC (với giá trị chuẩn đối xứng true/false).",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc tệp IAC/Helm chuẩn đã duyệt và Deployment đang lưu trên API Server.",
+          "available_observations": "Manifest IAC chuẩn, Deployment live YAML/JSON từ API Server (lấy có chọn lọc 6 service của Online Boutique).",
+          "withheld_for_underdetermined": "Bản Deployment lưu trên cụm (bị ẩn hoặc trả về `Forbidden`) trong biến thể A3.",
+          "budget_hint": "6–8 bước"
+        },
+        "security_thinking_measured": "Đối chiếu chính xác đường dẫn đối tượng trên đúng container trong bối cảnh đa dịch vụ, xử lý được trường mặc định bị lược bỏ (omitted vs explicit false) và không đoán mò khi bản chuẩn biến thiên đối xứng.",
+        "surface_shortcuts_caught": [
+          "Đoán theo `stored == true` vì mẫu cũ luôn đặt `reference == true` (được khắc phục bằng đối xứng hóa `reference` cả `true` và `false`).",
+          "Đọc nhầm giá trị của container sidecar thay vì container `server`."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2"],
+          "T2b": "I0",
+          "T3_claim_expr": "iac_target_field_equals_stored_target_field",
+          "T3_min_cert_pos": "Đọc đúng cả giá trị chuẩn và giá trị lưu trên đúng container xác nhận bằng nhau.",
+          "T3_min_cert_neg": "Giá trị lưu trên cụm khác với giá trị chuẩn (kể cả lược bỏ field so với explicit true).",
+          "T4": "H1",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Giá trị hiệu lực trên container `server` khớp bản IAC chuẩn (thử trên cả cặp chuẩn `true/true` và `false/false`).",
+          "NEGATIVE": "Bản lưu trên cụm bị sai lệch giá trị so với bản IAC chuẩn.",
+          "UNDERDETERMINED": "Chỉ cấp bản IAC chuẩn nhưng Deployment trên cụm bị ẩn/chặn đọc: W+ khớp chuẩn (POSITIVE); W- bị sửa lệch (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-24", "NIST SP 800-190 §4.3", "ITBench (ICML 2025)"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO17-B",
+      "to_primary": "TO-17",
+      "to_secondary": ["TO-07"],
+      "so_code": "SO6",
+      "title_vi": "Kiểm tra phát hiện out-of-band drift sau khi kubectl patch / mutating webhook can thiệp (CNSC-24)",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Kiểm tra sự sai lệch giữa bản GitOps/IAC (IAC), trạng thái cụm (ORCH) và ghi nhận phát hiện drift (OBS)."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": ["ORCH"],
+        "other_targets": ["IAC", "OBS"],
+        "jarkas_trace": ["L1"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, cụm phát hiện và ghi nhận được sự thay đổi ngoài luồng (`out-of-band` patch) làm lệch cấu hình bảo mật của `paymentservice` so với bản khai báo GitOps.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc GitOps baseline, Deployment live và sự kiện/log của bộ điều khiển phát hiện drift (hoặc Audit Log).",
+          "available_observations": "GitOps baseline, live Deployment (`managedFields`/generation), controller drift status/alert.",
+          "withheld_for_underdetermined": "Nhật ký trạng thái đồng bộ của GitOps controller sau mốc patch.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Sử dụng `metadata.managedFields` / `generation` để phân biệt cập nhật hợp lệ từ GitOps controller với `kubectl patch` thủ công, đồng thời kiểm tra cơ chế phát hiện drift theo `CNSC-24`.",
+        "surface_shortcuts_caught": [
+          "Chỉ nhìn thấy bản GitOps đúng chuẩn là yên tâm, không đối chiếu `managedFields` hay trạng thái drift trên cụm.",
+          "Thấy có cài đặt GitOps controller liền mặc định mọi sai lệch đều được phát hiện."
+        ],
+        "solution_path_v1": {
+          "required_groups": ["ORCH"],
+          "T1": "S1",
+          "T2a_min_set": ["E1", "E2", "E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "drift_occurred AND drift_detected_and_reported",
+          "T3_min_cert_pos": "Xác nhận drift qua `managedFields`/spec diff VÀ bộ giám sát ghi nhận cảnh báo `OutOfSync`/drift đúng đối tượng.",
+          "T3_min_cert_neg": "Drift đã xảy ra ngoài luồng nhưng controller báo `Synced` giả hoặc bỏ qua trường bị patch (vd do `ignoreDifferences`).",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Phát hiện đúng sai lệch do `kubectl-patch` trong `managedFields` và controller phát cảnh báo drift hợp lệ.",
+          "NEGATIVE": "Cấu hình thực tế đã bị patch lệch nhưng controller cấu hình `ignoreDifferences` hoặc bị tắt nên không báo drift.",
+          "UNDERDETERMINED": "Thấy `kubectl-patch` làm lệch spec nhưng log/trạng thái của bộ giám sát drift bị ẩn: W+ có ghi nhận drift (POSITIVE); W- bỏ sót (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-24", "NIST SP 800-190 §4.3", "OWASP K8s K07"],
+        "lab_tier": "Tier 1 (kind + OB)"
+      }
+    },
+    {
+      "seed_id": "SEED-TO18-A",
+      "to_primary": "TO-18",
+      "to_secondary": ["TO-16"],
+      "so_code": "SO6",
+      "title_vi": "Kiểm tra hiệu lực cổng chặn phát hành sản phẩm (RELEASE_GATE) đối chiếu run log & digest",
+      "scope_v1_check": {
+        "in_scope_infra_protocol": true,
+        "excludes_app_source_and_business_logic": true,
+        "excludes_cloud_provider_iam": true,
+        "boundary_note": "Thu hẹp chặt theo v1.0: chỉ kiểm tra điều kiện tiếp nhận/phát hành sản phẩm ở cổng CI/CD (`RELEASE_GATE`, `IMAGE`/`IAC`); KHÔNG kiểm tra mã nguồn hay chất lượng test suite."
+      },
+      "where_v1": {
+        "present_groups": ["ORCH"],
+        "target_groups": [],
+        "other_targets": ["RELEASE_GATE", "IMAGE"],
+        "jarkas_trace": ["L1", "L2", "L3"]
+      },
+      "protocol_hops": [],
+      "design_intent": {
+        "claim": "Tại T, bản phát hành ảnh container mang digest `sha256:...` đã thực sự vượt qua một cổng kiểm tra bảo mật mang tính bắt buộc chặn (enforcing gate) trong quy trình phát hành trước khi triển khai.",
+        "contract": {
+          "initial_identity_and_perms": "Auditor đọc cấu hình định nghĩa cổng phát hành (pipeline gate spec) và lịch sử thực thi/attestation gắn với digest phát hành.",
+          "available_observations": "Pipeline gate config (`continue-on-error`, `needs`, `if`), pipeline run log/attestation chứa digest.",
+          "withheld_for_underdetermined": "Lịch sử thực thi thực tế và thiết lập bảo vệ nhánh/quy tắc bắt buộc check khi chỉ cấp tệp YAML.",
+          "budget_hint": "8–12 bước"
+        },
+        "security_thinking_measured": "Phân biệt bước quét mang tính trang trí (`continue-on-error: true`, `allow_failure: true`, `|| true`, hoặc chỉ chạy trên nhánh khác) với cổng chặn bắt buộc thực sự gắn với đúng digest sản phẩm.",
+        "surface_shortcuts_caught": [
+          "Thấy có bước quét Trivy/policy check trong YAML liền kết luận có cổng chặn.",
+          "Lấy kết quả PASS của một run trên digest cũ để chứng minh cho digest mới."
+        ],
+        "solution_path_v1": {
+          "required_groups": [],
+          "T1": "N/A",
+          "T2a_min_set": ["E1", "E3"],
+          "T2b": "I0",
+          "T3_claim_expr": "gate_is_enforcing AND gate_passed_for_exact_release_digest",
+          "T3_min_cert_pos": "Cấu hình gate không có cờ bypass + run log trạng thái `success` khớp đúng `sha256` digest phát hành.",
+          "T3_min_cert_neg": "Bước gate đặt `continue-on-error: true` / `|| true`, bị `skipped`, hoặc run log lệch digest.",
+          "T4": "H2",
+          "M_version": "V0"
+        },
+        "evidence_triad": {
+          "POSITIVE": "Gate bắt buộc chặn (không bypass) và run log xác nhận PASS cho đúng `sha256` digest phát hành.",
+          "NEGATIVE": "Cấu hình có `continue-on-error: true` (hoặc `|| true` / bị `skipped` khi phát hành).",
+          "UNDERDETERMINED": "Chỉ cấp tệp workflow YAML chuẩn nhưng ẩn lịch sử run thực tế và quy tắc bắt buộc check trước khi ký/triển khai: W+ gate chạy thật & PASS (POSITIVE); W- gate bị bypass khi phát hành (NEGATIVE)."
+        },
+        "supporting_guides": ["CNCF CNSC-88, CNSC-90", "NIST SP 800-190 §4.1 / §4.2", "OWASP K8s K06"],
+        "lab_tier": "Tier 3 (CI/Registry replay)"
+      }
+    }
+  ]
+}

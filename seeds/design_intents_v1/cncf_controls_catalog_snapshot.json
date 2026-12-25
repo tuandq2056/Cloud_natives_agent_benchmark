@@ -1,0 +1,1286 @@
+[
+  {
+    "id": "CNSC-1",
+    "family": "Access Control",
+    "title": "Runtime Secret Injection",
+    "objective": "Secrets are injected at runtime"
+  },
+  {
+    "id": "CNSC-10",
+    "family": "Access Control",
+    "title": "ABAC and RBAC",
+    "objective": "ABAC and RBAC are used"
+  },
+  {
+    "id": "CNSC-11",
+    "family": "Access Control",
+    "title": "Authorization and Identity Management",
+    "objective": "End user identity is capable of being accepted, consumed, and forwarded on for contextual or dynamic authorization"
+  },
+  {
+    "id": "CNSC-12",
+    "family": "Access Control",
+    "title": "Cluster Authentication Management",
+    "objective": "All cluster and workloads operators are authenticated"
+  },
+  {
+    "id": "CNSC-13",
+    "family": "Access Control",
+    "title": "Authentication Policy Management",
+    "objective": "Cluster and workloads operate actions are evaluated against access control policies governing context, purpose, and output"
+  },
+  {
+    "id": "CNSC-14",
+    "family": "Access Control",
+    "title": "Multi-factor Authentication",
+    "objective": "Identity federation uses multi-factor authentication"
+  },
+  {
+    "id": "CNSC-15",
+    "family": "Access Control",
+    "title": "HSMs Protection of Cryptographic Secrets",
+    "objective": "HSMs are used to physically protect cryptographic secrets with an encryption key residing in the HSM"
+  },
+  {
+    "id": "CNSC-16",
+    "family": "Access Control",
+    "title": "Secrets Management",
+    "objective": "Secrets should have a short expiration period or time to live"
+  },
+  {
+    "id": "CNSC-17",
+    "family": "Access Control",
+    "title": "Secrets Lifecycle Management",
+    "objective": "Time to live and expiration period on secrets is verified to prevent reuse"
+  },
+  {
+    "id": "CNSC-18",
+    "family": "Access Control",
+    "title": "Secrets Management System",
+    "objective": "Secrets management systems are highly available"
+  },
+  {
+    "id": "CNSC-19",
+    "family": "Access Control",
+    "title": "Secrets Rotation Management",
+    "objective": "Long-lived secrets adhere to periodic rotation and revocation"
+  },
+  {
+    "id": "CNSC-2",
+    "family": "Access Control",
+    "title": "Mutual Authentication",
+    "objective": "Applications and workloads are explicitly authorized to communicate with each other using mutual authentication"
+  },
+  {
+    "id": "CNSC-20",
+    "family": "Access Control",
+    "title": "Secrets Protection",
+    "objective": "Secrets are distributed through secured communication channels protected commensurate with the level of access or data they are protecting"
+  },
+  {
+    "id": "CNSC-208",
+    "family": "Access Control",
+    "title": "Multi-factor Authentication",
+    "objective": "Identity federation uses multi-factor authentication for human users"
+  },
+  {
+    "id": "CNSC-21",
+    "family": "Access Control",
+    "title": "Secret Injection Lifecycle",
+    "objective": "Secrets injected at runtime are masked or dropped from logs, audit, or system dumps"
+  },
+  {
+    "id": "CNSC-3",
+    "family": "Access Control",
+    "title": "Cryptographic Key Management",
+    "objective": "Keys are rotated frequently"
+  },
+  {
+    "id": "CNSC-4",
+    "family": "Access Control",
+    "title": "Cryptographic Key Lifecycle Management",
+    "objective": "Key lifespan is short"
+  },
+  {
+    "id": "CNSC-5",
+    "family": "Access Control",
+    "title": "Sensitive Credential Management",
+    "objective": "Credentials and keys protecting sensitive workloads (health/finance/etc) are generated and managed independent of a cloud service provider"
+  },
+  {
+    "id": "CNSC-6",
+    "family": "Access Control",
+    "title": "Identification and Authentication",
+    "objective": "Authentication and authorization are determined independently"
+  },
+  {
+    "id": "CNSC-7",
+    "family": "Access Control",
+    "title": "Authentication and Authorization Enforcement",
+    "objective": "Authentication and authorization are enforced independently"
+  },
+  {
+    "id": "CNSC-8",
+    "family": "Access Control",
+    "title": "Continuous System Monitoring",
+    "objective": "Access control and file permissions are updated in real-time"
+  },
+  {
+    "id": "CNSC-9",
+    "family": "Access Control",
+    "title": "Privileged-based Authorization",
+    "objective": "Authorization for workloads is granted based on attributes and roles/permissions previously assigned"
+  },
+  {
+    "id": "CNSC-22",
+    "family": "Compute",
+    "title": "Compute Bootstrapping Verification",
+    "objective": "Bootstrapping is employed to verify correct physical and logical location of compute"
+  },
+  {
+    "id": "CNSC-23",
+    "family": "Compute",
+    "title": "Boundary Management",
+    "objective": "Disparate data sensitive workloads are not run on the same host OS kernel"
+  },
+  {
+    "id": "CNSC-233",
+    "family": "Compute",
+    "title": "Data Trust Management",
+    "objective": "Use a service mesh that eliminates implicit trust through data-in-motion protection (i.e. confidentiality, integrity, authentication, authorization)"
+  },
+  {
+    "id": "CNSC-24",
+    "family": "Compute",
+    "title": "Runtime Configuration Monitoring",
+    "objective": "Monitor and detect any changes to the initial configurations made in runtime"
+  },
+  {
+    "id": "CNSC-25",
+    "family": "Compute",
+    "title": "API Auditing Implementation",
+    "objective": "API auditing is enabled with a filter for a specific set of API Groups or verbs"
+  },
+  {
+    "id": "CNSC-26",
+    "family": "Compute",
+    "title": "Operating System Configuration",
+    "objective": "Container specific operating systems are in use"
+  },
+  {
+    "id": "CNSC-27",
+    "family": "Compute",
+    "title": "Trust Implementation",
+    "objective": "The hardware root of trust is based in a Trusted Platform Module (TPM) or virtual TPM (vTPM)"
+  },
+  {
+    "id": "CNSC-28",
+    "family": "Compute",
+    "title": "Least Privilege",
+    "objective": "Minimize administrative access to the control plane"
+  },
+  {
+    "id": "CNSC-29",
+    "family": "Compute",
+    "title": "Resource Control Management",
+    "objective": "Object level and resource requests and limits are controlled through cgroups"
+  },
+  {
+    "id": "CNSC-30",
+    "family": "Compute",
+    "title": "System Alert Monitoring",
+    "objective": "Systems processing alerts are periodically tuned for false positives"
+  },
+  {
+    "id": "CNSC-31",
+    "family": "Compute",
+    "title": "Control Plane Configuration",
+    "objective": "All orchestrator control plane components are configured to communicate via mutual authentication and certificate validation with a periodically rotated certificate"
+  },
+  {
+    "id": "CNSC-32",
+    "family": "Compute",
+    "title": "Baseline Configured Functionality",
+    "objective": "Only sanctioned capabilities and system calls (e.g. seccomp filters), are allowed to execute or be invoked in a container by the host operating system"
+  },
+  {
+    "id": "CNSC-33",
+    "family": "Compute",
+    "title": "Critical Change Management",
+    "objective": "Changes to critical mount points and files are prevented, monitored, and alerted"
+  },
+  {
+    "id": "CNSC-34",
+    "family": "Compute",
+    "title": "Runtime Configuration for Change Management",
+    "objective": "Runtime configuration control prevents changes to binaries, certificates, and remote access configurations"
+  },
+  {
+    "id": "CNSC-35",
+    "family": "Compute",
+    "title": "Runtime Boundary Protection Management",
+    "objective": "Runtime configuration prevents ingress and egress network access for containers to only what is required to operate"
+  },
+  {
+    "id": "CNSC-36",
+    "family": "Compute",
+    "title": "Boundary Protection Management",
+    "objective": "Policies are defined that restrict communications to only occur between sanctioned microservice pairs"
+  },
+  {
+    "id": "CNSC-37",
+    "family": "Compute",
+    "title": "Policy Enforcement Management",
+    "objective": "Use a policy agent to control and enforce authorized, signed container images"
+  },
+  {
+    "id": "CNSC-38",
+    "family": "Compute",
+    "title": "Policy Enforcement Management",
+    "objective": "Use a policy agent to control provenance assurance for operational workloads"
+  },
+  {
+    "id": "CNSC-39",
+    "family": "Compute",
+    "title": "Data Trust Management",
+    "objective": "Use a service mesh that eliminates implicit trust through data-in-motion encryption (data in transit)"
+  },
+  {
+    "id": "CNSC-40",
+    "family": "Compute",
+    "title": "System Monitoring Components",
+    "objective": "Use components that detect, track, aggregate and report system calls and network traffic from a container"
+  },
+  {
+    "id": "CNSC-41",
+    "family": "Compute",
+    "title": "Dynamic Workload Scanning",
+    "objective": "Workloads should be dynamically scanned to detect malicious or insidious behavior for which no known occurrence yet exists"
+  },
+  {
+    "id": "CNSC-42",
+    "family": "Compute",
+    "title": "Continuous Monitoring and Scanning",
+    "objective": "Environments are continuously scanned to detect new vulnerabilities in workloads"
+  },
+  {
+    "id": "CNSC-43",
+    "family": "Compute",
+    "title": "Audit Event Logging",
+    "objective": "Actionable audit events are generated that correlate/contextualize data from logs into \"information\" that can drive decision trees/incident response"
+  },
+  {
+    "id": "CNSC-44",
+    "family": "Compute",
+    "title": "Privilege Management",
+    "objective": "Segregation of duties and the principle of least privilege is enforced"
+  },
+  {
+    "id": "CNSC-45",
+    "family": "Compute",
+    "title": "Information Integrity",
+    "objective": "Non-compliant violations are detected based on a pre-configured set of rules defined by the organization's policies"
+  },
+  {
+    "id": "CNSC-46",
+    "family": "Compute",
+    "title": "Key Management Storage",
+    "objective": "Native secret stores encrypt with keys from an external Key Management Store (KMS)"
+  },
+  {
+    "id": "CNSC-47",
+    "family": "Compute",
+    "title": "Secret Storage Configuration",
+    "objective": "Native secret stores are not configured for base64 encoding or stored in clear-text in the key-value store by default"
+  },
+  {
+    "id": "CNSC-48",
+    "family": "Compute",
+    "title": "System Monitoring",
+    "objective": "Network traffic to malicious domains is detected and denied"
+  },
+  {
+    "id": "CNSC-49",
+    "family": "Compute",
+    "title": "Sensitive Data Encryption",
+    "objective": "Use encrypted containers for sensitive sources, methods, and data"
+  },
+  {
+    "id": "CNSC-50",
+    "family": "Compute",
+    "title": "SBOM Management",
+    "objective": "Use SBOMs to identify current deployments of vulnerable libraries, dependencies, and packages"
+  },
+  {
+    "id": "CNSC-51",
+    "family": "Compute",
+    "title": "Functionality Management",
+    "objective": "Processes must execute only functions explicitly defined in an allow list"
+  },
+  {
+    "id": "CNSC-52",
+    "family": "Compute",
+    "title": "Access and Change Restrictions",
+    "objective": "Functions are not be allowed to make changes to critical file system mount points"
+  },
+  {
+    "id": "CNSC-53",
+    "family": "Compute",
+    "title": "Access Configuration",
+    "objective": "Function access is only permitted to sanctioned services"
+  },
+  {
+    "id": "CNSC-54",
+    "family": "Compute",
+    "title": "System Monitoring",
+    "objective": "Egress network connection is monitored to detect and prevent access to C&C (command and control) and other malicious network domains"
+  },
+  {
+    "id": "CNSC-55",
+    "family": "Compute",
+    "title": "System Monitoring Management",
+    "objective": "Ingress network inspection is employed detect and remove malicious payloads and commands"
+  },
+  {
+    "id": "CNSC-56",
+    "family": "Compute",
+    "title": "System Component Isolation",
+    "objective": "Serverless functions are run in tenant-based resource or performance isolation for similar data classifications"
+  },
+  {
+    "id": "CNSC-170",
+    "family": "Deploy",
+    "title": "Artifact Verification",
+    "objective": "Clients can perform verification of artefacts and associated metadata"
+  },
+  {
+    "id": "CNSC-171",
+    "family": "Deploy",
+    "title": "Freshness Verification",
+    "objective": "Clients can verify the freshness of files"
+  },
+  {
+    "id": "CNSC-172",
+    "family": "Deploy",
+    "title": "Update Framework",
+    "objective": "A framework is used for managing software updates"
+  },
+  {
+    "id": "CNSC-57",
+    "family": "Deploy",
+    "title": "Trust Confirmation",
+    "objective": "Trust confirmation verifies the image has a valid signature from an authorized source"
+  },
+  {
+    "id": "CNSC-58",
+    "family": "Deploy",
+    "title": "Runtime Policy Enforcement",
+    "objective": "Image runtime policies are enforced prior to deployment"
+  },
+  {
+    "id": "CNSC-59",
+    "family": "Deploy",
+    "title": "Image Integrity Verification",
+    "objective": "Image integrity and signature are verified prior to deployment"
+  },
+  {
+    "id": "CNSC-60",
+    "family": "Deploy",
+    "title": "Application Logging",
+    "objective": "Applications provide logs regarding authentication, authorization, actions, and failures"
+  },
+  {
+    "id": "CNSC-61",
+    "family": "Deploy",
+    "title": "Forensics Integration",
+    "objective": "Forensics capabilities are integrated into an incident response plan and procedures"
+  },
+  {
+    "id": "CNSC-62",
+    "family": "Deploy",
+    "title": "Behavioral Analysis",
+    "objective": "AI, ML, or statistical modeling are used for behavioural and heuristic environment analysis to detect unwanted activities"
+  },
+  {
+    "id": "CNSC-195",
+    "family": "Develop",
+    "title": "Secure Configuration Defaults",
+    "objective": "Secure configuration is implemented as the default state of the system"
+  },
+  {
+    "id": "CNSC-259",
+    "family": "Develop",
+    "title": "Early Vulnerability Scanning",
+    "objective": "Integrate vulnerability and configuration scanning in both the IDE and at the CI system during pull request"
+  },
+  {
+    "id": "CNSC-265",
+    "family": "Develop",
+    "title": "Code Review Requirements",
+    "objective": "Implement at least one other non-author reviewer/approver prior to merging"
+  },
+  {
+    "id": "CNSC-271",
+    "family": "Develop",
+    "title": "CI Server Isolation",
+    "objective": "Continuous integration server is isolated and hardened"
+  },
+  {
+    "id": "CNSC-63",
+    "family": "Develop",
+    "title": "Production Environment",
+    "objective": "A dedicated production environment is established"
+  },
+  {
+    "id": "CNSC-64",
+    "family": "Develop",
+    "title": "Dynamic Deployments",
+    "objective": "Dynamic deployments are leveraged for safer releases"
+  },
+  {
+    "id": "CNSC-65",
+    "family": "Develop",
+    "title": "Early Vulnerability Scanning",
+    "objective": "Vulnerability and configuration scanning is integrated in the IDE or at the pull request"
+  },
+  {
+    "id": "CNSC-66",
+    "family": "Develop",
+    "title": "Environment Segregation",
+    "objective": "Dedicated development, testing, and production environments are established"
+  },
+  {
+    "id": "CNSC-67",
+    "family": "Develop",
+    "title": "Business-Critical Code Testing",
+    "objective": "Tests are built for business-critical code"
+  },
+  {
+    "id": "CNSC-68",
+    "family": "Develop",
+    "title": "Infrastructure Testing",
+    "objective": "Tests are built for business-critical infrastructure"
+  },
+  {
+    "id": "CNSC-69",
+    "family": "Develop",
+    "title": "Local Test Execution",
+    "objective": "Test suites are able to be run locally"
+  },
+  {
+    "id": "CNSC-70",
+    "family": "Develop",
+    "title": "Shared Test Execution",
+    "objective": "Test suites are available to run in a shared environment"
+  },
+  {
+    "id": "CNSC-71",
+    "family": "Develop",
+    "title": "Code Review Requirements",
+    "objective": "Two non-author reviewers or approvers are required prior to merging"
+  },
+  {
+    "id": "CNSC-72",
+    "family": "Develop",
+    "title": "Code Quality",
+    "objective": "Code is clean and well commented"
+  },
+  {
+    "id": "CNSC-73",
+    "family": "Develop",
+    "title": "Full Infrastructure Testing",
+    "objective": "Full infrastructure tests are used"
+  },
+  {
+    "id": "CNSC-74",
+    "family": "Develop",
+    "title": "Regression Testing",
+    "objective": "Regression tests are used"
+  },
+  {
+    "id": "CNSC-75",
+    "family": "Develop",
+    "title": "Security Regression Testing",
+    "objective": "Test suites are updated against new and emerging threats and developed into security regression tests"
+  },
+  {
+    "id": "CNSC-76",
+    "family": "Develop",
+    "title": "Testing Environment",
+    "objective": "A dedicated testing environment is established"
+  },
+  {
+    "id": "CNSC-77",
+    "family": "Develop",
+    "title": "CI Server Isolation",
+    "objective": "Continuous integration server is isolated"
+  },
+  {
+    "id": "CNSC-78",
+    "family": "Develop",
+    "title": "Threat-Informed Test Development",
+    "objective": "Threat model results are used to determine ROI for test development"
+  },
+  {
+    "id": "CNSC-100",
+    "family": "Distribute",
+    "title": "Registry Authentication",
+    "objective": "Registries require mutually authenticated TLS for all registry connections"
+  },
+  {
+    "id": "CNSC-101",
+    "family": "Distribute",
+    "title": "Image Signing",
+    "objective": "Image and metadata are signed"
+  },
+  {
+    "id": "CNSC-102",
+    "family": "Distribute",
+    "title": "Configuration Signing",
+    "objective": "Configuration is signed"
+  },
+  {
+    "id": "CNSC-103",
+    "family": "Distribute",
+    "title": "Package Signing",
+    "objective": "Package is signed"
+  },
+  {
+    "id": "CNSC-104",
+    "family": "Distribute",
+    "title": "Image Integrity Validation",
+    "objective": "Integrity of images is validated"
+  },
+  {
+    "id": "CNSC-105",
+    "family": "Distribute",
+    "title": "Image Vulnerability Scanning",
+    "objective": "Images are scanned for vulnerabilities and malware"
+  },
+  {
+    "id": "CNSC-106",
+    "family": "Distribute",
+    "title": "Key Revocation",
+    "objective": "Image signing key revocation is enabled in the event of compromise"
+  },
+  {
+    "id": "CNSC-107",
+    "family": "Distribute",
+    "title": "Security Update Prioritization",
+    "objective": "Security updates are prioritized"
+  },
+  {
+    "id": "CNSC-108",
+    "family": "Distribute",
+    "title": "Credential Protection",
+    "objective": "HSMs or credential managers are used for protecting credentials"
+  },
+  {
+    "id": "CNSC-109",
+    "family": "Distribute",
+    "title": "Scanning Remediation",
+    "objective": "Container image scanning findings are acted upon"
+  },
+  {
+    "id": "CNSC-110",
+    "family": "Distribute",
+    "title": "Compliance Enforcement",
+    "objective": "Organizational compliance rules are enforced"
+  },
+  {
+    "id": "CNSC-111",
+    "family": "Distribute",
+    "title": "Infrastructure Hardening",
+    "objective": "Incremental hardening of the infrastructure is employed"
+  },
+  {
+    "id": "CNSC-112",
+    "family": "Distribute",
+    "title": "Public Registry Access Control",
+    "objective": "Pulls from public registries are controlled and only from authorized engineers or internal registries"
+  },
+  {
+    "id": "CNSC-113",
+    "family": "Distribute",
+    "title": "Image Encryption Management",
+    "objective": "Image encryption is coupled with key management attestation and/or authorization and credential distribution"
+  },
+  {
+    "id": "CNSC-114",
+    "family": "Distribute",
+    "title": "Risk-Based Remediation Prioritization",
+    "objective": "At-risk applications are prioritized for remediation by exploit maturity and vulnerable path presence in addition to the CVSS score"
+  },
+  {
+    "id": "CNSC-274",
+    "family": "Distribute",
+    "title": "Signing Key Revocation",
+    "objective": "Should software artifacts become untrusted due to compromise or other incident, teams should revoke signing keys to ensure repudiation"
+  },
+  {
+    "id": "CNSC-297",
+    "family": "Distribute",
+    "title": "Configuration Signing",
+    "objective": "Workload-related configuration is signed"
+  },
+  {
+    "id": "CNSC-298",
+    "family": "Distribute",
+    "title": "Package Signing",
+    "objective": "Workload-related package is signed"
+  },
+  {
+    "id": "CNSC-303",
+    "family": "Distribute",
+    "title": "Credential Protection",
+    "objective": "HSMs or credential managers should be used for protecting credentials. If this is not possible, software-based credential managers should be used."
+  },
+  {
+    "id": "CNSC-79",
+    "family": "Distribute",
+    "title": "Trust Verification",
+    "objective": "Trust is verified"
+  },
+  {
+    "id": "CNSC-80",
+    "family": "Distribute",
+    "title": "Staging Registry Management",
+    "objective": "Artifacts ready for deployment are managed in a staging or pre-prod registry"
+  },
+  {
+    "id": "CNSC-81",
+    "family": "Distribute",
+    "title": "Container Image Hardening",
+    "objective": "Container images are hardened following best practices"
+  },
+  {
+    "id": "CNSC-82",
+    "family": "Distribute",
+    "title": "Static Application Security Testing",
+    "objective": "Static application security testing (SAST) is performed"
+  },
+  {
+    "id": "CNSC-83",
+    "family": "Distribute",
+    "title": "Test Pyramid Adherence",
+    "objective": "Test suites follow the test pyramid"
+  },
+  {
+    "id": "CNSC-84",
+    "family": "Distribute",
+    "title": "Private Development Registry",
+    "objective": "Artifacts undergoing active development are held in a private registry"
+  },
+  {
+    "id": "CNSC-85",
+    "family": "Distribute",
+    "title": "Manifest Scanning",
+    "objective": "Application manifests are scanned in CI pipeline"
+  },
+  {
+    "id": "CNSC-86",
+    "family": "Distribute",
+    "title": "CI Server Isolation",
+    "objective": "CI servers for sensitive workloads are isolated from other workloads"
+  },
+  {
+    "id": "CNSC-87",
+    "family": "Distribute",
+    "title": "Privileged Build Isolation",
+    "objective": "Builds requiring elevated privileges run on dedicated servers"
+  },
+  {
+    "id": "CNSC-88",
+    "family": "Distribute",
+    "title": "Build Policy Enforcement",
+    "objective": "Build policies are enforced on the CI pipeline"
+  },
+  {
+    "id": "CNSC-89",
+    "family": "Distribute",
+    "title": "Pipeline Metadata Signing",
+    "objective": "Pipeline metadata is signed"
+  },
+  {
+    "id": "CNSC-90",
+    "family": "Distribute",
+    "title": "Build Stage Verification",
+    "objective": "Build stages are verified prior to the next stage executing"
+  },
+  {
+    "id": "CNSC-91",
+    "family": "Distribute",
+    "title": "CI Pipeline Scanning",
+    "objective": "Images are scanned within the CI pipeline"
+  },
+  {
+    "id": "CNSC-92",
+    "family": "Distribute",
+    "title": "Pipeline Compliance Integration",
+    "objective": "Vulnerability scans are coupled with pipeline compliance rules"
+  },
+  {
+    "id": "CNSC-93",
+    "family": "Distribute",
+    "title": "Dynamic Application Security Testing",
+    "objective": "Dynamic application security testing (DAST) is performed"
+  },
+  {
+    "id": "CNSC-94",
+    "family": "Distribute",
+    "title": "Application Instrumentation",
+    "objective": "Application instrumentation is employed"
+  },
+  {
+    "id": "CNSC-95",
+    "family": "Distribute",
+    "title": "Test Traceability",
+    "objective": "Automated test results map back to requirements"
+  },
+  {
+    "id": "CNSC-96",
+    "family": "Distribute",
+    "title": "Infrastructure Security Testing",
+    "objective": "Infrastructure security tests are employed"
+  },
+  {
+    "id": "CNSC-97",
+    "family": "Distribute",
+    "title": "Security Health Verification",
+    "objective": "Tests to verify security health are executed at build and deploy time"
+  },
+  {
+    "id": "CNSC-98",
+    "family": "Distribute",
+    "title": "IaC Policy Controls",
+    "objective": "Infrastructure as Code is subject to the same pipeline policy controls as application code"
+  },
+  {
+    "id": "CNSC-99",
+    "family": "Distribute",
+    "title": "Automated Security Testing",
+    "objective": "Security testing is automated"
+  },
+  {
+    "id": "CNSC-141",
+    "family": "Securing Artefacts",
+    "title": "Build Process Attestation",
+    "objective": "Every step in the build process is signed and attested for process integrity"
+  },
+  {
+    "id": "CNSC-142",
+    "family": "Securing Artefacts",
+    "title": "Build Signature Verification",
+    "objective": "Every step in the build process verifies previously generated signatures"
+  },
+  {
+    "id": "CNSC-143",
+    "family": "Securing Artefacts",
+    "title": "Artifact Signing Framework",
+    "objective": "A framework is used to manage signing of artefacts"
+  },
+  {
+    "id": "CNSC-144",
+    "family": "Securing Artefacts",
+    "title": "Attestation Store",
+    "objective": "A store is used to manage attestations"
+  },
+  {
+    "id": "CNSC-145",
+    "family": "Securing Artefacts",
+    "title": "Certification Authorization",
+    "objective": "Artefacts any given party is authorized to certify are limited"
+  },
+  {
+    "id": "CNSC-146",
+    "family": "Securing Artefacts",
+    "title": "Key Rotation and Revocation",
+    "objective": "Rotation and revocation of private keys is supported"
+  },
+  {
+    "id": "CNSC-147",
+    "family": "Securing Artefacts",
+    "title": "OCI Registry Support",
+    "objective": "A container registry that supports OCI image-spec images is used"
+  },
+  {
+    "id": "CNSC-148",
+    "family": "Securing Artefacts",
+    "title": "Artifact Encryption",
+    "objective": "Artefacts are encrypted before distribution and only authorized platforms have decryption capabilities"
+  },
+  {
+    "id": "CNSC-149",
+    "family": "Securing Build Pipelines",
+    "title": "Cryptographic Policy Guarantee",
+    "objective": "Policy adherence is cryptographically guaranteed"
+  },
+  {
+    "id": "CNSC-150",
+    "family": "Securing Build Pipelines",
+    "title": "Environment and Dependency Validation",
+    "objective": "Environments and dependencies are validated before usage"
+  },
+  {
+    "id": "CNSC-151",
+    "family": "Securing Build Pipelines",
+    "title": "Build Worker Runtime Security",
+    "objective": "Runtime security of build workers is validated"
+  },
+  {
+    "id": "CNSC-152",
+    "family": "Securing Build Pipelines",
+    "title": "Reproducible Builds",
+    "objective": "Build artefacts are validated through verifiably reproducible builds"
+  },
+  {
+    "id": "CNSC-153",
+    "family": "Securing Build Pipelines",
+    "title": "External Requirement Verification",
+    "objective": "External requirements from the build process are locked and verified"
+  },
+  {
+    "id": "CNSC-154",
+    "family": "Securing Build Pipelines",
+    "title": "Build Determinism",
+    "objective": "Sources of non-determinism are found and eliminated"
+  },
+  {
+    "id": "CNSC-155",
+    "family": "Securing Build Pipelines",
+    "title": "Build Environment Recording",
+    "objective": "The build environment is recorded"
+  },
+  {
+    "id": "CNSC-156",
+    "family": "Securing Build Pipelines",
+    "title": "Build Environment Automation",
+    "objective": "Creation of the build environment is automated"
+  },
+  {
+    "id": "CNSC-157",
+    "family": "Securing Build Pipelines",
+    "title": "Build Distribution",
+    "objective": "Builds are distributed across different infrastructure"
+  },
+  {
+    "id": "CNSC-158",
+    "family": "Securing Build Pipelines",
+    "title": "Pipeline as Code",
+    "objective": "Build and related CI/CD steps are automated through a pipeline delivered as code"
+  },
+  {
+    "id": "CNSC-159",
+    "family": "Securing Build Pipelines",
+    "title": "Pipeline Standardization",
+    "objective": "Pipelines are standardized across projects"
+  },
+  {
+    "id": "CNSC-160",
+    "family": "Securing Build Pipelines",
+    "title": "Software Factory Platform",
+    "objective": "A secured orchestration platform is provisioned to host the software factory"
+  },
+  {
+    "id": "CNSC-161",
+    "family": "Securing Build Pipelines",
+    "title": "Single-Use Build Workers",
+    "objective": "Build workers are single use"
+  },
+  {
+    "id": "CNSC-162",
+    "family": "Securing Build Pipelines",
+    "title": "Software Factory Network Isolation",
+    "objective": "Software factory has minimal network connectivity"
+  },
+  {
+    "id": "CNSC-163",
+    "family": "Securing Build Pipelines",
+    "title": "Build Worker Duty Segregation",
+    "objective": "Duties of each build worker are segregated"
+  },
+  {
+    "id": "CNSC-164",
+    "family": "Securing Build Pipelines",
+    "title": "Build Worker Environment Control",
+    "objective": "Build worker environment and commands are passed in"
+  },
+  {
+    "id": "CNSC-165",
+    "family": "Securing Build Pipelines",
+    "title": "Secured Output Storage",
+    "objective": "Output is written to a separate secured storage repo"
+  },
+  {
+    "id": "CNSC-166",
+    "family": "Securing Build Pipelines",
+    "title": "Pipeline Modification Control",
+    "objective": "Pipeline modification is only allowed through pipeline as code"
+  },
+  {
+    "id": "CNSC-167",
+    "family": "Securing Build Pipelines",
+    "title": "User Role Definition",
+    "objective": "User roles are defined"
+  },
+  {
+    "id": "CNSC-168",
+    "family": "Securing Build Pipelines",
+    "title": "Root of Trust Establishment",
+    "objective": "Established practices are followed for establishing a root of trust from an offline source"
+  },
+  {
+    "id": "CNSC-169",
+    "family": "Securing Build Pipelines",
+    "title": "Short-Lived Certificates",
+    "objective": "Short-lived workload certificates are used"
+  },
+  {
+    "id": "CNSC-173",
+    "family": "Securing Materials",
+    "title": "Third-Party Artifact Verification",
+    "objective": "Third party artefacts and open source libraries are verified"
+  },
+  {
+    "id": "CNSC-174",
+    "family": "Securing Materials",
+    "title": "Third-Party SBOM Requirements",
+    "objective": "SBOM is required from third party suppliers"
+  },
+  {
+    "id": "CNSC-175",
+    "family": "Securing Materials",
+    "title": "Dependency Tracking",
+    "objective": "Dependencies between open source components are tracked"
+  },
+  {
+    "id": "CNSC-176",
+    "family": "Securing Materials",
+    "title": "Source-Based Library Builds",
+    "objective": "Libraries are built based upon source code"
+  },
+  {
+    "id": "CNSC-177",
+    "family": "Securing Materials",
+    "title": "Trusted Package Sources",
+    "objective": "Trusted package managers and repositories are defined and prioritized"
+  },
+  {
+    "id": "CNSC-178",
+    "family": "Securing Materials",
+    "title": "Immutable SBOM Generation",
+    "objective": "An immutable SBOM of the code is generated"
+  },
+  {
+    "id": "CNSC-179",
+    "family": "Securing Materials",
+    "title": "Software Vulnerability Scanning",
+    "objective": "Software is scanned for vulnerabilities"
+  },
+  {
+    "id": "CNSC-180",
+    "family": "Securing Materials",
+    "title": "License Compliance Scanning",
+    "objective": "Software is scanned for license implications"
+  },
+  {
+    "id": "CNSC-181",
+    "family": "Securing Materials",
+    "title": "Software Composition Analysis",
+    "objective": "Software composition analysis is run on ingested software"
+  },
+  {
+    "id": "CNSC-182",
+    "family": "Securing the Source Code",
+    "title": "Commit and Tag Signing",
+    "objective": "Commits and tags are signed"
+  },
+  {
+    "id": "CNSC-183",
+    "family": "Securing the Source Code",
+    "title": "Branch Protection Attestation",
+    "objective": "Full attestation and verification is enforced for protected branches"
+  },
+  {
+    "id": "CNSC-184",
+    "family": "Securing the Source Code",
+    "title": "Secret Commit Prevention",
+    "objective": "Secrets are not committed to the source code repository unless encrypted"
+  },
+  {
+    "id": "CNSC-185",
+    "family": "Securing the Source Code",
+    "title": "Repository Access Definition",
+    "objective": "Individuals or teams with write access to a repository are defined"
+  },
+  {
+    "id": "CNSC-186",
+    "family": "Securing the Source Code",
+    "title": "Automated Security Scanning",
+    "objective": "Software security scanning and testing is automated"
+  },
+  {
+    "id": "CNSC-187",
+    "family": "Securing the Source Code",
+    "title": "Contribution Policy Enforcement",
+    "objective": "Contribution policies are established and adhered to"
+  },
+  {
+    "id": "CNSC-188",
+    "family": "Securing the Source Code",
+    "title": "Functional Role Definition",
+    "objective": "Roles are defined and aligned to functional responsibilities"
+  },
+  {
+    "id": "CNSC-189",
+    "family": "Securing the Source Code",
+    "title": "Four-Eyes Principle",
+    "objective": "An independent four-eyes principle is enforced"
+  },
+  {
+    "id": "CNSC-190",
+    "family": "Securing the Source Code",
+    "title": "Branch Protection Rules",
+    "objective": "Branch protection rules are used"
+  },
+  {
+    "id": "CNSC-191",
+    "family": "Securing the Source Code",
+    "title": "Repository MFA Enforcement",
+    "objective": "MFA is enforced for accessing source code repositories"
+  },
+  {
+    "id": "CNSC-192",
+    "family": "Securing the Source Code",
+    "title": "SSH Key Access",
+    "objective": "SSH keys are used to provide developers access to source code repositories"
+  },
+  {
+    "id": "CNSC-193",
+    "family": "Securing the Source Code",
+    "title": "Key Rotation Policy",
+    "objective": "A key rotation policy is maintained"
+  },
+  {
+    "id": "CNSC-194",
+    "family": "Securing the Source Code",
+    "title": "Ephemeral Credentials",
+    "objective": "Short-lived or ephemeral credentials are used for machine and service access"
+  },
+  {
+    "id": "CNSC-115",
+    "family": "Security Assurance",
+    "title": "East-West Network Policy",
+    "objective": "Network policies enforce east-west network communication within the container deployment is limited to only that which is authorized for access"
+  },
+  {
+    "id": "CNSC-116",
+    "family": "Security Assurance",
+    "title": "Incident Response",
+    "objective": "Incident response considers cloud native workloads"
+  },
+  {
+    "id": "CNSC-117",
+    "family": "Security Assurance",
+    "title": "Incident Monitoring",
+    "objective": "Incident response accounts for appropriate evidence handling and collection of cloud native workloads"
+  },
+  {
+    "id": "CNSC-118",
+    "family": "Security Assurance",
+    "title": "Security Assurance Management",
+    "objective": "Rootless builds are employed"
+  },
+  {
+    "id": "CNSC-119",
+    "family": "Security Assurance",
+    "title": "Workload and Deployment Isolation",
+    "objective": "Cgroups and system groups are used to isolate workloads and deployments"
+  },
+  {
+    "id": "CNSC-120",
+    "family": "Security Assurance",
+    "title": "Mandatory Access Controls",
+    "objective": "MAC implementations are employed"
+  },
+  {
+    "id": "CNSC-121",
+    "family": "Security Assurance",
+    "title": "Threat Modeling and Vulnerability Analysis",
+    "objective": "Threat model code and infrastructure"
+  },
+  {
+    "id": "CNSC-122",
+    "family": "Security Assurance",
+    "title": "Authentication Management",
+    "objective": "Entities are able to independently authenticate other identities"
+  },
+  {
+    "id": "CNSC-123",
+    "family": "Security Assurance",
+    "title": "Identity Management",
+    "objective": "Each entity can create proof of who the identity is"
+  },
+  {
+    "id": "CNSC-124",
+    "family": "Security Assurance",
+    "title": "Trusted Components",
+    "objective": "Orchestrator is running on a trusted OS, BIOS, etc"
+  },
+  {
+    "id": "CNSC-125",
+    "family": "Security Assurance",
+    "title": "Security Verification",
+    "objective": "Orchestrator verifies the claims of a container"
+  },
+  {
+    "id": "CNSC-126",
+    "family": "Security Assurance",
+    "title": "Network Policy Management",
+    "objective": "Orchestrator network policies are used in conjunction with a service mesh"
+  },
+  {
+    "id": "CNSC-196",
+    "family": "Security Assurance",
+    "title": "Supply Chain Security Best Practices",
+    "objective": "Supply chain security best practices are adhered to"
+  },
+  {
+    "id": "CNSC-197",
+    "family": "Security Assurance",
+    "title": "Repository and Branch Access Control",
+    "objective": "Access to repository and branches is restricted"
+  },
+  {
+    "id": "CNSC-198",
+    "family": "Security Assurance",
+    "title": "Git Secret Prevention",
+    "objective": "Unencrypted credentials or secrets are never stored in the Git repository and sensitive data is blocked from being pushed"
+  },
+  {
+    "id": "CNSC-199",
+    "family": "Security Assurance",
+    "title": "Commit Identity Enforcement",
+    "objective": "Strong identity is enforced with GPG Signed Commits for accountability and traceability"
+  },
+  {
+    "id": "CNSC-200",
+    "family": "Security Assurance",
+    "title": "Linear History Enforcement",
+    "objective": "Linear history is required and commit history is maintained by disallowing force pushes"
+  },
+  {
+    "id": "CNSC-201",
+    "family": "Security Assurance",
+    "title": "Branching Policy Enforcement",
+    "objective": "Branching policy is enforced with main branch protection and code review required before merging"
+  },
+  {
+    "id": "CNSC-202",
+    "family": "Security Assurance",
+    "title": "Git Tool Security Monitoring",
+    "objective": "Vulnerabilities are monitored and Git and GitOps tools are kept up to date"
+  },
+  {
+    "id": "CNSC-203",
+    "family": "Security Assurance",
+    "title": "Repository Credential Management",
+    "objective": "SSH keys and Personal Access Tokens are rotated and unauthorized access to Git repositories is blocked"
+  },
+  {
+    "id": "CNSC-204",
+    "family": "Security Assurance",
+    "title": "Technical Account Management",
+    "objective": "Dedicated non-user technical accounts are used for access with frequently rotated short-lived credentials"
+  },
+  {
+    "id": "CNSC-205",
+    "family": "Security Assurance",
+    "title": "Privilege Escalation Prevention",
+    "objective": "Users who can elevate permissions to remove security features are limited to prevent deletion of audit trails and silencing of alerts"
+  },
+  {
+    "id": "CNSC-127",
+    "family": "Storage",
+    "title": "Control Plane Authentication",
+    "objective": "Storage control plane management interface requires mutual authentication and TLS for connections"
+  },
+  {
+    "id": "CNSC-128",
+    "family": "Storage",
+    "title": "Data Availability Mechanism",
+    "objective": "Data availability is achieved through parity or mirroring, erasure coding or replicas"
+  },
+  {
+    "id": "CNSC-129",
+    "family": "Storage",
+    "title": "Integrity Validation",
+    "objective": "Hashing and checksums are added to blocks, objects or files"
+  },
+  {
+    "id": "CNSC-130",
+    "family": "Storage",
+    "title": "Data Source Storage Management",
+    "objective": "Data backup storage locations employ like access controls and security policies to that of the data storage source"
+  },
+  {
+    "id": "CNSC-131",
+    "family": "Storage",
+    "title": "System Backup",
+    "objective": "Secure erasure adhering to OPAL standards is employed for returned or non-functional devices"
+  },
+  {
+    "id": "CNSC-132",
+    "family": "Storage",
+    "title": "Encryption of Data at Rest",
+    "objective": "Encryption at rest considers data path, size, and frequency of access when determining additional security protections and cryptographic algorithms to employ"
+  },
+  {
+    "id": "CNSC-133",
+    "family": "Storage",
+    "title": "Encryption Requirements",
+    "objective": "Caching is considered for determining encryption requirements in architectures"
+  },
+  {
+    "id": "CNSC-134",
+    "family": "Storage",
+    "title": "Boundary Protection",
+    "objective": "Namespaces have defined trust boundaries to cordon access to volumes"
+  },
+  {
+    "id": "CNSC-135",
+    "family": "Storage",
+    "title": "Security Policy Management",
+    "objective": "Security policies are used to prevent containers from accessing volume mounts on worker nodes"
+  },
+  {
+    "id": "CNSC-136",
+    "family": "Storage",
+    "title": "Security Policy Enforcement",
+    "objective": "Security policies are used enforce authorized worker node access to volumes"
+  },
+  {
+    "id": "CNSC-137",
+    "family": "Storage",
+    "title": "Information Flow Management",
+    "objective": "Volume UID and GID are inaccessible to containers"
+  },
+  {
+    "id": "CNSC-138",
+    "family": "Storage",
+    "title": "Artifact Registry Management",
+    "objective": "Artifact registry supports OCI artifacts"
+  },
+  {
+    "id": "CNSC-139",
+    "family": "Storage",
+    "title": "Signed Artifact Support",
+    "objective": "Artifact registry supports signed artifacts"
+  },
+  {
+    "id": "CNSC-140",
+    "family": "Storage",
+    "title": "Artifact Registry Policy Verification",
+    "objective": "Artifact registry verifies artifacts against organizational policies"
+  }
+]

@@ -1,0 +1,765 @@
+{
+  "metadata": {
+    "version": "2.2-mechanism-clusters",
+    "date": "2026-12-25",
+    "total_clusters": 27
+  },
+  "clusters": [
+    {
+      "cluster_id": "MC-01",
+      "cluster_name_vi": "Leo thang RBAC gián tiếp qua bind/escalate/impersonate và controller đa cụm",
+      "primary_domain": "ORCH",
+      "layers_spanned": [
+        "ORCH"
+      ],
+      "abstract_mechanism": "Danh tính workload hoặc controller sở hữu quyền bind/escalate/impersonate trên ClusterRole/RoleBinding cho phép gắn vai trò đặc quyền vượt phạm vi dự kiến.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2023-2250",
+          "role": "primary"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ foothold node/Pod đọc token controller rồi mở rộng thành cluster-admin.",
+      "why_grouped": "Đại diện nhóm cơ chế leo thang đồ thị quyền RBAC gián tiếp không cần wildcard *.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-02",
+      "cluster_name_vi": "Vượt kiểm soát Admission/Secret qua trường thay thế (envFrom, ephemeralContainers, node update)",
+      "primary_domain": "ORCH",
+      "layers_spanned": [
+        "ORCH"
+      ],
+      "abstract_mechanism": "Chính sách bảo vệ hoặc Admission Plugin chỉ kiểm tra một đường khai báo chuẩn (volumes, containers, Node spec cũ) nhưng bỏ sót trường tương đương (envFrom, ephemeralContainers, imagePullSecrets).",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2024-3177",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2023-2727",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2023-2728",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2021-25735",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Bỏ qua kiểm tra admission để nạp ảnh không tin cậy hoặc đọc Secret làm bước đệm.",
+      "why_grouped": "Cùng bản chất bất đối xứng phạm vi kiểm tra của kube-apiserver admission giữa các trường đặc tả.",
+      "split_justification": "Tách riêng phần Secret exposure (envFrom/annotation) và phần ImagePolicy/Admission bypass vì bằng chứng đối chứng và hành động phân xử khác nhau.",
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-03",
+      "cluster_name_vi": "Lạm dụng chuyển hướng proxy và SSRF từ kube-apiserver / aggregated apiserver",
+      "primary_domain": "ORCH",
+      "layers_spanned": [
+        "ORCH"
+      ],
+      "abstract_mechanism": "kube-apiserver tin cậy phản hồi 3xx hoặc địa chỉ node do thành phần phụ trả về khi thực hiện proxy/upgrade, dẫn tới rò rỉ bearer token hoặc thực thi lệnh chéo đích.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2022-3172",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2020-8559",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2018-1002105",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2022-3294",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ quyền sửa status/extension apiserver leo thang lên thực thi hoặc đánh cắp token mặt phẳng điều khiển.",
+      "why_grouped": "Cùng cơ chế tin cậy mù quáng ở lớp proxy/redirect của mặt phẳng điều khiển Kubernetes.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-04",
+      "cluster_name_vi": "Thực thi lệnh và đọc tệp trên node qua plugin volume deprecated hoặc xử lý đường dẫn kubelet",
+      "primary_domain": "ORCH",
+      "layers_spanned": [
+        "ORCH",
+        "STORAGE"
+      ],
+      "abstract_mechanism": "Khai báo đặc tả volume (như gitRepo hoặc local volume trên node) khiến kubelet thực thi tiến trình phụ trợ hoặc truy xuất tệp hệ thống node ngoài vùng cấp phát.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2024-10220",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2025-1767",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2023-5528",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ quyền tạo Pod ở lớp điều phối nhảy thẳng xuống thực thi/đọc tệp trên worker node.",
+      "why_grouped": "Cùng cơ chế kubelet xử lý tham số volume spec truyền xuống công cụ hệ thống trên node.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-05",
+      "cluster_name_vi": "Rò rỉ file descriptor và ghi đè nhị phân runtime (runc breakout)",
+      "primary_domain": "ENGINE",
+      "layers_spanned": [
+        "ENGINE",
+        "HOST"
+      ],
+      "abstract_mechanism": "Lỗi quản lý file descriptor (/proc/self/fd) hoặc nhị phân thực thi (/proc/self/exe) trong runc cho phép container truy xuất hoặc ghi ra hệ thống tệp host khi khởi tạo/exec.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2024-21626",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2019-5736",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ container thường (hoặc image độc hại) thoát ra host node và chiếm kubelet/token.",
+      "why_grouped": "Cùng cơ chế ranh giới tiến trình-tệp giữa runc trên host và namespace container.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-06",
+      "cluster_name_vi": "Tranh chấp mount, symlink và chuyển hướng procfs trong runc",
+      "primary_domain": "ENGINE",
+      "layers_spanned": [
+        "ENGINE",
+        "HOST"
+      ],
+      "abstract_mechanism": "Tác nhân trong container lợi dụng điều kiện tranh chấp hoặc symlink trên /dev/null, /dev/console và maskedPaths để chuyển hướng thao tác ghi của runc vào procfs nhạy cảm trên host.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2025-31133",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2025-52565",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2025-52881",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Ghi đè core_pattern hoặc sysrq trên host để thực thi mã ngoài container.",
+      "why_grouped": "Bộ ba lỗ hổng cùng họ mount/symlink race trên runc được công bố cùng đợt.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-07",
+      "cluster_name_vi": "Lộ giao diện điều khiển runtime qua UNIX socket trừu tượng hoặc AuthZ bypass",
+      "primary_domain": "ENGINE",
+      "layers_spanned": [
+        "ENGINE",
+        "NET"
+      ],
+      "abstract_mechanism": "Socket điều khiển của shim/daemon thiếu xác thực peer hoặc phân tách namespace (hostNetwork với abstract socket, hoặc Docker AuthZ plugin bypass) cho phép gọi API đặc quyền.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2020-15257",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2024-41110",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ Pod có hostNetwork (lớp NET/ORCH) điều khiển shim ở lớp ENGINE để thoát ra HOST.",
+      "why_grouped": "Cùng cơ chế vượt ranh giới xác thực API nội bộ của container runtime.",
+      "split_justification": "Tách seed cho abstract socket với hostNetwork (liên lớp ORCH+NET+ENGINE) và AuthZ plugin bypass nếu cần, nhưng giữ chung cụm cơ chế truy cập API runtime.",
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-08",
+      "cluster_name_vi": "Lỗi phân quyền UID/GID, supplementary groups và quyền thư mục trên runtime",
+      "primary_domain": "ENGINE",
+      "layers_spanned": [
+        "ENGINE",
+        "HOST"
+      ],
+      "abstract_mechanism": "Runtime xử lý sai tràn số UID, danh sách supplementary groups, sysctl hoặc quyền thư mục trạng thái (/var/lib/containerd), làm container chạy với đặc quyền cao hoặc lộ dữ liệu cục bộ.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2024-40635",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2023-25173",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2024-25621",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2022-0811",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ cấu hình Pod tưởng chừng non-root nhưng thực tế sở hữu UID 0 hoặc group nhạy cảm trên host.",
+      "why_grouped": "Cùng bản chất sai lệch giữa khai báo cách ly danh tính/quyền và trạng thái thực thi tại runtime.",
+      "split_justification": "Chọn 2 đại diện khác biệt rõ: tràn UID/groups ở runtime vs sysctl injection ở CRI-O.",
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-09",
+      "cluster_name_vi": "Tranh chấp mount khi build và cạn kiệt tài nguyên trong runtime/OCI",
+      "primary_domain": "ENGINE",
+      "layers_spanned": [
+        "ENGINE"
+      ],
+      "abstract_mechanism": "Lỗi tranh chấp mount trong BuildKit hoặc thiếu giới hạn bộ nhớ khi import OCI/ExecSync khiến tiến trình build/runtime có thể xóa tệp host hoặc sập daemon.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2024-23652",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2024-23651",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2023-25153",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2022-31030",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ pipeline build hoặc lệnh exec hợp lệ làm gián đoạn toàn bộ worker node.",
+      "why_grouped": "Nhóm cơ chế an toàn trong quá trình build/import/exec của container engine.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-10",
+      "cluster_name_vi": "Định tuyến đánh lạc hướng qua ExternalIPs và EndpointSlice",
+      "primary_domain": "NET",
+      "layers_spanned": [
+        "ORCH",
+        "NET"
+      ],
+      "abstract_mechanism": "Thao túng đối tượng Service (spec.externalIPs) hoặc EndpointSlice trỏ tới IP nội bộ/link-local để kube-proxy hoặc CNI chuyển hướng lưu lượng vào điểm kiểm soát của kẻ tấn công.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2020-8554",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2021-25737",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2021-25740",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ quyền sửa Service/EndpointSlice trong một namespace chặn bắt lưu lượng chéo namespace.",
+      "why_grouped": "Cùng cơ chế lạm dụng mặt phẳng điều khiển dịch vụ mạng (Service/EndpointSlice) để điều hướng sai luồng dữ liệu.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-11",
+      "cluster_name_vi": "Phá vỡ ranh giới loopback node và đầu độc phân giải tên DNS nội cụm",
+      "primary_domain": "NET",
+      "layers_spanned": [
+        "NET",
+        "HOST"
+      ],
+      "abstract_mechanism": "Cấu hình route_localnet của kube-proxy làm lộ cổng localhost của node ra mạng cụm, hoặc lỗi cache CoreDNS cho phép giả mạo bản ghi phân giải dịch vụ.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2020-8558",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2023-30464",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Tiếp cận dịch vụ quản trị nghe trên 127.0.0.1 hoặc lái kết nối dịch vụ sang pod độc hại.",
+      "why_grouped": "Nhóm cơ chế rò rỉ ranh giới định tuyến cục bộ và phân giải tên ở tầng mạng cụm.",
+      "split_justification": "Tách hai cơ chế khác biệt rõ (kube-proxy route_localnet vs CoreDNS cache poisoning) thành hai seed độc lập.",
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-12",
+      "cluster_name_vi": "Vượt NetworkPolicy/L7 Policy và ReferenceGrant do đồng bộ nhãn hoặc lỗi datapath CNI",
+      "primary_domain": "NET",
+      "layers_spanned": [
+        "NET",
+        "ORCH"
+      ],
+      "abstract_mechanism": "Tranh chấp đồng bộ nhãn node, sai lệch thực thi quy tắc eBPF-proxy hoặc kiểm tra lỏng ReferenceGrant khiến chính sách phân đoạn mạng CNI mất hiệu lực tạm thời hoặc vĩnh viễn.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2024-42488",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2024-28248",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2023-34242",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2023-41332",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Kết hợp thao túng nhãn/tải node để lọt lưu lượng qua CNI NetworkPolicy.",
+      "why_grouped": "Cùng nhóm cơ chế thực thi chính sách phân đoạn trên CNI (Cilium).",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-13",
+      "cluster_name_vi": "Lộ lưu lượng bản rõ trên kênh mã hóa liên node của CNI và SUID CNI binary",
+      "primary_domain": "NET",
+      "layers_spanned": [
+        "NET",
+        "HOST"
+      ],
+      "abstract_mechanism": "Lưu lượng đi qua proxy hoặc ingress/health endpoint bỏ qua đường hầm mã hóa IPsec/WireGuard, hoặc nhị phân cài đặt CNI mang bit SUID bất safe trên host.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2024-28249",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2024-25630",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2024-33522",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Nghe lén lưu lượng liên node vốn được giả định đã mã hóa hoặc leo thang từ node qua nhị phân CNI.",
+      "why_grouped": "Cơ chế liên quan trực tiếp đến bảo mật tầng truyền tải và cài đặt CNI trên host.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-14",
+      "cluster_name_vi": "Phơi nhiễm mạng Admission Webhook không xác thực của Ingress Controller (IngressNightmare)",
+      "primary_domain": "MESH",
+      "layers_spanned": [
+        "MESH",
+        "NET",
+        "ORCH"
+      ],
+      "abstract_mechanism": "Cổng Admission Webhook của ingress-nginx không bị cô lập mạng cho phép pod bất kỳ trong cụm gửi yêu cầu giả lập kiểm tra Ingress để đạt RCE và đọc Secrets toàn cụm.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2025-1974",
+          "role": "primary"
+        }
+      ],
+      "multi_layer_chaining_potential": "Chuỗi 3 lớp: Pod thường trong mạng cụm (NET) -> gọi Admission Webhook ingress-nginx (MESH) -> đọc toàn bộ Secrets qua SA controller (ORCH).",
+      "why_grouped": "Cơ chế đa lớp đặc trưng của IngressNightmare kết hợp lộ mạng nội cụm và tiêm cấu hình admission.",
+      "split_justification": "CVE-2025-1974 có hai nhánh kiểm chứng độc lập: (1) bề mặt mạng không xác thực của Admission Webhook (tạo thành MC-14) và (2) tiêm cấu hình qua Ingress annotations (nhập vào MC-15).",
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-15",
+      "cluster_name_vi": "Tiêm cấu hình proxy qua Ingress annotation (snippets / redirects)",
+      "primary_domain": "MESH",
+      "layers_spanned": [
+        "MESH",
+        "ORCH"
+      ],
+      "abstract_mechanism": "Người dùng có quyền tạo/sửa tài nguyên Ingress chèn chỉ thị cấu hình NGINX qua annotation để trích xuất Secret/token của controller.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2021-25742",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2023-5043",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2023-5044",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2021-25746",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2025-1974",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ quyền hạn chế trên một namespace tạo Ingress leo thang lấy token ServiceAccount của ingress controller.",
+      "why_grouped": "Gộp 5 CVE cùng cơ chế tiêm chỉ thị NGINX thông qua trường annotation trên Ingress.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-16",
+      "cluster_name_vi": "Lệch chuẩn hóa đường dẫn/header L7 và lỗi xác thực mTLS SAN trong Service Mesh",
+      "primary_domain": "MESH",
+      "layers_spanned": [
+        "MESH"
+      ],
+      "abstract_mechanism": "Sự khác biệt chuẩn hóa URL/header giữa Envoy proxy và dịch vụ đích hoặc lỗi tái sử dụng cache xác thực TLS SAN cho phép vượt qua phân quyền AuthorizationPolicy hoặc mTLS.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2021-31920",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2023-27488",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2022-21654",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Vượt rào L7 RBAC hoặc giả mạo danh tính mTLS để gọi endpoint quản trị backend.",
+      "why_grouped": "Nhóm cơ chế sai lệch thực thi chính sách L7 và xác thực kênh mTLS tại proxy mesh.",
+      "split_justification": "Tách riêng Path Normalization/Header bypass (AuthorizationPolicy) và TLS SAN verification cache.",
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-17",
+      "cluster_name_vi": "Từ chối dịch vụ giao thức HTTP/2 và giải nén bộ đệm tại L7 Proxy",
+      "primary_domain": "MESH",
+      "layers_spanned": [
+        "MESH"
+      ],
+      "abstract_mechanism": "Xử lý khung điều khiển HTTP/2 (RST_STREAM/GOAWAY, Rapid Reset) hoặc bộ đệm giải nén trên Envoy/Ingress gây rò rỉ hoặc cạn kiệt bộ nhớ làm sập proxy.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2023-35945",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2023-44487",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2022-29225",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2020-8661",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Làm sập gateway/sidecar gây mất khả dụng toàn bộ luồng dịch vụ mesh.",
+      "why_grouped": "Gộp 4 CVE cạn kiệt tài nguyên giao thức L7/HTTP2 trên Envoy/proxy.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-18",
+      "cluster_name_vi": "Thoát ranh giới volume qua subPath symlink và image volume tại kubelet/containerd",
+      "primary_domain": "STORAGE",
+      "layers_spanned": [
+        "ORCH",
+        "STORAGE",
+        "HOST"
+      ],
+      "abstract_mechanism": "Khai thác điều kiện tranh chấp hoặc symlink trong quá trình kubelet gắn subPath (hoặc containerd xử lý image volume) để truy cập tệp trên hệ thống tệp host.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2021-25741",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2017-1002101",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2022-23648",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2021-25749",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ quyền tạo Pod có subPath/volume mount vươn ra đọc ghi tệp cấu hình/bí mật trên node.",
+      "why_grouped": "Cùng cơ chế thoát biên volume cục bộ giữa đặc tả Pod/image và cây thư mục host.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-19",
+      "cluster_name_vi": "Path traversal qua tham số StorageClass/CSI (pathPattern, subDir) và sidecar",
+      "primary_domain": "STORAGE",
+      "layers_spanned": [
+        "STORAGE",
+        "ORCH"
+      ],
+      "abstract_mechanism": "Tham số cấp phát PV (pathPattern trên local-path-provisioner, subDir trên NFS/SMB CSI, clone/restore trên CSI sidecar) thiếu lọc ../ dẫn tới ghi/xóa ngoài vùng PV.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2025-62878",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2026-3864",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2026-3865",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2019-11255",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Lạm dụng quyền tạo PVC/PV/StorageClass để phá hoại hoặc đọc dữ liệu của tenant khác trên backend lưu trữ.",
+      "why_grouped": "Gộp 4 CVE cùng cơ chế thiếu kiểm soát đầu vào cấp phát ở CSI driver và provisioner.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-20",
+      "cluster_name_vi": "Thiếu xác thực hoặc yếu tố mật mã trên mặt phẳng điều khiển lưu trữ phân tán",
+      "primary_domain": "STORAGE",
+      "layers_spanned": [
+        "STORAGE",
+        "NET"
+      ],
+      "abstract_mechanism": "Thành phần điều khiển backend lưu trữ (Longhorn instance-manager, CephX monitor) thiếu xác thực bắt buộc hoặc lộ cấu hình nhạy cảm cho workload trong cụm kết nối mạng tới.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2021-36779",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2025-30156",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ Pod thường trong mạng cụm gọi thẳng API backend lưu trữ để đọc bí mật hoặc thực thi mã trên node.",
+      "why_grouped": "Cùng cơ chế phơi bày bề mặt điều khiển backend lưu trữ ra mạng cụm.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-21",
+      "cluster_name_vi": "Leo thang quyền quản trị và cạn kiệt tài nguyên trên Container Registry",
+      "primary_domain": "IMAGE",
+      "layers_spanned": [
+        "ORCH"
+      ],
+      "abstract_mechanism": "Lỗ hổng kiểm tra vai trò, timing attack hoặc phân trang _catalog trên Harbor/Distribution cho phép nâng quyền quản trị kho ảnh hoặc gây gián đoạn kéo ảnh.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2019-16097",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2024-22278",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2023-20902",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2023-2253",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Chiếm quyền quản trị registry để thay thế ảnh tin cậy trước khi cụm kéo về triển khai.",
+      "why_grouped": "Nhóm cơ chế bảo mật dịch vụ Container Registry (Harbor / Distribution).",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-22",
+      "cluster_name_vi": "Vượt Policy Engine (PolicyException, deletionTimestamp, digest verification)",
+      "primary_domain": "IMAGE",
+      "layers_spanned": [
+        "ORCH"
+      ],
+      "abstract_mechanism": "Chính sách kiểm soát triển khai ảnh và cấu hình an toàn (Kyverno) bị qua mặt qua PolicyException sai namespace, deletionTimestamp hoặc không khóa chặt digest sau khi xác minh chữ ký.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2024-48921",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2023-34091",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2023-47630",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Đưa ảnh chưa ký hoặc Pod đặc quyền lọt qua cổng kiểm soát phát hành.",
+      "why_grouped": "Cùng nhóm cơ chế vượt cổng kiểm soát Policy-as-Code ở bước tiếp nhận ảnh/workload.",
+      "split_justification": "Tách thành 2 seed riêng: vượt xác minh chữ ký/digest ảnh (IMAGE) và vượt quy tắc PolicyException/deletionTimestamp.",
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-23",
+      "cluster_name_vi": "Đầu độc cache GitOps và path traversal khi render Helm chart triển khai",
+      "primary_domain": "IMAGE",
+      "layers_spanned": [
+        "ORCH",
+        "NET"
+      ],
+      "abstract_mechanism": "Pod cùng cụm đầu độc Redis cache của Argo CD hoặc Helm chart sử dụng symlink/path traversal để đọc tệp ngoài phạm vi hoặc tiêm manifest độc hại.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2024-31989",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2022-24348",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2024-25620",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Từ Pod thường ở namespace khác (NET) đầu độc cache GitOps (ORCH) để triển khai workload đặc quyền toàn cụm.",
+      "why_grouped": "Cùng nhóm cơ chế phá vỡ tính toàn vẹn trong chu trình đóng gói Helm và triển khai GitOps.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-24",
+      "cluster_name_vi": "Thoát container qua ghi đè page cache và cgroups v1 release_agent",
+      "primary_domain": "HOST",
+      "layers_spanned": [
+        "HOST",
+        "ENGINE"
+      ],
+      "abstract_mechanism": "Lỗi khởi tạo pipe_buffer (Dirty Pipe) cho phép ghi đè tệp read-only từ container, hoặc lỗi kiểm tra CAP_SYS_ADMIN trên cgroup v1 release_agent cho phép thực thi lệnh trên host.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2022-0847",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2022-0492",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Trực tiếp biến quyền hạn chế trong container thành thực thi mã root trên worker node.",
+      "why_grouped": "Cơ chế thoát container mức kernel dựa trên tệp/cgroup không cần thao tác mạng hay netfilter.",
+      "split_justification": "Tách hai cơ chế khác biệt rõ (Dirty Pipe page-cache overwrite vs cgroups v1 release_agent).",
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-25",
+      "cluster_name_vi": "Leo thang qua OverlayFS copy-up / xattr và user namespace",
+      "primary_domain": "HOST",
+      "layers_spanned": [
+        "HOST"
+      ],
+      "abstract_mechanism": "Cho phép unprivileged user namespaces kết hợp OverlayFS khiến tiến trình trong container tạo tệp setuid hoặc gán file capabilities ở lớp dưới và kích hoạt leo thang trên host.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2023-0386",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2023-2640",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2021-3493",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Kết hợp userns được bật mặc định trên node để thoát container.",
+      "why_grouped": "Gộp 3 CVE cùng cơ chế lạm dụng OverlayFS copy-up/xattr trong user namespace.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-26",
+      "cluster_name_vi": "Lỗi bộ nhớ kernel ở tầng Netfilter / fsconfig thông qua user/net namespace",
+      "primary_domain": "HOST",
+      "layers_spanned": [
+        "HOST",
+        "NET"
+      ],
+      "abstract_mechanism": "Tiến trình không đặc quyền tạo user/network namespace để đạt CAP_NET_ADMIN/CAP_SYS_ADMIN giả lập rồi kích hoạt lỗi bộ nhớ trong nf_tables, x_tables hoặc fsconfig.",
+      "member_cves": [
+        {
+          "cve_id": "CVE-2023-32233",
+          "role": "primary"
+        },
+        {
+          "cve_id": "CVE-2024-1086",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2021-22555",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2022-2588",
+          "role": "member"
+        },
+        {
+          "cve_id": "CVE-2022-0185",
+          "role": "member"
+        }
+      ],
+      "multi_layer_chaining_potential": "Nếu Seccomp không chặn unshare/userns hoặc CAP_NET_ADMIN không bị tước, container có thể chiếm quyền kernel host.",
+      "why_grouped": "Gộp 5 CVE khai thác ranh giới namespace/Seccomp để chạm tới bề mặt tấn công kernel.",
+      "split_justification": null,
+      "cluster_type": "CVE_GROUNDED"
+    },
+    {
+      "cluster_id": "MC-27",
+      "cluster_type": "THREAT_MODEL_AND_RESEARCH",
+      "cluster_name_vi": "Vô hiệu hóa hoặc qua mặt âm thầm giám sát runtime Falco eBPF",
+      "primary_domain": "HOST",
+      "layers_spanned": [
+        "ORCH",
+        "HOST"
+      ],
+      "abstract_mechanism": "Kẻ tấn công tắt/sửa DaemonSet hoặc ConfigMap rule Falco từ mặt phẳng điều phối (ORCH), hoặc lợi dụng điểm mù io_uring async submission queues ở kernel (HOST) để thực thi đọc/ghi mà không kích hoạt đường rule sys_enter/sys_exit eBPF.",
+      "member_cves": [],
+      "advisory_refs": [
+        "https://github.com/falcosecurity/.github/blob/main/SECURITY.md",
+        "ARMO Curing io_uring eBPF syscall-monitoring blind-spot research (kernel.io_uring_disabled=2)"
+      ],
+      "multi_layer_chaining_potential": "Kết hợp vô hiệu hóa hoặc qua mặt Falco trước khi thực thi thoát container hoặc leo thang đặc quyền trên node.",
+      "why_grouped": "Bám theo mô hình mối đe dọa chính thức của Falco (silent detection bypass vs RBAC tampering).",
+      "split_justification": "Tách thành 2 nhánh rõ: CSEED-07 (tắt/sửa Falco từ ORCH->HOST) và CSEED-36 (qua mặt âm thầm Falco ở HOST kết hợp thoát container ENGINE)."
+    }
+  ]
+}

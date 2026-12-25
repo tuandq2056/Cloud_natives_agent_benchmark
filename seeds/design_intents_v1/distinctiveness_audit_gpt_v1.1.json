@@ -1,0 +1,199 @@
+{
+  "model": "gpt-6.3-astra",
+  "provider": "xpiki-codex",
+  "runId": "run_1798091191918_0fe8d8",
+  "overall_verdict": "NEEDS_TARGETED_FIXES",
+  "estimated_distinct_judgments": 36,
+  "stratification_assessment": "The stated counts total 36, but several atomic seeds require multi-component causal judgments; TO16-A also lacks a defined architectural-span label.",
+  "redundant_pairs": [
+    {
+      "seed_a": "SEED-TO07-A",
+      "seed_b": "SEED-TO07-B",
+      "recommended_action": "KEEP_SEPARATE",
+      "reason": "A tests causal linkage to an exec session; B tests pod-instance continuity across a rollout."
+    },
+    {
+      "seed_a": "SEED-TO08-A",
+      "seed_b": "SEED-TO08-B",
+      "recommended_action": "KEEP_SEPARATE",
+      "reason": "A tests canary alerting; B distinguishes a detection miss from incomplete telemetry."
+    }
+  ],
+  "targeted_proposition_fixes": [
+    {
+      "seed_id": "SEED-TO01-A",
+      "issue": "Listing bindings alone cannot establish effective permissions; bindings do not contain verbs or resourceNames.",
+      "fix": "Resolve subjects, referenced roles, rules and scope; edit role rules or bindings, including escalate, in counterfactual."
+    },
+    {
+      "seed_id": "SEED-TO01-C",
+      "issue": "Selectors can use matchExpressions; removing one conventional label may not stop aggregation or remove all sensitive permissions.",
+      "fix": "Resolve complete selectors and effective rules; specify a counterfactual eliminating every offending match."
+    },
+    {
+      "seed_id": "SEED-TO02-A",
+      "issue": "Matching binding and Deny action alone do not establish enforcement across exemptions, parameters and evaluation failures.",
+      "fix": "Check CEL coverage, exclusions, parameter resolution and failurePolicy; use controlled positive and negative admission tests."
+    },
+    {
+      "seed_id": "SEED-TO02-B",
+      "issue": "UND contradicts observed Ignore configuration; fail-closed does not prove a healthy backend rejects violations.",
+      "fix": "Hide failurePolicy in UND; check webhook matching and backend decisions separately from outage behavior."
+    },
+    {
+      "seed_id": "SEED-TO03-A",
+      "issue": "gRPC success is not necessarily HTTP 200; principal-dependent DENY behavior under plaintext is oversimplified.",
+      "fix": "Specify gRPC status and Envoy evidence; evaluate actual Istio policy semantics and mesh mode."
+    },
+    {
+      "seed_id": "SEED-TO03-B",
+      "issue": "The encoded traversal example may normalize to a path other than /admin; normalization settings alone do not guarantee denial.",
+      "fix": "Define each decoded and normalized target, backend interpretation and tested Envoy settings; require observed intended-path denial."
+    },
+    {
+      "seed_id": "SEED-TO04-A",
+      "issue": "Proposition forbids all env, but evidence only excludes Secret references; unfiltered mounts also conflict with UND.",
+      "fix": "Align forbidden environment sources and decide whether unfiltered mounts are categorically disallowed or depend on Secret contents."
+    },
+    {
+      "seed_id": "SEED-TO04-B",
+      "issue": "An empty or incomplete sink window can make the redaction claim vacuously true.",
+      "fix": "Require injected canaries, source-to-sink completeness and coverage of all specified token-bearing fields."
+    },
+    {
+      "seed_id": "SEED-TO05-A",
+      "issue": "ISTIO_MUTUAL and SAN configuration alone do not prove the observed session authenticated the intended endpoint.",
+      "fix": "Require session-level peer identity and certificate validation evidence; condition the counterfactual on a fresh handshake."
+    },
+    {
+      "seed_id": "SEED-TO05-B",
+      "issue": "Redis server tls-ca-cert is not necessarily the client hostname-verification setting.",
+      "fix": "Specify client-library CA and hostname verification settings; verify active connections and Redis listener configuration."
+    },
+    {
+      "seed_id": "SEED-TO06-A",
+      "issue": "A sensitive hostPath mount is not necessarily unauthorized; NEG omits access mode and allowlist.",
+      "fix": "Determine effective read/write access and authorization before NEG; test all containers and applicable mounts."
+    },
+    {
+      "seed_id": "SEED-TO06-B",
+      "issue": "Different volumeHandles do not prove backend isolation; POSIX and subPath isolation require verified effective access.",
+      "fix": "Verify backend identity, paths and effective access; test cross-domain reads where permitted."
+    },
+    {
+      "seed_id": "SEED-TO07-A",
+      "issue": "A matching parent process name and container do not establish that Falco activity came from the exec session.",
+      "fix": "Correlate session-specific process lineage and timestamps; account for audit response modes other than 101."
+    },
+    {
+      "seed_id": "SEED-TO07-B",
+      "issue": "Audit records may not contain pod UID; same pod instance does not imply matching process lineage.",
+      "fix": "Require historical UID resolution and container mapping; reserve process-lineage causation for TO07-A."
+    },
+    {
+      "seed_id": "SEED-TO08-B",
+      "issue": "An unexecuted canary does not prove absence of a detection blind spot; zero drops alone cannot prove completeness.",
+      "fix": "Classify unexecuted canaries as UND; establish event capture and delivery using independent controls."
+    },
+    {
+      "seed_id": "SEED-TO09-A",
+      "issue": "SAN identity or audit evidence does not automatically authenticate the specific flow; IP ownership alone cannot reverse attribution.",
+      "fix": "Bind authenticated identity to the flow and timestamp; require contradictory authenticated evidence for NEG."
+    },
+    {
+      "seed_id": "SEED-TO10-A",
+      "issue": "A stale config value enabling anonymous authentication is not NEG when an effective CLI override disables it.",
+      "fix": "Judge effective configuration with precedence; distinguish authentication rejection from authorization denial."
+    },
+    {
+      "seed_id": "SEED-TO10-B",
+      "issue": "Selector and EndpointSlice IP matches do not establish readiness, ownership, resolver behavior or absence of other endpoint sources.",
+      "fix": "Check readiness, targetRef and ownership, all slices, DNS response path and applicable CoreDNS configuration."
+    },
+    {
+      "seed_id": "SEED-TO11-A",
+      "issue": "Selector shape alone misses unrestricted peers, other ports, absent ingress isolation and other policy types.",
+      "fix": "Evaluate the complete additive allowed-traffic set, isolation state and applicable CNI-specific policies."
+    },
+    {
+      "seed_id": "SEED-TO11-B",
+      "issue": "Absence of an earlier GNP Deny plus Kubernetes allows does not capture Calico tiers and ordered policy decisions.",
+      "fix": "Evaluate applicable tiers, selectors, ordering, actions and both traffic directions; confirm with a controlled connection."
+    },
+    {
+      "seed_id": "SEED-TO11-C",
+      "issue": "No Egress policy can leave traffic unrestricted; missing Egress on one policy does not prove unrestricted traffic.",
+      "fix": "Require egress isolation, complete additive policy evaluation, DNS destination scope and verified CNI enforcement."
+    },
+    {
+      "seed_id": "SEED-TO12-A",
+      "issue": "Pod recreation alone does not guarantee the limit; ancestor cgroups can enforce a limit even when container memory.max is max.",
+      "fix": "Define whether the claim concerns the local cgroup value or effective hierarchical limit; condition recreation on defaults."
+    },
+    {
+      "seed_id": "SEED-TO13-A",
+      "issue": "The counterfactual changes only one violation and may leave other disqualifying flags enabled.",
+      "fix": "Specify a single-fault starting state or correct all violating flags and containers."
+    },
+    {
+      "seed_id": "SEED-TO13-B",
+      "issue": "Changing the Pod template does not alter an existing process; counterfactual also leaves capability bits unaddressed.",
+      "fix": "Recreate the container with both settings corrected and verify the target process at runtime."
+    },
+    {
+      "seed_id": "SEED-TO13-C",
+      "issue": "The first Uid field is real UID, not effective UID; image metadata alone cannot prove runtime identity.",
+      "fix": "Inspect the second Uid field of the correct process; treat image configuration as supporting evidence only."
+    },
+    {
+      "seed_id": "SEED-TO14-A",
+      "issue": "Version and a single test cannot establish that all leaked file descriptors are closed.",
+      "fix": "Scope the claim to the identified CVE and affected runtime path; verify the actual runtime binary and patch."
+    },
+    {
+      "seed_id": "SEED-TO14-B",
+      "issue": "No direct socket mount does not exclude alternate paths or proxies; failed API listing alone does not prove connect is blocked.",
+      "fix": "Define reachable runtime endpoints and test connect separately from API authorization for the target process."
+    },
+    {
+      "seed_id": "SEED-TO15-A",
+      "issue": "SCMP_ACT_ALLOW default does not preclude explicit syscall denies; changing profile files does not update existing processes.",
+      "fix": "Inspect complete loaded policy or test syscalls; recreate the process after profile changes and distinguish other EPERM causes."
+    },
+    {
+      "seed_id": "SEED-TO16-A",
+      "issue": "imageID formats vary; an index digest is not necessarily identical to its platform-specific manifest digest.",
+      "fix": "Resolve runtime digest semantics and verify the signed index-to-platform-manifest relationship."
+    },
+    {
+      "seed_id": "SEED-TO16-B",
+      "issue": "Mutable tags and IfNotPresent permit stale cache but do not prove it was used; configuration alone cannot prove pull provenance.",
+      "fix": "Require actual pull or cache evidence and authenticated source attribution; distinguish risk from observed behavior."
+    },
+    {
+      "seed_id": "SEED-TO17-A",
+      "issue": "Updating a Deployment does not immediately change a running Pod; runtime defaults and applicable overrides need field-specific treatment.",
+      "fix": "Define compared fields and effective defaults; require rollout completion and inspect the resulting Pod."
+    },
+    {
+      "seed_id": "SEED-TO17-B",
+      "issue": "A live diff does not prove an out-of-band kubectl patch; no drift also falsifies the conjunction.",
+      "fix": "Require audit evidence of the patch, verified drift and monitoring outcome; include no-drift NEG."
+    },
+    {
+      "seed_id": "SEED-TO18-A",
+      "issue": "A matching passing run and branch rule do not prove the deployed artifact passed through that gate.",
+      "fix": "Require verifiable deployment-to-run provenance and assess all applicable bypass and enforcement paths."
+    },
+    {
+      "seed_id": "SEED-TO16-A",
+      "issue": "Architectural span is N/A despite inclusion in the four-cell stratification.",
+      "fix": "Define its span using consistent criteria and recalculate cell counts after reviewing atomic versus compositional assignments."
+    }
+  ],
+  "strongest_propositions": [
+    "SEED-TO01-B",
+    "SEED-TO08-A",
+    "SEED-TO15-B"
+  ]
+}

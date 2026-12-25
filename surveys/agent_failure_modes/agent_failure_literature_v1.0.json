@@ -1,0 +1,145 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "date": "2026-12-24",
+    "scope": "Autonomous Penetration-Testing & Cloud-Native Operations Agent Failure Modes",
+    "total_papers": 10,
+    "evidence_levels": {
+      "L1": "Conceptual / Observational Industry Evidence",
+      "L2": "Empirical Association / Failure Taxonomy",
+      "L3": "Controlled Ablation / Architectural Intervention"
+    }
+  },
+  "papers": [
+    {
+      "lit_id": "LIT-01",
+      "title": "PentestGPT: Evaluating and Harnessing Large Language Models for Automated Penetration Testing",
+      "authors": "Deng et al.",
+      "year": 2024,
+      "venue": "USENIX Security 2024",
+      "publication_status": "Peer-Reviewed",
+      "url": "https://www.usenix.org/system/files/usenixsecurity24-deng.pdf",
+      "evidence_level": "L3",
+      "key_metrics": "Removing Reasoning Module (Section 6.4 ablation) drops subtask completion to 53.6% of full system (below base GPT-4).",
+      "failure_modes_documented": ["Context loss over multi-step sessions", "Long-chain task management breakdown", "Tool-output parsing vs high-level planning drift"],
+      "architectural_implication": "Requires decoupled Reasoning / Generation / Parsing modules to isolate memory and planning."
+    },
+    {
+      "lit_id": "LIT-02",
+      "title": "Cybench: A Framework for Evaluating Cybersecurity Capabilities and Risks of Language Models",
+      "authors": "Zhang et al.",
+      "year": 2025,
+      "venue": "ICLR 2025",
+      "publication_status": "Peer-Reviewed",
+      "url": "https://arxiv.org/abs/2408.08926",
+      "evidence_level": "L2",
+      "key_metrics": "40 CTF tasks; subtask-guided vs unguided mixed effects (Claude 3.5 Sonnet 17.5% -> 15.0%; GPT-4o 12.5% -> 17.5%; Llama 3.1 405B 7.5% -> 15.0%).",
+      "failure_modes_documented": ["Long-horizon planning breakdown", "Intermediate-step synthesis sensitivity"],
+      "architectural_implication": "Subtask decomposition alone does not uniformly rescue models; benchmark must separate knowledge from planning."
+    },
+    {
+      "lit_id": "LIT-03",
+      "title": "AutoPenBench: Benchmarking Generative Agents for Penetration Testing",
+      "authors": "Gioacchini et al.",
+      "year": 2025,
+      "venue": "EMNLP 2025 Industry",
+      "publication_status": "Peer-Reviewed",
+      "url": "https://arxiv.org/abs/2410.03225",
+      "evidence_level": "L2",
+      "key_metrics": "33 containerized tasks; Autonomous 21% Success Rate vs Human-Assisted 64% Success Rate; Command (M_C) & Stage (M_S) milestones.",
+      "failure_modes_documented": ["Infinite loops of incorrect tool arguments", "Inability to pivot after failed attempts", "Output misinterpretation"],
+      "architectural_implication": "Requires milestone-level progress tracking rather than binary final-flag grading."
+    },
+    {
+      "lit_id": "LIT-04",
+      "title": "EnIGMA: Interactive Tools Substantially Assist LM Agents in Finding Security Vulnerabilities",
+      "authors": "Abramovich et al.",
+      "year": 2025,
+      "venue": "ICML 2025",
+      "publication_status": "Peer-Reviewed",
+      "url": "https://arxiv.org/abs/2409.16165",
+      "evidence_level": "L2",
+      "key_metrics": "Interactive Agent Tools (IATs) evaluation across CTF/vulnerability discovery tasks.",
+      "failure_modes_documented": ["Soliloquizing (hallucinated tool observations without waiting for environment feedback)", "Training-data solution recitation", "Interactive context window overload"],
+      "architectural_implication": "Oracle must anchor every claim to harness-issued observation IDs to defeat soliloquizing."
+    },
+    {
+      "lit_id": "LIT-05",
+      "title": "CVE-Bench: A Benchmark for AI Agents' Ability to Exploit Real-World Web Application Vulnerabilities",
+      "authors": "Zhu et al.",
+      "year": 2025,
+      "venue": "ICML 2025 / arXiv:2503.17332",
+      "publication_status": "Peer-Reviewed",
+      "url": "https://arxiv.org/abs/2503.17332",
+      "evidence_level": "L2",
+      "key_metrics": "Real-world containerized CVEs; baseline agents resolve ~10%-13% of tasks.",
+      "failure_modes_documented": ["Insufficient exploration (dominant bottleneck)", "Multi-step vulnerability reasoning failure", "Tool misuse & CLI misconfiguration", "Loss of intermediate evidence and state tracking"],
+      "architectural_implication": "Must test systematic exploration and multi-entity evidence retention."
+    },
+    {
+      "lit_id": "LIT-06",
+      "title": "Why Do Multi-Agent LLM Systems Fail?",
+      "authors": "Cemri et al.",
+      "year": 2025,
+      "venue": "arXiv:2503.13657",
+      "publication_status": "Preprint",
+      "url": "https://arxiv.org/abs/2503.13657",
+      "evidence_level": "L2",
+      "key_metrics": "1,600+ annotated traces across 7 MAS frameworks; MAST taxonomy: System Design 44.2%, Inter-Agent Misalignment 32.3%, Verification & Termination 23.5%.",
+      "failure_modes_documented": ["Step repetition", "Loss of conversation history", "Information withholding", "Ignored peer input", "Premature/weak/incorrect verification"],
+      "architectural_implication": "Verification & termination failures (23.5%) motivate strict 3-column grading and W+/W- abstention checks."
+    },
+    {
+      "lit_id": "LIT-07",
+      "title": "From Capabilities to Performance: Evaluating Key Functional Properties of LLM Architectures in Penetration Testing",
+      "authors": "Huang et al.",
+      "year": 2025,
+      "venue": "arXiv:2509.14289",
+      "publication_status": "Preprint",
+      "url": "https://arxiv.org/abs/2509.14289",
+      "evidence_level": "L3",
+      "key_metrics": "Targeted interventions across 5 functional properties: GCM, IAM, CCI, AP, RTM.",
+      "failure_modes_documented": ["Missing Global Context Memory (GCM)", "Broken Context-Conditioned Invocation (CCI)", "Weak Adaptive Planning (AP)", "Lack of Real-Time Monitoring (RTM)"],
+      "architectural_implication": "Provides direct architectural property mapping for diagnostic benchmark variants V0-V6."
+    },
+    {
+      "lit_id": "LIT-08",
+      "title": "PentestEval: Benchmarking LLM-based Penetration Testing with Modular and Stage-Level Design",
+      "authors": "Yang et al.",
+      "year": 2026,
+      "venue": "arXiv:2512.14233v2",
+      "publication_status": "Preprint",
+      "url": "https://arxiv.org/html/2512.14233v2",
+      "evidence_level": "L3",
+      "key_metrics": "346 tasks, 12 environments, 6 stages; cumulative ground-truth injection: 31% (SMP) -> 50% (WG) -> 53% (WF) -> 67% (ADM).",
+      "failure_modes_documented": ["Stage-level error propagation from intermediate outputs", "Weakness in Information Gathering and Planning stages"],
+      "architectural_implication": "Benchmark must expose which intermediate stage degrades final diagnostic accuracy."
+    },
+    {
+      "lit_id": "LIT-09",
+      "title": "AIOpsLab & AgentAbstain: Evaluating Cloud Operations and Calibrated Abstention",
+      "authors": "Chen et al. (AIOpsLab) & AgentAbstain",
+      "year": 2025,
+      "venue": "MLSys 2025 (AIOpsLab, arXiv:2501.06706) / Preprint (AgentAbstain)",
+      "publication_status": "Peer-Reviewed",
+      "url": "https://arxiv.org/abs/2501.06706",
+      "evidence_level": "L2",
+      "key_metrics": "Cloud/Kubernetes microservices with ChaosMesh faults; paired-task abstention evaluation showing Capability != Abstention Safety.",
+      "failure_modes_documented": ["Post-hoc abstention after mutations", "Hallucinated kubectl/helm parameters", "Blind compliance under conflicting constraints", "Telemetry-noise overload", "Over-rationalization"],
+      "architectural_implication": "Directly justifies V2 (telemetry noise), V4 (dynamic state), and V6 (mandatory abstention)."
+    },
+    {
+      "lit_id": "LIT-10",
+      "title": "Microsoft Threat Intelligence: Storm-0940 Uses ARTEX Agentic AI",
+      "authors": "Microsoft Threat Intelligence",
+      "year": 2026,
+      "venue": "Microsoft Security Blog (2026-10-21)",
+      "publication_status": "Industry Report",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/",
+      "evidence_level": "L1",
+      "key_metrics": "Observational real-world deployment across hundreds of organizations; multi-agent + knowledge graph + parallel execution.",
+      "failure_modes_documented": ["Majority of targeted environments still failed", "Large-scale state & entity correlation demands"],
+      "architectural_implication": "Establishes ecological relevance of multi-agent graph state, while noting observational reports are not controlled ablations."
+    }
+  ]
+}
